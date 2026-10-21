@@ -1,0 +1,30 @@
+import type { Theme, ThemeId } from "./types";
+
+export const themes = {
+  dark: {
+    id: "dark",
+    name: "Dark",
+    colors: {
+      background: "#161821",
+      surface: "#1e202b",
+      surfaceHover: "#292c3a",
+      foreground: "#e4e7ef",
+      muted: "#9298ad",
+      primary: "#8b9cf7",
+      border: "#35394a",
+    },
+  },
+  light: {
+    id: "light",
+    name: "Light",
+    colors: {
+      background: "#f7f7f9",
+      surface: "#ffffff",
+      surfaceHover: "#eeeeF3",
+      foreground: "#252936",
+      muted: "#747b8c",
+      primary: "#596ad6",
+      border: "#dfe2e9",
+    },
+  },
+} satisfies Record<ThemeId, Theme>;

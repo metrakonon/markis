@@ -1,14 +1,15 @@
 import { useEffect } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { focusModeAtom, sidebarOpenAtom } from "../../store/layout-atoms";
+import { activePanelAtom, focusModeAtom } from "../../store/layout-atoms";
 import { AppHeader } from "./AppHeader";
-import { AppSidebar } from "./AppSidebar";
+import { ActivityBar } from "./ActivityBar";
+import { SidePanel } from "./SidePanel";
 import { MainContent } from "./MainContent";
 
 export function AppLayout() {
-  const sidebarOpen = useAtomValue(sidebarOpenAtom);
   const focusMode = useAtomValue(focusModeAtom);
   const setFocusMode = useSetAtom(focusModeAtom);
+  const activePanel = useAtomValue(activePanelAtom);
 
   useEffect(() => {
     if (!focusMode) return;
@@ -31,13 +32,14 @@ export function AppLayout() {
       {!focusMode && <AppHeader />}
 
       <div className="flex min-h-0 flex-1">
-        {!focusMode && sidebarOpen && <AppSidebar />}
+        {!focusMode && <ActivityBar />}
+        {!focusMode && activePanel && <SidePanel key={activePanel} />}
 
         <MainContent />
       </div>
 
       {focusMode && (
-        <div className="group fixed right-0 top-0 z-50 flex h-20 w-32 items-start justify-end p-4">
+        <div className="group fixed top-0 right-0 z-50 flex h-20 w-32 items-start justify-end p-4">
           <button
             type="button"
             onClick={() => setFocusMode(false)}

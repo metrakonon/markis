@@ -1,6 +1,6 @@
 import { atom } from "jotai";
 import type { Group } from "../features/groups/types";
-import { notesAtom } from "./note-atoms";
+import { notesAtom, selectedNoteIdAtom } from "./note-atoms";
 
 export const groupsAtom = atom<Group[]>([]);
 
@@ -101,6 +101,51 @@ export const moveGroupAtom = atom(
     return true;
   },
 );
+
+export const deleteGroupTreeAtom = atom(null, (get, set, groupId: string) => {
+  const groups = get(groupsAtom);
+
+  if (!groups.some((group) => group.id === groupId)) return;
+
+  const deletedIds = new Set<string>([groupId]);
+  const pending = [groupId];
+
+  while (pending.length > 0) {
+    const parentId = pending.pop();
+
+    for (const group of groups) {
+      if (group.parentGroupId === parentId && !deletedIds.has(group.id)) {
+        deletedIds.add(group.id);
+        pending.push(group.id);
+      }
+    }
+  }
+
+  const remainingNotes = get(notesAtom).filter(
+    (note) => !note.parentGroupId || !deletedIds.has(note.parentGroupId),
+  );
+
+  set(
+    groupsAtom,
+    groups.filter((group) => !deletedIds.has(group.id)),
+  );
+
+  set(notesAtom, remainingNotes);
+
+  set(
+    expandedGroupIdsAtom,
+    get(expandedGroupIdsAtom).filter((id) => !deletedIds.has(id)),
+  );
+
+  const selectedNoteId = get(selectedNoteIdAtom);
+
+  if (
+    selectedNoteId &&
+    !remainingNotes.some((note) => note.id === selectedNoteId)
+  ) {
+    set(selectedNoteIdAtom, null);
+  }
+});
 
 export const removeEmptyGroupAtom = atom(null, (get, set, id: string) => {
   const groups = get(groupsAtom);

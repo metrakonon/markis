@@ -27,6 +27,9 @@ export function NoteItem({
         actions.dragStart(event, { id: note.id, type: "note" });
       }}
       onDragEnd={actions.dragEnd}
+      onContextMenu={(event) =>
+        actions.openContextMenu(event, { id: note.id, type: "note" })
+      }
       style={{ paddingLeft: level * 14 + 8 }}
       className={`flex min-w-0 items-center rounded-md ${
         dragging

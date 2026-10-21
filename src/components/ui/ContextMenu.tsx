@@ -1,0 +1,121 @@
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+export type ContextMenuAction = {
+  label: string;
+  onClick: () => void;
+  danger?: boolean;
+  separator?: boolean;
+};
+
+type ContextMenuProps = {
+  x: number;
+  y: number;
+  items: ContextMenuAction[];
+  onClose: () => void;
+};
+
+export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState({ x, y });
+
+  useEffect(() => {
+    const menu = menuRef.current;
+    if (!menu) return;
+
+    const rect = menu.getBoundingClientRect();
+
+    setPosition({
+      x: Math.max(8, Math.min(x, window.innerWidth - rect.width - 8)),
+      y: Math.max(8, Math.min(y, window.innerHeight - rect.height - 8)),
+    });
+  }, [x, y, items]);
+
+  useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    menuRef.current?.querySelector("button")?.focus();
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !menuRef.current?.contains(event.target)
+      ) {
+        onClose();
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+      }
+
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+        return;
+      }
+
+      const buttons = Array.from(
+        menuRef.current?.querySelectorAll("button") ?? [],
+      );
+
+      const index = buttons.indexOf(
+        document.activeElement as HTMLButtonElement,
+      );
+
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      const nextIndex = (index + direction + buttons.length) % buttons.length;
+
+      event.preventDefault();
+      buttons[nextIndex]?.focus();
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown, true);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown, true);
+
+      if (previousFocus?.isConnected) {
+        previousFocus.focus();
+      }
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      ref={menuRef}
+      role="menu"
+      aria-label="Item actions"
+      style={{
+        position: "fixed",
+        left: position.x,
+        top: position.y,
+      }}
+      onContextMenu={(event) => event.preventDefault()}
+      className="z-50 min-w-48 rounded-lg border border-border bg-surface p-1 shadow-xl"
+    >
+      {items.map((item, index) => (
+        <div key={`${item.label}-${index}`}>
+          {item.separator && <div className="my-1 h-px bg-border" />}
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onClose();
+              item.onClick();
+            }}
+            className={`flex w-full cursor-pointer rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-surface-hover ${
+              item.danger ? "text-red-400" : "text-foreground"
+            }`}
+          >
+            {item.label}
+          </button>
+        </div>
+      ))}
+    </div>,
+    document.body,
+  );
+}

@@ -1,6 +1,7 @@
 import { useState } from "react";
-import type { DragEvent } from "react";
+import type { DragEvent, MouseEvent } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
+import { activePanelAtom, workspaceGroupIdAtom } from "../store/layout-atoms";
 import {
   groupsAtom,
   expandedGroupIdsAtom,
@@ -20,6 +21,7 @@ import {
   deleteNoteAtom,
 } from "../store/note-atoms";
 import type {
+  ContextMenuState,
   EditingItem,
   ExplorerActions,
   ExplorerItem,
@@ -46,14 +48,20 @@ export function useExplorer() {
   const deleteGroupTree = useSetAtom(deleteGroupTreeAtom);
   const toggleGroup = useSetAtom(toggleGroupAtom);
 
+  const setWorkspaceGroupId = useSetAtom(workspaceGroupIdAtom);
+  const setActivePanel = useSetAtom(activePanelAtom);
+
   const [editingItem, setEditingItem] = useState<EditingItem | null>(null);
   const [draggedItem, setDraggedItem] = useState<ExplorerItem | null>(null);
   const [dropTargetId, setDropTargetId] = useState<string | null>(null);
   const [rootHighlighted, setRootHighlighted] = useState(false);
-  const [groupToDeleteId, setGroupToDeleteId] = useState<string | null>(null);
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+  const [itemToDelete, setItemToDelete] = useState<ExplorerItem | null>(null);
 
-  const groupToDelete =
-    groups.find((group) => group.id === groupToDeleteId) ?? null;
+  const deleteTargetName =
+    itemToDelete?.type === "group"
+      ? groups.find((group) => group.id === itemToDelete.id)?.name
+      : notes.find((note) => note.id === itemToDelete?.id)?.title;
 
   const handleCreateGroup = (parentId: string | null) => {
     const id = createGroup(parentId);
@@ -62,7 +70,7 @@ export function useExplorer() {
     setEditingItem({ id, type: "group", isNew: true });
   };
 
-  const handleCreateNote = (parentId: string) => {
+  const handleCreateNote = (parentId: string | null) => {
     const id = createNote(parentId);
     if (!id) return;
 
@@ -105,6 +113,27 @@ export function useExplorer() {
     }
 
     setEditingItem(null);
+  };
+
+  const handleFocusWorkspace = (id: string) => {
+    setWorkspaceGroupId(id);
+    setActivePanel("workspace");
+  };
+
+  const handleOpenContextMenu = (
+    event: MouseEvent<HTMLElement>,
+    item: ExplorerItem,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (editingItem) return;
+
+    setContextMenu({
+      item,
+      x: event.clientX,
+      y: event.clientY,
+    });
   };
 
   const handleDragStart = (
@@ -195,11 +224,16 @@ export function useExplorer() {
     handleDragEnd();
   };
 
-  const handleConfirmDeleteGroup = () => {
-    if (!groupToDeleteId) return;
+  const handleConfirmDelete = () => {
+    if (!itemToDelete) return;
 
-    deleteGroupTree(groupToDeleteId);
-    setGroupToDeleteId(null);
+    if (itemToDelete.type === "group") {
+      deleteGroupTree(itemToDelete.id);
+    } else {
+      deleteNote(itemToDelete.id);
+    }
+
+    setItemToDelete(null);
   };
 
   const actions: ExplorerActions = {
@@ -210,7 +244,8 @@ export function useExplorer() {
     saveName: handleSaveName,
     cancelName: handleCancelName,
     toggleGroup,
-    requestDeleteGroup: setGroupToDeleteId,
+    focusWorkspace: handleFocusWorkspace,
+    openContextMenu: handleOpenContextMenu,
     dragStart: handleDragStart,
     dragEnd: handleDragEnd,
     dragOver: handleDragOver,
@@ -227,9 +262,13 @@ export function useExplorer() {
     draggedItem,
     dropTargetId,
     rootHighlighted,
-    groupToDelete,
+    contextMenu,
+    itemToDelete,
+    deleteTargetName,
     actions,
-    confirmDeleteGroup: handleConfirmDeleteGroup,
-    cancelDeleteGroup: () => setGroupToDeleteId(null),
+    closeContextMenu: () => setContextMenu(null),
+    requestDelete: setItemToDelete,
+    confirmDelete: handleConfirmDelete,
+    cancelDelete: () => setItemToDelete(null),
   };
 }

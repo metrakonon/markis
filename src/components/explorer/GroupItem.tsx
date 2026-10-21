@@ -14,6 +14,9 @@ type GroupItemProps = {
   notes: Note[];
   level: number;
   selectedNoteId: string | null;
+  workspaceGroupId: string | null;
+  revealedGroupId: string | null;
+  showWorkspacePin: boolean;
   expandedIds: string[];
   editingItem: EditingItem | null;
   draggedItem: ExplorerItem | null;
@@ -27,6 +30,9 @@ export function GroupItem({
   notes,
   level,
   selectedNoteId,
+  workspaceGroupId,
+  revealedGroupId,
+  showWorkspacePin,
   expandedIds,
   editingItem,
   draggedItem,
@@ -37,6 +43,8 @@ export function GroupItem({
   const editing = editingItem?.type === "group" && editingItem.id === group.id;
   const dragging = draggedItem?.type === "group" && draggedItem.id === group.id;
   const isDropTarget = dropTargetId === group.id;
+  const isWorkspace = workspaceGroupId === group.id;
+  const isRevealed = revealedGroupId === group.id;
 
   const childGroups = groups.filter((item) => item.parentGroupId === group.id);
 
@@ -45,6 +53,7 @@ export function GroupItem({
   return (
     <div>
       <div
+        data-explorer-group-id={group.id}
         draggable={!editing}
         onDragStart={(event) => {
           event.stopPropagation();
@@ -54,13 +63,20 @@ export function GroupItem({
         onDragOver={(event) => actions.dragOver(event, group.id)}
         onDragLeave={(event) => actions.dragLeave(event, group.id)}
         onDrop={(event) => actions.drop(event, group.id)}
+        onContextMenu={(event) =>
+          actions.openContextMenu(event, { id: group.id, type: "group" })
+        }
         style={{ paddingLeft: level * 14 + 8 }}
         className={`group flex min-w-0 items-center rounded-md transition-colors ${
           dragging
             ? "opacity-40"
             : isDropTarget
               ? "bg-primary/20 ring-1 ring-inset ring-primary"
-              : "hover:bg-surface-hover"
+              : isRevealed
+                ? "bg-primary/15 ring-1 ring-inset ring-primary/40"
+                : isWorkspace
+                  ? "bg-primary/10"
+                  : "hover:bg-surface-hover"
         } ${editing ? "" : "cursor-grab active:cursor-grabbing"}`}
       >
         <button
@@ -75,7 +91,13 @@ export function GroupItem({
           {expanded ? "⌄" : "›"}
         </button>
 
-        <span className="mr-2 shrink-0 text-primary">▱</span>
+        <span
+          className={`mr-2 shrink-0 ${
+            isWorkspace ? "text-primary" : "text-muted"
+          }`}
+        >
+          ▱
+        </span>
 
         {editing ? (
           <div className="flex min-w-0 flex-1 py-1 pr-2">
@@ -98,63 +120,49 @@ export function GroupItem({
                 }
               }}
               title={group.name}
-              className="min-w-0 flex-1 cursor-grab truncate py-2 text-left text-sm text-foreground active:cursor-grabbing"
+              className={`min-w-0 flex-1 cursor-grab truncate py-2 text-left text-sm text-foreground active:cursor-grabbing ${
+                isWorkspace ? "font-medium" : ""
+              }`}
             >
               {group.name}
             </button>
 
-            <div className="hidden shrink-0 items-center gap-1 pr-1 group-hover:flex group-focus-within:flex">
-              <button
-                type="button"
-                title="New note"
-                aria-label={`New note in ${group.name}`}
-                onClick={() => actions.createNote(group.id)}
-                className="cursor-pointer rounded px-1.5 py-1 text-xs text-muted hover:bg-background hover:text-foreground"
-              >
-                +N
-              </button>
-
-              <button
-                type="button"
-                title="New subgroup"
-                aria-label={`New subgroup in ${group.name}`}
-                onClick={() => actions.createGroup(group.id)}
-                className="cursor-pointer rounded px-1.5 py-1 text-xs text-muted hover:bg-background hover:text-foreground"
-              >
-                +G
-              </button>
-
-              <button
-                type="button"
-                title="Rename group"
-                aria-label={`Rename ${group.name}`}
-                onClick={() => actions.rename(group.id, "group")}
-                className="cursor-pointer rounded px-1.5 py-1 text-xs text-muted hover:bg-background hover:text-foreground"
-              >
-                ⋯
-              </button>
-
-              <button
-                type="button"
-                title="Delete group"
-                aria-label={`Delete ${group.name}`}
-                onClick={() => actions.requestDeleteGroup(group.id)}
-                className="cursor-pointer rounded px-1.5 py-1 text-xs text-muted hover:bg-red-500/10 hover:text-red-400"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="h-4 w-4"
-                  aria-hidden="true"
+            {showWorkspacePin &&
+              (isWorkspace ? (
+                <span
+                  title="Current Workspace"
+                  className="mr-2 shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
                 >
-                  <path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3" />
-                </svg>
-              </button>
-            </div>
+                  Current
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  title="Set as Workspace"
+                  aria-label={`Set ${group.name} as Workspace`}
+                  draggable={false}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    actions.focusWorkspace(group.id);
+                  }}
+                  className="mr-1 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded text-muted opacity-0 transition-opacity hover:bg-background hover:text-primary focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 3h8" />
+                    <path d="M9 3v6l-3 4v2h12v-2l-3-4V3" />
+                    <path d="M12 15v6" />
+                  </svg>
+                </button>
+              ))}
           </>
         )}
       </div>
@@ -169,6 +177,9 @@ export function GroupItem({
               notes={notes}
               level={level + 1}
               selectedNoteId={selectedNoteId}
+              workspaceGroupId={workspaceGroupId}
+              revealedGroupId={revealedGroupId}
+              showWorkspacePin={showWorkspacePin}
               expandedIds={expandedIds}
               editingItem={editingItem}
               draggedItem={draggedItem}

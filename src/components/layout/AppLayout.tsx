@@ -33,7 +33,7 @@ export function AppLayout() {
 
       <div className="flex min-h-0 flex-1">
         {!focusMode && <ActivityBar />}
-        {!focusMode && activePanel && <SidePanel key={activePanel} />}
+        {!focusMode && activePanel && <SidePanel />}
 
         <MainContent />
       </div>

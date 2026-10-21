@@ -3,14 +3,12 @@ import {
   notesAtom,
   selectedNoteIdAtom,
   updateNoteAtom,
-  deleteNoteAtom,
 } from "../../store/note-atoms";
 
 export function MainContent() {
   const notes = useAtomValue(notesAtom);
   const selectedNoteId = useAtomValue(selectedNoteIdAtom);
   const updateNote = useSetAtom(updateNoteAtom);
-  const deleteNote = useSetAtom(deleteNoteAtom);
 
   const selectedNote = notes.find((note) => note.id === selectedNoteId);
 
@@ -28,25 +26,9 @@ export function MainContent() {
     );
   }
 
-  const handleDelete = () => {
-    deleteNote(selectedNote.id);
-  };
-
   return (
     <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background">
       <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col px-8 py-12">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <span className="text-xs text-muted">NOTE</span>
-
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="cursor-pointer rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-surface-hover hover:text-red-400"
-          >
-            Delete
-          </button>
-        </div>
-
         <input
           aria-label="Note title"
           type="text"

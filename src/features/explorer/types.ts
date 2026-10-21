@@ -1,4 +1,4 @@
-import type { DragEvent } from "react";
+import type { DragEvent, MouseEvent } from "react";
 
 export type ExplorerItemType = "note" | "group";
 
@@ -11,15 +11,22 @@ export type EditingItem = ExplorerItem & {
   isNew: boolean;
 };
 
+export type ContextMenuState = {
+  item: ExplorerItem;
+  x: number;
+  y: number;
+};
+
 export type ExplorerActions = {
   selectNote: (id: string) => void;
-  createNote: (parentId: string) => void;
+  createNote: (parentId: string | null) => void;
   createGroup: (parentId: string | null) => void;
   rename: (id: string, type: ExplorerItemType) => void;
   saveName: (name: string) => void;
   cancelName: () => void;
   toggleGroup: (id: string) => void;
-  requestDeleteGroup: (id: string) => void;
+  focusWorkspace: (id: string) => void;
+  openContextMenu: (event: MouseEvent<HTMLElement>, item: ExplorerItem) => void;
   dragStart: (event: DragEvent<HTMLDivElement>, item: ExplorerItem) => void;
   dragEnd: () => void;
   dragOver: (event: DragEvent<HTMLDivElement>, targetId: string | null) => void;

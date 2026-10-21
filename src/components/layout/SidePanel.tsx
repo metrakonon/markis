@@ -3,6 +3,7 @@ import type { PointerEvent } from "react";
 import { useAtom } from "jotai";
 import { activePanelAtom } from "../../store/layout-atoms";
 import { ExplorerTree } from "../explorer/ExplorerTree";
+import { SearchPanel } from "../search/SearchPanel";
 
 const DEFAULT_WIDTH = 256;
 const MIN_WIDTH = 180;
@@ -71,6 +72,7 @@ export function SidePanel() {
 
   const handlePointerCancel = () => {
     dragState.current = null;
+
     setWidth((current) =>
       Math.min(getMaxWidth(), Math.max(MIN_WIDTH, current)),
     );
@@ -84,17 +86,7 @@ export function SidePanel() {
       style={{ width }}
       className="relative flex h-full shrink-0 flex-col overflow-hidden border-r border-border bg-surface"
     >
-      <div className="flex h-12 shrink-0 items-center overflow-hidden border-b border-border px-4">
-        <h2 className="whitespace-nowrap text-xs font-semibold tracking-wider text-foreground uppercase">
-          {activePanel}
-        </h2>
-      </div>
-
-      {activePanel === "explorer" ? (
-        <ExplorerTree />
-      ) : (
-        <div className="p-4 text-xs text-muted">#notehere</div>
-      )}
+      {activePanel === "workspace" ? <ExplorerTree /> : <SearchPanel />}
 
       <div
         role="separator"

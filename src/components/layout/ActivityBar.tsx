@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { activePanelAtom } from "../../store/layout-atoms";
+import {
+  activePanelAtom,
+  workspaceGroupIdAtom,
+} from "../../store/layout-atoms";
 import type { ActivePanel } from "../../store/layout-atoms";
 import { createNoteAtom, notesReadyAtom } from "../../store/note-atoms";
 
@@ -34,6 +37,7 @@ function ActivityButton({
       {active && (
         <span className="absolute top-2 bottom-2 left-0 w-0.5 rounded-full bg-primary" />
       )}
+
       {children}
     </button>
   );
@@ -41,8 +45,9 @@ function ActivityButton({
 
 export function ActivityBar() {
   const [activePanel, setActivePanel] = useAtom(activePanelAtom);
-  const createNote = useSetAtom(createNoteAtom);
+  const workspaceGroupId = useAtomValue(workspaceGroupIdAtom);
   const notesReady = useAtomValue(notesReadyAtom);
+  const createNote = useSetAtom(createNoteAtom);
 
   const togglePanel = (panel: Exclude<ActivePanel, null>) => {
     setActivePanel((current) => (current === panel ? null : panel));
@@ -54,9 +59,9 @@ export function ActivityBar() {
       className="flex w-12 shrink-0 flex-col items-center gap-1 border-r border-border bg-surface py-2"
     >
       <ActivityButton
-        label="Explorer"
-        active={activePanel === "explorer"}
-        onClick={() => togglePanel("explorer")}
+        label={workspaceGroupId ? "Workspace" : "Workspace — not selected"}
+        active={activePanel === "workspace"}
+        onClick={() => togglePanel("workspace")}
       >
         <svg
           viewBox="0 0 24 24"
@@ -68,15 +73,15 @@ export function ActivityBar() {
           className="h-5 w-5"
           aria-hidden="true"
         >
-          <rect x="7" y="3" width="12" height="15" rx="1.5" />
-          <path d="M5 7H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1" />
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <path d="M9 3v18M9 9h12" />
         </svg>
       </ActivityButton>
 
       <ActivityButton
-        label="Search"
-        active={activePanel === "search"}
-        onClick={() => togglePanel("search")}
+        label="Vault"
+        active={activePanel === "vault"}
+        onClick={() => togglePanel("vault")}
       >
         <svg
           viewBox="0 0 24 24"
@@ -84,11 +89,12 @@ export function ActivityBar() {
           stroke="currentColor"
           strokeWidth="1.7"
           strokeLinecap="round"
+          strokeLinejoin="round"
           className="h-5 w-5"
           aria-hidden="true"
         >
-          <circle cx="10.8" cy="10.8" r="6.8" />
-          <path d="m16 16 5 5" />
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M3 9h18M10 14h4" />
         </svg>
       </ActivityButton>
 
@@ -122,8 +128,8 @@ export function ActivityBar() {
             className="h-5 w-5"
             aria-hidden="true"
           >
-            <circle cx="12" cy="12" r="4" />
-            <path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.5-2.5 1a8 8 0 0 0-1.8-1L14.2 3h-4.4l-.4 2.9a8 8 0 0 0-1.8 1l-2.5-1-2 3.5 2.5-1a8 8 0 0 0 0 2l-2 1.6 2 3.5 2.5-1a8 8 0 0 0 1.8 1l.4 2.9h4.4l.4-2.9a8 8 0 0 0 1.8-1l2.5 1 2-3.5-2-1.6a7 7 0 0 0 .1-1Z" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1 1 0 0 0 .2 1.1l-1.8 1.8a1 1 0 0 0-1.1-.2l-1.3.5-.5 1.4h-2.6l-.5-1.4-1.3-.5a1 1 0 0 0-1.1.2l-1.8-1.8a1 1 0 0 0 .2-1.1l-.5-1.3L5 13.2v-2.4l1.4-.5.5-1.3a1 1 0 0 0-.2-1.1l1.8-1.8a1 1 0 0 0 1.1.2l1.3-.5.5-1.4h2.6l.5 1.4 1.3.5a1 1 0 0 0 1.1-.2l1.8 1.8a1 1 0 0 0-.2 1.1l.5 1.3 1.4.5v2.4l-1.4.5Z" />
           </svg>
         </ActivityButton>
       </div>

@@ -35,3 +35,14 @@ export const updateNoteAtom = atom(
     );
   },
 );
+
+export const deleteNoteAtom = atom(null, (get, set, id: string) => {
+  set(
+    notesAtom,
+    get(notesAtom).filter((note) => note.id !== id),
+  );
+
+  if (get(selectedNoteIdAtom) === id) {
+    set(selectedNoteIdAtom, null);
+  }
+});

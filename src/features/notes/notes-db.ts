@@ -29,6 +29,8 @@ function openDatabase(): Promise<IDBDatabase> {
 }
 
 export async function loadNotes(): Promise<Note[]> {
+  await writeQueue;
+
   const database = await openDatabase();
 
   return new Promise((resolve, reject) => {
@@ -46,6 +48,8 @@ async function writeNotes(notes: Note[]): Promise<void> {
   return new Promise((resolve, reject) => {
     const transaction = database.transaction(STORE_NAME, "readwrite");
     const store = transaction.objectStore(STORE_NAME);
+
+    store.clear();
 
     for (const note of notes) {
       store.put(note);

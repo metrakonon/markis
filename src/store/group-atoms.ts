@@ -1,5 +1,6 @@
 import { atom } from "jotai";
 import type { Group } from "../features/groups/types";
+import { notesAtom } from "./note-atoms";
 
 export const groupsAtom = atom<Group[]>([]);
 
@@ -11,6 +12,13 @@ export const createGroupAtom = atom(
   null,
   (get, set, parentGroupId: string | null = null) => {
     if (!get(groupsReadyAtom)) return null;
+
+    if (
+      parentGroupId !== null &&
+      !get(groupsAtom).some((group) => group.id === parentGroupId)
+    ) {
+      return null;
+    }
 
     const now = Date.now();
 
@@ -44,10 +52,62 @@ export const renameGroupAtom = atom(
   },
 );
 
+export const moveGroupAtom = atom(
+  null,
+  (get, set, groupId: string, parentGroupId: string | null) => {
+    const groups = get(groupsAtom);
+    const movingGroup = groups.find((group) => group.id === groupId);
+
+    if (!movingGroup || groupId === parentGroupId) return false;
+
+    if (movingGroup.parentGroupId === parentGroupId) return false;
+
+    let currentId = parentGroupId;
+    const visited = new Set<string>();
+
+    while (currentId !== null) {
+      if (currentId === groupId || visited.has(currentId)) {
+        return false;
+      }
+
+      visited.add(currentId);
+
+      const parent = groups.find((group) => group.id === currentId);
+
+      if (!parent) return false;
+
+      currentId = parent.parentGroupId;
+    }
+
+    set(
+      groupsAtom,
+      groups.map((group) =>
+        group.id === groupId
+          ? {
+              ...group,
+              parentGroupId,
+              updatedAt: Date.now(),
+            }
+          : group,
+      ),
+    );
+
+    if (parentGroupId !== null) {
+      set(expandedGroupIdsAtom, (ids) =>
+        ids.includes(parentGroupId) ? ids : [...ids, parentGroupId],
+      );
+    }
+
+    return true;
+  },
+);
+
 export const removeEmptyGroupAtom = atom(null, (get, set, id: string) => {
   const groups = get(groupsAtom);
 
   if (groups.some((group) => group.parentGroupId === id)) return;
+
+  if (get(notesAtom).some((note) => note.parentGroupId === id)) return;
 
   set(
     groupsAtom,

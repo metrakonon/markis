@@ -42,6 +42,20 @@ export const updateNoteAtom = atom(
   },
 );
 
+export const moveNoteAtom = atom(
+  null,
+  (get, set, noteId: string, parentGroupId: string | null) => {
+    set(
+      notesAtom,
+      get(notesAtom).map((note) =>
+        note.id === noteId && (note.parentGroupId ?? null) !== parentGroupId
+          ? { ...note, parentGroupId, updatedAt: Date.now() }
+          : note,
+      ),
+    );
+  },
+);
+
 export const deleteNoteAtom = atom(null, (get, set, id: string) => {
   set(
     notesAtom,

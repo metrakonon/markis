@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import type { DragEvent, KeyboardEvent } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import type { Group } from "../../features/groups/types";
 import type { Note } from "../../features/notes/types";
@@ -9,6 +9,7 @@ import {
   createGroupAtom,
   renameGroupAtom,
   removeEmptyGroupAtom,
+  moveGroupAtom,
   toggleGroupAtom,
 } from "../../store/group-atoms";
 import {
@@ -16,13 +17,21 @@ import {
   selectedNoteIdAtom,
   createNoteAtom,
   updateNoteAtom,
+  moveNoteAtom,
   deleteNoteAtom,
 } from "../../store/note-atoms";
 
+type ItemType = "note" | "group";
+
 type EditingItem = {
   id: string;
-  type: "group" | "note";
+  type: ItemType;
   isNew: boolean;
+};
+
+type DraggedItem = {
+  id: string;
+  type: ItemType;
 };
 
 type InlineNameInputProps = {
@@ -67,6 +76,7 @@ function InlineNameInput({
 
     if (event.key === "Escape") {
       event.preventDefault();
+      event.stopPropagation();
       cancel();
     }
   };
@@ -89,10 +99,21 @@ type ExplorerActions = {
   onSelectNote: (id: string) => void;
   onCreateNote: (parentId: string) => void;
   onCreateGroup: (parentId: string) => void;
-  onRename: (id: string, type: "group" | "note") => void;
+  onRename: (id: string, type: ItemType) => void;
   onSaveName: (name: string) => void;
   onCancelName: () => void;
   onToggleGroup: (id: string) => void;
+  onDragStart: (event: DragEvent<HTMLDivElement>, item: DraggedItem) => void;
+  onDragEnd: () => void;
+  onDragOver: (
+    event: DragEvent<HTMLDivElement>,
+    targetId: string | null,
+  ) => void;
+  onDragLeave: (
+    event: DragEvent<HTMLDivElement>,
+    targetId: string | null,
+  ) => void;
+  onDrop: (event: DragEvent<HTMLDivElement>, targetId: string | null) => void;
 };
 
 type NoteItemProps = {
@@ -100,16 +121,33 @@ type NoteItemProps = {
   level: number;
   selected: boolean;
   editing: boolean;
+  dragging: boolean;
   actions: ExplorerActions;
 };
 
-function NoteItem({ note, level, selected, editing, actions }: NoteItemProps) {
+function NoteItem({
+  note,
+  level,
+  selected,
+  editing,
+  dragging,
+  actions,
+}: NoteItemProps) {
   return (
     <div
-      className={`flex min-w-0 items-center rounded-md ${
-        selected ? "bg-surface-hover" : "hover:bg-surface-hover"
-      }`}
+      draggable={!editing}
+      onDragStart={(event) =>
+        actions.onDragStart(event, { id: note.id, type: "note" })
+      }
+      onDragEnd={actions.onDragEnd}
       style={{ paddingLeft: level * 14 + 8 }}
+      className={`flex min-w-0 items-center rounded-md ${
+        dragging
+          ? "opacity-40"
+          : selected
+            ? "bg-surface-hover"
+            : "hover:bg-surface-hover"
+      } ${editing ? "" : "cursor-grab active:cursor-grabbing"}`}
     >
       <span className="w-4 shrink-0 text-center text-xs text-muted">▤</span>
 
@@ -133,7 +171,7 @@ function NoteItem({ note, level, selected, editing, actions }: NoteItemProps) {
             }
           }}
           title={note.title || "Untitled Note"}
-          className={`min-w-0 flex-1 cursor-pointer truncate px-2 py-2 text-left text-sm ${
+          className={`min-w-0 flex-1 cursor-grab truncate px-2 py-2 text-left text-sm active:cursor-grabbing ${
             selected ? "text-foreground" : "text-muted hover:text-foreground"
           }`}
         >
@@ -152,6 +190,8 @@ type GroupItemProps = {
   selectedNoteId: string | null;
   expandedIds: string[];
   editingItem: EditingItem | null;
+  draggedItem: DraggedItem | null;
+  dropTargetId: string | null;
   actions: ExplorerActions;
 };
 
@@ -163,10 +203,14 @@ function GroupItem({
   selectedNoteId,
   expandedIds,
   editingItem,
+  draggedItem,
+  dropTargetId,
   actions,
 }: GroupItemProps) {
   const expanded = expandedIds.includes(group.id);
   const editing = editingItem?.type === "group" && editingItem.id === group.id;
+  const dragging = draggedItem?.type === "group" && draggedItem.id === group.id;
+  const isDropTarget = dropTargetId === group.id;
 
   const childGroups = groups.filter((item) => item.parentGroupId === group.id);
 
@@ -175,8 +219,23 @@ function GroupItem({
   return (
     <div>
       <div
-        className="group flex min-w-0 items-center rounded-md hover:bg-surface-hover"
+        draggable={!editing}
+        onDragStart={(event) => {
+          event.stopPropagation();
+          actions.onDragStart(event, { id: group.id, type: "group" });
+        }}
+        onDragEnd={actions.onDragEnd}
+        onDragOver={(event) => actions.onDragOver(event, group.id)}
+        onDragLeave={(event) => actions.onDragLeave(event, group.id)}
+        onDrop={(event) => actions.onDrop(event, group.id)}
         style={{ paddingLeft: level * 14 + 8 }}
+        className={`group flex min-w-0 items-center rounded-md transition-colors ${
+          dragging
+            ? "opacity-40"
+            : isDropTarget
+              ? "bg-primary/20 ring-1 ring-inset ring-primary"
+              : "hover:bg-surface-hover"
+        } ${editing ? "" : "cursor-grab active:cursor-grabbing"}`}
       >
         <button
           type="button"
@@ -213,7 +272,7 @@ function GroupItem({
                 }
               }}
               title={group.name}
-              className="min-w-0 flex-1 cursor-pointer truncate py-2 text-left text-sm text-foreground"
+              className="min-w-0 flex-1 cursor-grab truncate py-2 text-left text-sm text-foreground active:cursor-grabbing"
             >
               {group.name}
             </button>
@@ -265,6 +324,8 @@ function GroupItem({
               selectedNoteId={selectedNoteId}
               expandedIds={expandedIds}
               editingItem={editingItem}
+              draggedItem={draggedItem}
+              dropTargetId={dropTargetId}
               actions={actions}
             />
           ))}
@@ -277,6 +338,9 @@ function GroupItem({
               selected={note.id === selectedNoteId}
               editing={
                 editingItem?.type === "note" && editingItem.id === note.id
+              }
+              dragging={
+                draggedItem?.type === "note" && draggedItem.id === note.id
               }
               actions={actions}
             />
@@ -296,25 +360,59 @@ export function ExplorerTree() {
   const selectNote = useSetAtom(selectedNoteIdAtom);
   const createNote = useSetAtom(createNoteAtom);
   const updateNote = useSetAtom(updateNoteAtom);
+  const moveNote = useSetAtom(moveNoteAtom);
   const deleteNote = useSetAtom(deleteNoteAtom);
 
   const createGroup = useSetAtom(createGroupAtom);
   const renameGroup = useSetAtom(renameGroupAtom);
   const removeEmptyGroup = useSetAtom(removeEmptyGroupAtom);
+  const moveGroup = useSetAtom(moveGroupAtom);
   const toggleGroup = useSetAtom(toggleGroupAtom);
 
   const [editingItem, setEditingItem] = useState<EditingItem | null>(null);
+  const [draggedItem, setDraggedItem] = useState<DraggedItem | null>(null);
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null);
+  const [rootHighlighted, setRootHighlighted] = useState(false);
+
+  const isValidDestination = (item: DraggedItem, targetId: string | null) => {
+    if (item.type === "note") {
+      return targetId === null || groups.some((group) => group.id === targetId);
+    }
+
+    if (item.id === targetId) return false;
+
+    const movingGroup = groups.find((group) => group.id === item.id);
+
+    if (!movingGroup || movingGroup.parentGroupId === targetId) {
+      return false;
+    }
+
+    let currentId = targetId;
+    const visited = new Set<string>();
+
+    while (currentId !== null) {
+      if (currentId === item.id || visited.has(currentId)) {
+        return false;
+      }
+
+      visited.add(currentId);
+
+      const parent = groups.find((group) => group.id === currentId);
+
+      if (!parent) return false;
+
+      currentId = parent.parentGroupId;
+    }
+
+    return true;
+  };
 
   const handleCreateGroup = (parentId: string | null) => {
     const id = createGroup(parentId);
 
     if (!id) return;
 
-    setEditingItem({
-      id,
-      type: "group",
-      isNew: true,
-    });
+    setEditingItem({ id, type: "group", isNew: true });
   };
 
   const handleCreateNote = (parentId: string) => {
@@ -322,19 +420,11 @@ export function ExplorerTree() {
 
     if (!id) return;
 
-    setEditingItem({
-      id,
-      type: "note",
-      isNew: true,
-    });
+    setEditingItem({ id, type: "note", isNew: true });
   };
 
-  const handleRename = (id: string, type: "group" | "note") => {
-    setEditingItem({
-      id,
-      type,
-      isNew: false,
-    });
+  const handleRename = (id: string, type: ItemType) => {
+    setEditingItem({ id, type, isNew: false });
   };
 
   const handleSaveName = (name: string) => {
@@ -343,16 +433,12 @@ export function ExplorerTree() {
     if (editingItem.type === "group") {
       const group = groups.find((item) => item.id === editingItem.id);
 
-      if (group) {
-        renameGroup(group.id, name || group.name);
-      }
+      if (group) renameGroup(group.id, name || group.name);
     } else {
       const note = notes.find((item) => item.id === editingItem.id);
 
       if (note) {
-        updateNote(note.id, {
-          title: name || "Untitled Note",
-        });
+        updateNote(note.id, { title: name || "Untitled Note" });
       }
     }
 
@@ -373,6 +459,94 @@ export function ExplorerTree() {
     setEditingItem(null);
   };
 
+  const handleDragStart = (
+    event: DragEvent<HTMLDivElement>,
+    item: DraggedItem,
+  ) => {
+    if (editingItem) {
+      event.preventDefault();
+      return;
+    }
+
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", item.id);
+
+    setDraggedItem(item);
+    setDropTargetId(null);
+    setRootHighlighted(false);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedItem(null);
+    setDropTargetId(null);
+    setRootHighlighted(false);
+  };
+
+  const handleDragOver = (
+    event: DragEvent<HTMLDivElement>,
+    targetId: string | null,
+  ) => {
+    if (!draggedItem) return;
+
+    event.stopPropagation();
+
+    if (!isValidDestination(draggedItem, targetId)) {
+      event.dataTransfer.dropEffect = "none";
+      setDropTargetId(null);
+      setRootHighlighted(false);
+      return;
+    }
+
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+
+    if (targetId === null) {
+      setRootHighlighted(true);
+      setDropTargetId(null);
+    } else {
+      setDropTargetId((current) => (current === targetId ? current : targetId));
+      setRootHighlighted(false);
+    }
+  };
+
+  const handleDragLeave = (
+    event: DragEvent<HTMLDivElement>,
+    targetId: string | null,
+  ) => {
+    event.stopPropagation();
+
+    if (
+      event.relatedTarget instanceof Node &&
+      event.currentTarget.contains(event.relatedTarget)
+    ) {
+      return;
+    }
+
+    if (targetId === null) {
+      setRootHighlighted(false);
+    } else {
+      setDropTargetId((current) => (current === targetId ? null : current));
+    }
+  };
+
+  const handleDrop = (
+    event: DragEvent<HTMLDivElement>,
+    targetId: string | null,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (draggedItem && isValidDestination(draggedItem, targetId)) {
+      if (draggedItem.type === "note") {
+        moveNote(draggedItem.id, targetId);
+      } else {
+        moveGroup(draggedItem.id, targetId);
+      }
+    }
+
+    handleDragEnd();
+  };
+
   const actions: ExplorerActions = {
     onSelectNote: selectNote,
     onCreateNote: handleCreateNote,
@@ -381,6 +555,11 @@ export function ExplorerTree() {
     onSaveName: handleSaveName,
     onCancelName: handleCancelName,
     onToggleGroup: toggleGroup,
+    onDragStart: handleDragStart,
+    onDragEnd: handleDragEnd,
+    onDragOver: handleDragOver,
+    onDragLeave: handleDragLeave,
+    onDrop: handleDrop,
   };
 
   const rootGroups = groups.filter((group) => group.parentGroupId === null);
@@ -389,7 +568,14 @@ export function ExplorerTree() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex shrink-0 items-center justify-between gap-2 px-4 py-3">
+      <div
+        onDragOver={(event) => handleDragOver(event, null)}
+        onDragLeave={(event) => handleDragLeave(event, null)}
+        onDrop={(event) => handleDrop(event, null)}
+        className={`flex shrink-0 items-center justify-between gap-2 px-4 py-3 ${
+          rootHighlighted ? "bg-primary/20 ring-1 ring-inset ring-primary" : ""
+        }`}
+      >
         <span className="text-xs font-medium text-muted">MY LIBRARY</span>
 
         <button
@@ -413,6 +599,8 @@ export function ExplorerTree() {
             selectedNoteId={selectedNoteId}
             expandedIds={expandedIds}
             editingItem={editingItem}
+            draggedItem={draggedItem}
+            dropTargetId={dropTargetId}
             actions={actions}
           />
         ))}
@@ -424,6 +612,9 @@ export function ExplorerTree() {
             level={0}
             selected={note.id === selectedNoteId}
             editing={editingItem?.type === "note" && editingItem.id === note.id}
+            dragging={
+              draggedItem?.type === "note" && draggedItem.id === note.id
+            }
             actions={actions}
           />
         ))}
@@ -431,6 +622,15 @@ export function ExplorerTree() {
         {rootGroups.length === 0 && rootNotes.length === 0 && (
           <div className="px-3 py-3 text-xs text-muted">#notehere</div>
         )}
+
+        <div
+          onDragOver={(event) => handleDragOver(event, null)}
+          onDragLeave={(event) => handleDragLeave(event, null)}
+          onDrop={(event) => handleDrop(event, null)}
+          className={`mt-2 min-h-12 rounded-md ${
+            rootHighlighted ? "bg-primary/10" : ""
+          }`}
+        />
       </div>
     </div>
   );

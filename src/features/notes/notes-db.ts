@@ -1,13 +1,14 @@
 import type { Note } from "./types";
 
 const DATABASE_NAME = "markis";
-const DATABASE_VERSION = 1;
-const STORE_NAME = "notes";
+const DATABASE_VERSION = 2;
+const NOTES_STORE = "notes";
+const GROUPS_STORE = "groups";
 
 let databasePromise: Promise<IDBDatabase> | null = null;
 let writeQueue = Promise.resolve();
 
-function openDatabase(): Promise<IDBDatabase> {
+export function openDatabase(): Promise<IDBDatabase> {
   if (databasePromise) return databasePromise;
 
   databasePromise = new Promise((resolve, reject) => {
@@ -16,13 +17,26 @@ function openDatabase(): Promise<IDBDatabase> {
     request.onupgradeneeded = () => {
       const database = request.result;
 
-      if (!database.objectStoreNames.contains(STORE_NAME)) {
-        database.createObjectStore(STORE_NAME, { keyPath: "id" });
+      if (!database.objectStoreNames.contains(NOTES_STORE)) {
+        database.createObjectStore(NOTES_STORE, { keyPath: "id" });
+      }
+
+      if (!database.objectStoreNames.contains(GROUPS_STORE)) {
+        database.createObjectStore(GROUPS_STORE, { keyPath: "id" });
       }
     };
 
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+
+    request.onerror = () => {
+      databasePromise = null;
+      reject(request.error);
+    };
+
+    request.onblocked = () => {
+      databasePromise = null;
+      reject(new Error("Database upgrade blocked by another tab"));
+    };
   });
 
   return databasePromise;
@@ -34,8 +48,8 @@ export async function loadNotes(): Promise<Note[]> {
   const database = await openDatabase();
 
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(STORE_NAME, "readonly");
-    const request = transaction.objectStore(STORE_NAME).getAll();
+    const transaction = database.transaction(NOTES_STORE, "readonly");
+    const request = transaction.objectStore(NOTES_STORE).getAll();
 
     request.onsuccess = () => resolve(request.result as Note[]);
     request.onerror = () => reject(request.error);
@@ -46,8 +60,8 @@ async function writeNotes(notes: Note[]): Promise<void> {
   const database = await openDatabase();
 
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(STORE_NAME, "readwrite");
-    const store = transaction.objectStore(STORE_NAME);
+    const transaction = database.transaction(NOTES_STORE, "readwrite");
+    const store = transaction.objectStore(NOTES_STORE);
 
     store.clear();
 

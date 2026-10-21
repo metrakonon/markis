@@ -2,17 +2,30 @@ import { useEffect } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { themeAtom } from "./store/theme-atoms";
 import { notesAtom, notesReadyAtom } from "./store/note-atoms";
+import {
+  groupsAtom,
+  groupsReadyAtom,
+  expandedGroupIdsAtom,
+} from "./store/group-atoms";
 import { applyTheme } from "./themes/apply-theme";
 import { loadNotes, saveNotes } from "./features/notes/notes-db";
+
+import { loadGroups, saveGroups } from "./features/groups/groups-db";
 import { AppLayout } from "./components/layout/AppLayout";
 
 function App() {
   const theme = useAtomValue(themeAtom);
-  const notes = useAtomValue(notesAtom);
-  const ready = useAtomValue(notesReadyAtom);
 
+  const notes = useAtomValue(notesAtom);
+  const notesReady = useAtomValue(notesReadyAtom);
   const setNotes = useSetAtom(notesAtom);
-  const setReady = useSetAtom(notesReadyAtom);
+  const setNotesReady = useSetAtom(notesReadyAtom);
+
+  const groups = useAtomValue(groupsAtom);
+  const groupsReady = useAtomValue(groupsReadyAtom);
+  const setGroups = useSetAtom(groupsAtom);
+  const setGroupsReady = useSetAtom(groupsReadyAtom);
+  const setExpandedGroupIds = useSetAtom(expandedGroupIdsAtom);
 
   useEffect(() => {
     applyTheme(theme);
@@ -21,24 +34,29 @@ function App() {
   useEffect(() => {
     let cancelled = false;
 
-    loadNotes()
-      .then((storedNotes) => {
+    Promise.all([loadNotes(), loadGroups()])
+      .then(([storedNotes, storedGroups]) => {
         if (cancelled) return;
 
         setNotes(storedNotes.sort((a, b) => b.updatedAt - a.updatedAt));
-        setReady(true);
+        setGroups(storedGroups);
+
+        setExpandedGroupIds(storedGroups.map((group) => group.id));
+
+        setNotesReady(true);
+        setGroupsReady(true);
       })
       .catch((error) => {
-        console.error("Failed to load notes:", error);
+        console.error("Failed to load library:", error);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [setNotes, setReady]);
+  }, [setNotes, setGroups, setNotesReady, setGroupsReady, setExpandedGroupIds]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!notesReady) return;
 
     const timeout = window.setTimeout(() => {
       saveNotes(notes).catch((error) => {
@@ -47,7 +65,19 @@ function App() {
     }, 400);
 
     return () => window.clearTimeout(timeout);
-  }, [notes, ready]);
+  }, [notes, notesReady]);
+
+  useEffect(() => {
+    if (!groupsReady) return;
+
+    const timeout = window.setTimeout(() => {
+      saveGroups(groups).catch((error) => {
+        console.error("Failed to save groups:", error);
+      });
+    }, 400);
+
+    return () => window.clearTimeout(timeout);
+  }, [groups, groupsReady]);
 
   return <AppLayout />;
 }

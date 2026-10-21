@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { useAtom, useAtomValue } from "jotai";
+import { useAtom } from "jotai";
 import { activePanelAtom } from "../../store/layout-atoms";
-import { notesAtom, selectedNoteIdAtom } from "../../store/note-atoms";
+import { ExplorerTree } from "../explorer/ExplorerTree";
 
 const DEFAULT_WIDTH = 256;
 const MIN_WIDTH = 180;
@@ -18,9 +18,6 @@ type DragState = {
 
 export function SidePanel() {
   const [activePanel, setActivePanel] = useAtom(activePanelAtom);
-  const notes = useAtomValue(notesAtom);
-  const [selectedNoteId, setSelectedNoteId] = useAtom(selectedNoteIdAtom);
-
   const [width, setWidth] = useState(DEFAULT_WIDTH);
   const dragState = useRef<DragState | null>(null);
 
@@ -94,33 +91,7 @@ export function SidePanel() {
       </div>
 
       {activePanel === "explorer" ? (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="shrink-0 px-4 py-3 text-xs font-medium text-muted">
-            MY LIBRARY
-          </div>
-
-          <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-4">
-            {notes.map((note) => (
-              <button
-                key={note.id}
-                type="button"
-                onClick={() => setSelectedNoteId(note.id)}
-                title={note.title}
-                className={`w-full cursor-pointer truncate rounded-md px-3 py-2 text-left text-sm transition-colors ${
-                  selectedNoteId === note.id
-                    ? "bg-surface-hover text-foreground"
-                    : "text-muted hover:bg-surface-hover hover:text-foreground"
-                }`}
-              >
-                {note.title.trim() || "Untitled Note"}
-              </button>
-            ))}
-
-            {notes.length === 0 && (
-              <span className="px-3 py-2 text-xs text-muted">#notehere</span>
-            )}
-          </div>
-        </div>
+        <ExplorerTree />
       ) : (
         <div className="p-4 text-xs text-muted">#notehere</div>
       )}

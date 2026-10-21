@@ -7,22 +7,28 @@ export const selectedNoteIdAtom = atom<string | null>(null);
 
 export const notesReadyAtom = atom(false);
 
-export const createNoteAtom = atom(null, (get, set) => {
-  if (!get(notesReadyAtom)) return;
+export const createNoteAtom = atom(
+  null,
+  (get, set, parentGroupId: string | null = null) => {
+    if (!get(notesReadyAtom)) return;
 
-  const now = Date.now();
+    const now = Date.now();
 
-  const note: Note = {
-    id: crypto.randomUUID(),
-    title: "Untitled Note",
-    content: "",
-    createdAt: now,
-    updatedAt: now,
-  };
+    const note: Note = {
+      id: crypto.randomUUID(),
+      title: "Untitled Note",
+      content: "",
+      parentGroupId,
+      createdAt: now,
+      updatedAt: now,
+    };
 
-  set(notesAtom, (notes) => [note, ...notes]);
-  set(selectedNoteIdAtom, note.id);
-});
+    set(notesAtom, (notes) => [note, ...notes]);
+    set(selectedNoteIdAtom, note.id);
+
+    return note.id;
+  },
+);
 
 export const updateNoteAtom = atom(
   null,

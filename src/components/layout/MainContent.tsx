@@ -29,13 +29,7 @@ export function MainContent() {
   }
 
   const handleDelete = () => {
-    const confirmed = window.confirm(
-      `Delete "${selectedNote.title || "Untitled Note"}"?`,
-    );
-
-    if (confirmed) {
-      deleteNote(selectedNote.id);
-    }
+    deleteNote(selectedNote.id);
   };
 
   return (

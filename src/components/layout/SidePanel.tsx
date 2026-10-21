@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useAtom, useAtomValue } from "jotai";
 import { activePanelAtom } from "../../store/layout-atoms";
+import { notesAtom, selectedNoteIdAtom } from "../../store/note-atoms";
 
 const DEFAULT_WIDTH = 256;
 const MIN_WIDTH = 180;
@@ -16,8 +17,9 @@ type DragState = {
 };
 
 export function SidePanel() {
-  const activePanel = useAtomValue(activePanelAtom);
-  const setActivePanel = useSetAtom(activePanelAtom);
+  const [activePanel, setActivePanel] = useAtom(activePanelAtom);
+  const notes = useAtomValue(notesAtom);
+  const [selectedNoteId, setSelectedNoteId] = useAtom(selectedNoteIdAtom);
 
   const [width, setWidth] = useState(DEFAULT_WIDTH);
   const dragState = useRef<DragState | null>(null);
@@ -72,7 +74,6 @@ export function SidePanel() {
 
   const handlePointerCancel = () => {
     dragState.current = null;
-
     setWidth((current) =>
       Math.min(getMaxWidth(), Math.max(MIN_WIDTH, current)),
     );
@@ -93,21 +94,35 @@ export function SidePanel() {
       </div>
 
       {activePanel === "explorer" ? (
-        <div className="flex flex-1 flex-col gap-3 overflow-hidden p-4">
-          <span className="whitespace-nowrap text-sm font-medium text-foreground">
-            My Library
-          </span>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="shrink-0 px-4 py-3 text-xs font-medium text-muted">
+            MY LIBRARY
+          </div>
 
-          <p className="text-xs leading-relaxed text-muted">
-            Your notes and groups will appear here.
-          </p>
+          <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 pb-4">
+            {notes.map((note) => (
+              <button
+                key={note.id}
+                type="button"
+                onClick={() => setSelectedNoteId(note.id)}
+                title={note.title}
+                className={`w-full cursor-pointer truncate rounded-md px-3 py-2 text-left text-sm transition-colors ${
+                  selectedNoteId === note.id
+                    ? "bg-surface-hover text-foreground"
+                    : "text-muted hover:bg-surface-hover hover:text-foreground"
+                }`}
+              >
+                {note.title.trim() || "Untitled Note"}
+              </button>
+            ))}
+
+            {notes.length === 0 && (
+              <span className="px-3 py-2 text-xs text-muted">#notehere</span>
+            )}
+          </div>
         </div>
       ) : (
-        <div className="flex flex-1 flex-col gap-3 overflow-hidden p-4">
-          <p className="text-xs leading-relaxed text-muted">
-            Search will become available when we implement notes.
-          </p>
-        </div>
+        <div className="p-4 text-xs text-muted">#notehere</div>
       )}
 
       <div

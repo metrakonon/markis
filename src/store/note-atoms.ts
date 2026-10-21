@@ -1,0 +1,37 @@
+import { atom } from "jotai";
+import type { Note } from "../features/notes/types";
+
+export const notesAtom = atom<Note[]>([]);
+
+export const selectedNoteIdAtom = atom<string | null>(null);
+
+export const notesReadyAtom = atom(false);
+
+export const createNoteAtom = atom(null, (get, set) => {
+  if (!get(notesReadyAtom)) return;
+
+  const now = Date.now();
+
+  const note: Note = {
+    id: crypto.randomUUID(),
+    title: "Untitled Note",
+    content: "",
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  set(notesAtom, (notes) => [note, ...notes]);
+  set(selectedNoteIdAtom, note.id);
+});
+
+export const updateNoteAtom = atom(
+  null,
+  (get, set, id: string, changes: Partial<Pick<Note, "title" | "content">>) => {
+    set(
+      notesAtom,
+      get(notesAtom).map((note) =>
+        note.id === id ? { ...note, ...changes, updatedAt: Date.now() } : note,
+      ),
+    );
+  },
+);

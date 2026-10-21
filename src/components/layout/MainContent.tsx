@@ -1,29 +1,57 @@
+import { useAtomValue, useSetAtom } from "jotai";
+import {
+  notesAtom,
+  selectedNoteIdAtom,
+  updateNoteAtom,
+} from "../../store/note-atoms";
+
 export function MainContent() {
-  return (
-    <main className="flex h-full min-w-0 flex-1 flex-col overflow-auto bg-background">
-      <div className="mx-auto w-full max-w-5xl p-8">
-        <h1 className="mb-2 text-3xl font-semibold text-foreground">
-          Your Workspace
-        </h1>
+  const notes = useAtomValue(notesAtom);
+  const selectedNoteId = useAtomValue(selectedNoteIdAtom);
+  const updateNote = useSetAtom(updateNoteAtom);
 
-        <p className="mb-8 text-muted">
-          A cozy place for your thoughts, notes, and ideas.
-        </p>
+  const selectedNote = notes.find((note) => note.id === selectedNoteId);
 
-        <div className="rounded-xl border border-border bg-surface p-8">
-          <h2 className="mb-3 text-xl font-medium text-foreground">
-            Welcome to Markis
-          </h2>
+  if (!selectedNote) {
+    return (
+      <main className="flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-auto bg-background p-8">
+        <div className="text-center">
+          <h1 className="text-3xl font-semibold text-foreground">Markis</h1>
 
-          <p className="mb-6 text-sm text-muted">
-            Your notes, groups, and inspiration boards will live here.
+          <p className="mt-3 text-sm text-muted">
+            A cozy place for your thoughts.
           </p>
-
-          <textarea
-            placeholder="Start writing something..."
-            className="min-h-48 w-full resize-none rounded-lg border border-border bg-background p-4 text-foreground outline-none placeholder:text-muted focus:border-primary"
-          />
         </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background">
+      <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col px-8 py-12">
+        <input
+          aria-label="Note title"
+          type="text"
+          value={selectedNote.title}
+          onChange={(event) =>
+            updateNote(selectedNote.id, { title: event.target.value })
+          }
+          placeholder="Untitled Note"
+          className="w-full border-none bg-transparent text-3xl font-semibold text-foreground outline-none placeholder:text-muted"
+        />
+
+        <div className="my-6 h-px w-full bg-border" />
+
+        <textarea
+          key={selectedNote.id}
+          aria-label="Note content"
+          value={selectedNote.content}
+          onChange={(event) =>
+            updateNote(selectedNote.id, { content: event.target.value })
+          }
+          placeholder="Start writing..."
+          className="min-h-80 w-full flex-1 resize-none border-none bg-transparent text-base leading-7 text-foreground outline-none placeholder:text-muted"
+        />
       </div>
     </main>
   );

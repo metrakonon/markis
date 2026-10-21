@@ -1,17 +1,21 @@
-import { useAtom } from "jotai";
+import type { ReactNode } from "react";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { activePanelAtom } from "../../store/layout-atoms";
 import type { ActivePanel } from "../../store/layout-atoms";
+import { createNoteAtom, notesReadyAtom } from "../../store/note-atoms";
 
 type ActivityButtonProps = {
   label: string;
   active?: boolean;
+  disabled?: boolean;
   onClick: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
 function ActivityButton({
   label,
   active = false,
+  disabled = false,
   onClick,
   children,
 }: ActivityButtonProps) {
@@ -21,8 +25,9 @@ function ActivityButton({
       aria-label={label}
       title={label}
       aria-pressed={active}
+      disabled={disabled}
       onClick={onClick}
-      className={`relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-surface-hover ${
+      className={`relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40 ${
         active ? "text-primary" : "text-muted hover:text-foreground"
       }`}
     >
@@ -36,6 +41,8 @@ function ActivityButton({
 
 export function ActivityBar() {
   const [activePanel, setActivePanel] = useAtom(activePanelAtom);
+  const createNote = useSetAtom(createNoteAtom);
+  const notesReady = useAtomValue(notesReadyAtom);
 
   const togglePanel = (panel: Exclude<ActivePanel, null>) => {
     setActivePanel((current) => (current === panel ? null : panel));
@@ -85,7 +92,11 @@ export function ActivityBar() {
         </svg>
       </ActivityButton>
 
-      <ActivityButton label="Quick Note (coming soon)" onClick={() => {}}>
+      <ActivityButton
+        label="Quick Note"
+        disabled={!notesReady}
+        onClick={() => createNote()}
+      >
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -100,7 +111,7 @@ export function ActivityBar() {
       </ActivityButton>
 
       <div className="mt-auto">
-        <ActivityButton label="Settings (coming soon)" onClick={() => {}}>
+        <ActivityButton label="Settings" disabled onClick={() => {}}>
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -111,8 +122,8 @@ export function ActivityBar() {
             className="h-5 w-5"
             aria-hidden="true"
           >
-            <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
-            <path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.5-2.5 1a8 8 0 0 0-1.8-1L14.2 3h-4.4l-.4 2.9a8 8 0 0 0-1.8 1l-2.5-1-2 3.5 2 1.6a8 8 0 0 0 0 2l-2 1.6 2 3.5 2.5-1a8 8 0 0 0 1.8 1l.4 2.9h4.4l.4-2.9a8 8 0 0 0 1.8-1l2.5 1 2-3.5-2-1.6a7 7 0 0 0 .1-1Z" />
+            <circle cx="12" cy="12" r="4" />
+            <path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.5-2.5 1a8 8 0 0 0-1.8-1L14.2 3h-4.4l-.4 2.9a8 8 0 0 0-1.8 1l-2.5-1-2 3.5 2.5-1a8 8 0 0 0 0 2l-2 1.6 2 3.5 2.5-1a8 8 0 0 0 1.8 1l.4 2.9h4.4l.4-2.9a8 8 0 0 0 1.8-1l2.5 1 2-3.5-2-1.6a7 7 0 0 0 .1-1Z" />
           </svg>
         </ActivityButton>
       </div>

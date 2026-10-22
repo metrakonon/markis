@@ -28,6 +28,7 @@ import type {
   ExplorerItemType,
 } from "../features/explorer/types";
 import { isValidDropDestination } from "../features/explorer/tree-utils";
+import { NOTE_DRAG_TYPE } from "../features/explorer/drag-data";
 
 export function useExplorer() {
   const groups = useAtomValue(groupsAtom);
@@ -145,7 +146,8 @@ export function useExplorer() {
       return;
     }
 
-    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.effectAllowed = item.type === "note" ? "copyMove" : "move";
+    if (item.type === "note") event.dataTransfer.setData(NOTE_DRAG_TYPE, item.id);
     event.dataTransfer.setData("text/plain", item.id);
 
     setDraggedItem(item);

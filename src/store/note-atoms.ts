@@ -1,9 +1,17 @@
 import { atom } from "jotai";
 import type { Note } from "../features/notes/types";
+import { activeDocumentAtom } from "./layout-atoms";
 
 export const notesAtom = atom<Note[]>([]);
 
-export const selectedNoteIdAtom = atom<string | null>(null);
+const currentNoteIdAtom = atom<string | null>(null);
+export const selectedNoteIdAtom = atom(
+  (get) => get(currentNoteIdAtom),
+  (_get, set, id: string | null) => {
+    set(currentNoteIdAtom, id);
+    if (id !== null) set(activeDocumentAtom, "note");
+  },
+);
 
 export const notesReadyAtom = atom(false);
 

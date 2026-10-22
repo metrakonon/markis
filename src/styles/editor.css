@@ -101,9 +101,45 @@
 
 .note-image img {
   display: block;
+  width: 100%;
   max-width: 100%;
   height: auto;
   border-radius: inherit;
+}
+
+.note-image-resize {
+  position: absolute;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--primary);
+  border-radius: 2px;
+  background: var(--surface);
+  touch-action: none;
+}
+
+.note-image-resize.top-left {
+  top: -6px;
+  left: -6px;
+  cursor: nwse-resize;
+}
+
+.note-image-resize.top-right {
+  top: -6px;
+  right: -6px;
+  cursor: nesw-resize;
+}
+
+.note-image-resize.bottom-left {
+  bottom: -6px;
+  left: -6px;
+  cursor: nesw-resize;
+}
+
+.note-image-resize.bottom-right {
+  bottom: -6px;
+  right: -6px;
+  cursor: nwse-resize;
 }
 
 .note-image.is-selected {

@@ -4,6 +4,7 @@ import { useAtom } from "jotai";
 import { activePanelAtom } from "../../store/layout-atoms";
 import { ExplorerTree } from "../explorer/ExplorerTree";
 import { SearchPanel } from "../search/SearchPanel";
+import { AppearancePanel } from "../appearance/AppearancePanel";
 
 const DEFAULT_WIDTH = 256;
 const MIN_WIDTH = 180;
@@ -86,7 +87,7 @@ export function SidePanel() {
       style={{ width }}
       className="relative flex h-full shrink-0 flex-col overflow-hidden border-r border-border bg-surface"
     >
-      {activePanel === "workspace" ? <ExplorerTree /> : <SearchPanel />}
+      {activePanel === "appearance" ? <AppearancePanel /> : activePanel === "workspace" ? <ExplorerTree /> : <SearchPanel />}
 
       <div
         role="separator"

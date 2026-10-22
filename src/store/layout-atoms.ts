@@ -1,9 +1,10 @@
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 
-export type ActivePanel = "workspace" | "vault" | null;
+export type ActivePanel = "workspace" | "vault" | "appearance" | null;
 
 export const activePanelAtom = atom<ActivePanel>("vault");
+export const activeDocumentAtom = atom<"note" | "board">("note");
 
 export const workspaceGroupIdAtom = atomWithStorage<string | null>(
   "markis-workspace-group",

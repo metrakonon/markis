@@ -2,9 +2,9 @@ import { useAtomValue, useSetAtom } from "jotai";
 import type { NoteTitleAlignment } from "../../features/notes/types";
 import {
   notesAtom,
-  selectedNoteIdAtom,
   updateNoteAtom,
 } from "../../store/note-atoms";
+import { activeEditorNoteIdAtom } from "../../store/editor-atoms";
 
 const ALIGNMENTS: Record<
   NoteTitleAlignment,
@@ -29,10 +29,10 @@ const ALIGNMENTS: Record<
 
 export function TitleAlignmentButton() {
   const notes = useAtomValue(notesAtom);
-  const selectedNoteId = useAtomValue(selectedNoteIdAtom);
+  const noteId = useAtomValue(activeEditorNoteIdAtom);
   const updateNote = useSetAtom(updateNoteAtom);
 
-  const note = notes.find((item) => item.id === selectedNoteId);
+  const note = notes.find((item) => item.id === noteId);
 
   if (!note) return null;
 

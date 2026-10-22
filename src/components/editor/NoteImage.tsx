@@ -1,44 +1,22 @@
-import { useEffect, useState } from "react";
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
 import { closeHistory } from "@tiptap/pm/history";
-import { loadImage } from "../../features/images/images-db";
+import { useStoredImage } from "../../hooks/use-stored-image";
+import { useImageResize, type ImageCorner } from "../../hooks/use-image-resize";
 
-export function NoteImage({ node, selected, editor, deleteNode }: ReactNodeViewProps) {
+const CORNERS: ImageCorner[] = ["top-left", "top-right", "bottom-left", "bottom-right"];
+
+export function NoteImage({ node, selected, editor, deleteNode, updateAttributes }: ReactNodeViewProps) {
+  const resize = useImageResize(editor, updateAttributes);
   const imageId = node.attrs.imageId as string;
   const alt = node.attrs.alt as string;
-  const [result, setResult] = useState<{
-    imageId: string;
-    source?: string;
-    failed?: boolean;
-  } | null>(null);
-  const source = result?.imageId === imageId ? result.source : undefined;
-  const failed = result?.imageId === imageId && result.failed;
-
-  useEffect(() => {
-    let cancelled = false;
-    let url: string | undefined;
-
-    loadImage(imageId)
-      .then((blob) => {
-        if (cancelled) return;
-        url = URL.createObjectURL(blob);
-        setResult({ imageId, source: url });
-      })
-      .catch(() => {
-        if (!cancelled) setResult({ imageId, failed: true });
-      });
-
-    return () => {
-      cancelled = true;
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [imageId]);
+  const { source, failed, markFailed } = useStoredImage(imageId);
 
   return (
     <NodeViewWrapper
       contentEditable={false}
-      draggable={editor.isEditable}
+      draggable={editor.isEditable && resize.previewWidth === null}
       data-drag-handle=""
+      style={{ width: resize.previewWidth ?? node.attrs.width ?? undefined }}
       className={`note-image${selected ? " is-selected" : ""}`}
     >
       {editor.isEditable && (
@@ -60,12 +38,35 @@ export function NoteImage({ node, selected, editor, deleteNode }: ReactNodeViewP
           Remove image
         </button>
       )}
+      {editor.isEditable && selected && source && !failed && CORNERS.map((corner) => (
+        <button
+          key={corner}
+          type="button"
+          tabIndex={-1}
+          aria-label={`Resize image from ${corner.replace("-", " ")}`}
+          className={`note-image-resize ${corner}`}
+          draggable={false}
+          onPointerDown={(event) => resize.start(event, corner)}
+          onPointerMove={resize.move}
+          onPointerUp={resize.finish}
+          onPointerCancel={resize.cancel}
+          onLostPointerCapture={resize.cancel}
+          onMouseDown={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+          onDragStart={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+        />
+      ))}
       {source && !failed ? (
         <img
           src={source}
           alt={alt}
           draggable={false}
-          onError={() => setResult({ imageId, failed: true })}
+          onError={markFailed}
         />
       ) : (
         <span role="status">{failed ? "Image unavailable" : "Loading image…"}</span>

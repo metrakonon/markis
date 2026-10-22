@@ -17,6 +17,14 @@ export const NoteImageExtension = Node.create({
         renderHTML: (attributes) => ({ "data-image-id": attributes.imageId }),
       },
       alt: { default: "" },
+      width: {
+        default: null,
+        parseHTML: (element) => {
+          const width = Number(element.getAttribute("data-width"));
+          return Number.isFinite(width) && width > 0 ? width : null;
+        },
+        renderHTML: (attributes) => attributes.width ? { "data-width": attributes.width } : {},
+      },
     };
   },
 

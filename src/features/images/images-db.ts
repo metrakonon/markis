@@ -40,7 +40,7 @@ export async function loadImage(id: string): Promise<Blob> {
   });
 }
 
-export async function validateImage(file: File): Promise<void> {
+export async function validateImage(file: File): Promise<{ width: number; height: number }> {
   if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
     throw new Error("Choose a PNG, JPEG, or WebP image.");
   }
@@ -51,6 +51,8 @@ export async function validateImage(file: File): Promise<void> {
     const image = new Image();
     image.src = url;
     await image.decode();
+    if (!image.naturalWidth || !image.naturalHeight) throw new Error("Invalid image dimensions");
+    return { width: image.naturalWidth, height: image.naturalHeight };
   } catch {
     throw new Error("Could not read image.");
   } finally {

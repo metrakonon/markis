@@ -1,0 +1,292 @@
+.board-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--background);
+}
+
+.board-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  z-index: 2;
+}
+
+.board-toolbar h1 {
+  margin-right: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.board-toolbar button,
+.board-card-actions button {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.board-toolbar button:hover,
+.board-card-actions button:hover {
+  background: var(--surface-hover);
+}
+
+.board-toolbar button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.board-view button:focus-visible,
+.board-view input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.board-add {
+  position: relative;
+}
+
+.board-zoom {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.board-note-picker {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  width: min(18rem, 65vw);
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
+}
+
+.board-note-picker input {
+  width: 100%;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  background: var(--background);
+  font-size: 0.875rem;
+}
+
+.board-note-results {
+  max-height: 16rem;
+  margin-top: 0.5rem;
+  overflow: auto;
+}
+
+.board-note-results button {
+  display: block;
+  width: 100%;
+  border: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.board-note-results p,
+.board-error {
+  padding: 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.board-surface {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
+}
+
+.board-surface:active {
+  cursor: grabbing;
+}
+
+.board-surface.is-drop-target {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.board-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.board-empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+.board-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: var(--note-border);
+  border-radius: var(--note-radius);
+  background: var(--note-background);
+  box-shadow: var(--note-shadow);
+  color: var(--foreground);
+  cursor: grab;
+  outline: none;
+}
+
+.board-card:active {
+  cursor: grabbing;
+}
+
+.board-card.is-selected {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+.board-card h2 {
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.board-card-titlebar {
+  cursor: grab;
+  touch-action: none;
+}
+
+.board-card-titlebar:active {
+  cursor: grabbing;
+}
+
+.board-card-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: none;
+  cursor: inherit;
+  user-select: none;
+  padding: 0.25rem;
+}
+
+.board-card.is-editing .board-card-content {
+  touch-action: pan-y;
+  cursor: text;
+  user-select: text;
+}
+
+.board-card-content .markis-editor {
+  min-height: 3rem;
+}
+
+.board-card-content > input {
+  margin-bottom: 0.75rem;
+  font-size: 1.125rem;
+}
+
+.board-rich-preview {
+  pointer-events: none;
+  user-select: none;
+}
+
+.board-rich-preview .note-image {
+  cursor: default;
+}
+
+.board-card-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.board-card-resize {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--primary);
+  border-radius: 3px;
+  background: var(--surface);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.board-image {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  cursor: grab;
+  outline: none;
+}
+
+.board-image:active {
+  cursor: grabbing;
+}
+
+.board-image.is-selected {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+.board-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.board-image span {
+  padding: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.board-image-remove {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  cursor: pointer;
+}

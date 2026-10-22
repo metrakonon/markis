@@ -1,6 +1,14 @@
 import type { themes } from "./presets";
 
 export type ThemeId = keyof typeof themes;
+export type ThemeSelection = ThemeId | "custom";
+
+export type CustomTheme = {
+  basePreset: ThemeId;
+  colorScheme: "dark" | "light";
+  colors: ThemeColors;
+  noteBackground: string;
+};
 
 export type ThemeColors = {
   background: string;

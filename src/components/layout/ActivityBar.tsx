@@ -3,9 +3,11 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   activePanelAtom,
   workspaceGroupIdAtom,
+  activeDocumentAtom,
 } from "../../store/layout-atoms";
 import type { ActivePanel } from "../../store/layout-atoms";
 import { createNoteAtom, notesReadyAtom } from "../../store/note-atoms";
+import { editingPlacementIdAtom } from "../../store/board-atoms";
 
 type ActivityButtonProps = {
   label: string;
@@ -45,6 +47,8 @@ function ActivityButton({
 
 export function ActivityBar() {
   const [activePanel, setActivePanel] = useAtom(activePanelAtom);
+  const [activeDocument, setActiveDocument] = useAtom(activeDocumentAtom);
+  const setEditingPlacement = useSetAtom(editingPlacementIdAtom);
   const workspaceGroupId = useAtomValue(workspaceGroupIdAtom);
   const notesReady = useAtomValue(notesReadyAtom);
   const createNote = useSetAtom(createNoteAtom);
@@ -99,6 +103,21 @@ export function ActivityBar() {
       </ActivityButton>
 
       <ActivityButton
+        label="Board"
+        active={activeDocument === "board"}
+        onClick={() => {
+          if (activeDocument !== "board") setEditingPlacement(null);
+          setActiveDocument("board");
+        }}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="10" rx="1" />
+          <rect x="14" y="5" width="7" height="6" rx="1" />
+          <rect x="12" y="15" width="8" height="6" rx="1" />
+        </svg>
+      </ActivityButton>
+
+      <ActivityButton
         label="Quick Note"
         disabled={!notesReady}
         onClick={() => createNote()}
@@ -117,6 +136,14 @@ export function ActivityBar() {
       </ActivityButton>
 
       <div className="mt-auto">
+        <ActivityButton label="Appearance" active={activePanel === "appearance"} onClick={() => togglePanel("appearance")}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.4-3.4 1.5 1.5 0 0 1 1.1-2.6H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z" />
+            <circle cx="7.5" cy="10" r="0.75" />
+            <circle cx="10.5" cy="6.5" r="0.75" />
+            <circle cx="15" cy="7.5" r="0.75" />
+          </svg>
+        </ActivityButton>
         <ActivityButton label="Settings" disabled onClick={() => {}}>
           <svg
             viewBox="0 0 24 24"

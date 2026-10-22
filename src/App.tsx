@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { themeAtom } from "./store/theme-atoms";
+import { resolvedThemeAtom } from "./store/theme-atoms";
 import { notesAtom, notesReadyAtom } from "./store/note-atoms";
 import {
   groupsAtom,
@@ -12,9 +12,11 @@ import { loadNotes, saveNotes } from "./features/notes/notes-db";
 
 import { loadGroups, saveGroups } from "./features/groups/groups-db";
 import { AppLayout } from "./components/layout/AppLayout";
+import { useBoardPersistence } from "./hooks/use-board-persistence";
 
 function App() {
-  const theme = useAtomValue(themeAtom);
+  useBoardPersistence();
+  const theme = useAtomValue(resolvedThemeAtom);
 
   const notes = useAtomValue(notesAtom);
   const notesReady = useAtomValue(notesReadyAtom);

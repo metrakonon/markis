@@ -1,5 +1,4 @@
-import { themes } from "./presets";
-import type { ThemeId } from "./types";
+import type { Theme } from "./types";
 
 function applyVariables(
   root: HTMLElement,
@@ -16,8 +15,7 @@ function applyVariables(
   }
 }
 
-export function applyTheme(themeId: ThemeId) {
-  const theme = themes[themeId];
+export function applyTheme(theme: Theme) {
   const root = document.documentElement;
 
   applyVariables(root, theme.colors);

@@ -2,7 +2,8 @@ import { useEffect, useMemo } from "react";
 import { EditorContext } from "@tiptap/react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useNoteEditor } from "../../hooks/use-note-editor";
-import { activePanelAtom, focusModeAtom } from "../../store/layout-atoms";
+import { activePanelAtom, focusModeAtom, activeDocumentAtom } from "../../store/layout-atoms";
+import { BoardView } from "../board/BoardView";
 import { AppHeader } from "./AppHeader";
 import { ActivityBar } from "./ActivityBar";
 import { SidePanel } from "./SidePanel";
@@ -15,6 +16,7 @@ export function AppLayout() {
   const focusMode = useAtomValue(focusModeAtom);
   const setFocusMode = useSetAtom(focusModeAtom);
   const activePanel = useAtomValue(activePanelAtom);
+  const activeDocument = useAtomValue(activeDocumentAtom);
 
   useEffect(() => {
     if (!focusMode) return;
@@ -42,7 +44,7 @@ export function AppLayout() {
 
           {!focusMode && activePanel && <SidePanel />}
 
-          <MainContent />
+          {activeDocument === "board" ? <BoardView /> : <MainContent />}
         </div>
 
         {focusMode && (

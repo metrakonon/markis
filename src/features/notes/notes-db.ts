@@ -1,7 +1,7 @@
 import type { Note } from "./types";
 
 const DATABASE_NAME = "markis";
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
 const NOTES_STORE = "notes";
 const GROUPS_STORE = "groups";
 
@@ -23,6 +23,10 @@ export function openDatabase(): Promise<IDBDatabase> {
 
       if (!database.objectStoreNames.contains(GROUPS_STORE)) {
         database.createObjectStore(GROUPS_STORE, { keyPath: "id" });
+      }
+
+      if (!database.objectStoreNames.contains("images")) {
+        database.createObjectStore("images", { keyPath: "id" });
       }
     };
 

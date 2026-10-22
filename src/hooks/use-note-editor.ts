@@ -4,6 +4,7 @@ import type { JSONContent } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import StarterKit from "@tiptap/starter-kit";
 import { FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
+import { NoteImageExtension } from "../features/images/note-image-extension";
 import {
   notesAtom,
   selectedNoteIdAtom,
@@ -56,10 +57,12 @@ export function useNoteEditor() {
           horizontalRule: false,
           link: false,
           trailingNode: false,
+          dropcursor: { color: "var(--primary)", width: 2 },
         }),
         TextStyle,
         FontFamily,
         FontSize,
+        NoteImageExtension,
       ],
       content: note?.richContent ?? plainTextToDocument(note?.content ?? ""),
       editable: Boolean(note),

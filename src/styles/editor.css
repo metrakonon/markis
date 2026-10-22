@@ -56,6 +56,67 @@
   padding-inline-start: 0.25rem;
 }
 
+.note-image {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-block: 0.75rem;
+  cursor: grab;
+  white-space: normal;
+  border-radius: 0.25rem;
+}
+
+.note-image:active {
+  cursor: grabbing;
+}
+
+.note-image-remove {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.note-image:hover .note-image-remove,
+.note-image.is-selected .note-image-remove,
+.note-image:focus-within .note-image-remove {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.note-image-remove:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.note-image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+
+.note-image.is-selected {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.note-image span {
+  display: block;
+  padding: 1rem;
+  color: var(--muted);
+}
+
 .markis-editor ul ul {
   list-style-type: circle;
 }

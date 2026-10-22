@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useCurrentEditor, useEditorState } from "@tiptap/react";
 import { TitleAlignmentButton } from "./TitleAlignmentButton";
+import { InsertImageButton } from "./InsertImageButton";
 
 const FONTS = [
   {
@@ -309,6 +310,7 @@ export function EditorToolbar() {
       <span aria-hidden="true" className="mx-2 h-5 w-px shrink-0 bg-border" />
 
       <TitleAlignmentButton />
+      <InsertImageButton key={editor.instanceId} editor={editor} />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useRef } from "react";
 import type { MouseEvent, PointerEvent } from "react";
 import type { Editor } from "@tiptap/core";
 import { closeHistory } from "@tiptap/pm/history";
+import { TextSelection } from "@tiptap/pm/state";
 
 type PendingClick = {
   editor: Editor;
@@ -96,7 +97,8 @@ export function useBlankLineClick(editor: Editor | null) {
     const end = editor.state.doc.content.size;
 
     const marks =
-      editor.state.storedMarks ?? editor.state.doc.resolve(end - 1).marks();
+      editor.state.storedMarks ??
+      TextSelection.atEnd(editor.state.doc).$from.marks();
 
     const paragraphs = Array.from({ length: pending.lineCount }, () => ({
       type: "paragraph",

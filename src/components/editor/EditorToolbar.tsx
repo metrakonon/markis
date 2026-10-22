@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useCurrentEditor, useEditorState } from "@tiptap/react";
+import { TitleAlignmentButton } from "./TitleAlignmentButton";
 
 const FONTS = [
   {
@@ -106,6 +107,8 @@ export function EditorToolbar() {
         italic: editor.isActive("italic"),
         underline: editor.isActive("underline"),
         strike: editor.isActive("strike"),
+        bulletList: editor.isActive("bulletList"),
+        orderedList: editor.isActive("orderedList"),
         fontFamily: styles.fontFamily ?? "",
         fontSize: styles.fontSize || "16px",
       };
@@ -119,6 +122,26 @@ export function EditorToolbar() {
   const customFont = !selectedFont;
 
   const customSize = !FONT_SIZES.some((size) => `${size}px` === state.fontSize);
+
+  const toggleList = (type: "bullet" | "numbered") => {
+    const marks =
+      editor.state.storedMarks ?? editor.state.selection.$from.marks();
+
+    const chain = editor.chain().focus();
+
+    if (type === "bullet") {
+      chain.toggleBulletList();
+    } else {
+      chain.toggleOrderedList();
+    }
+
+    chain
+      .command(({ tr }) => {
+        tr.ensureMarks(marks);
+        return true;
+      })
+      .run();
+  };
 
   return (
     <div
@@ -224,6 +247,68 @@ export function EditorToolbar() {
           S
         </span>
       </FormattingButton>
+
+      <span aria-hidden="true" className="mx-2 h-5 w-px shrink-0 bg-border" />
+
+      <FormattingButton
+        label="Bullet list"
+        active={state.bulletList}
+        onClick={() => toggleList("bullet")}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          className="h-4 w-4"
+          aria-hidden="true"
+        >
+          <path d="M9 6h11M9 12h11M9 18h11" />
+          <circle cx="4" cy="6" r="1" fill="currentColor" />
+          <circle cx="4" cy="12" r="1" fill="currentColor" />
+          <circle cx="4" cy="18" r="1" fill="currentColor" />
+        </svg>
+      </FormattingButton>
+
+      <FormattingButton
+        label="Numbered list"
+        active={state.orderedList}
+        onClick={() => toggleList("numbered")}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          className="h-4 w-4"
+          aria-hidden="true"
+        >
+          <path d="M10 6h10M10 12h10M10 18h10" />
+
+          <g
+            fill="currentColor"
+            stroke="none"
+            fontSize="7"
+            fontFamily="sans-serif"
+          >
+            <text x="2" y="8">
+              1
+            </text>
+            <text x="2" y="14">
+              2
+            </text>
+            <text x="2" y="20">
+              3
+            </text>
+          </g>
+        </svg>
+      </FormattingButton>
+
+      <span aria-hidden="true" className="mx-2 h-5 w-px shrink-0 bg-border" />
+
+      <TitleAlignmentButton />
     </div>
   );
 }

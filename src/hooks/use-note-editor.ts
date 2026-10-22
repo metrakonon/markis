@@ -1,6 +1,7 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEditor } from "@tiptap/react";
 import type { JSONContent } from "@tiptap/core";
+import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import StarterKit from "@tiptap/starter-kit";
 import { FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import {
@@ -22,6 +23,19 @@ export function plainTextToDocument(text: string): JSONContent {
   };
 }
 
+function getNoteText(node: ProseMirrorNode): string {
+  if (node.isText) return node.text ?? "";
+  if (node.type.name === "hardBreak") return "\n";
+
+  const children: string[] = [];
+
+  node.forEach((child) => {
+    children.push(getNoteText(child));
+  });
+
+  return children.join(node.inlineContent ? "" : "\n");
+}
+
 export function useNoteEditor() {
   const notes = useAtomValue(notesAtom);
   const selectedNoteId = useAtomValue(selectedNoteIdAtom);
@@ -35,9 +49,8 @@ export function useNoteEditor() {
         StarterKit.configure({
           heading: false,
           blockquote: false,
-          bulletList: false,
-          orderedList: false,
-          listItem: false,
+          bulletList: { keepMarks: true },
+          orderedList: { keepMarks: true },
           codeBlock: false,
           code: false,
           horizontalRule: false,
@@ -64,7 +77,7 @@ export function useNoteEditor() {
         if (!note) return;
 
         updateNote(note.id, {
-          content: editor.getText({ blockSeparator: "\n" }),
+          content: getNoteText(editor.state.doc),
           richContent: editor.getJSON(),
         });
       },

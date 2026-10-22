@@ -1,3 +1,4 @@
+import { EditorContent, useCurrentEditor, useEditorState } from "@tiptap/react";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
   notesAtom,
@@ -9,6 +10,12 @@ export function MainContent() {
   const notes = useAtomValue(notesAtom);
   const selectedNoteId = useAtomValue(selectedNoteIdAtom);
   const updateNote = useSetAtom(updateNoteAtom);
+  const { editor } = useCurrentEditor();
+
+  const isEmpty = useEditorState({
+    editor,
+    selector: ({ editor }) => editor?.isEmpty ?? true,
+  });
 
   const selectedNote = notes.find((note) => note.id === selectedNoteId);
 
@@ -42,16 +49,18 @@ export function MainContent() {
 
         <div className="my-6 h-px w-full bg-border" />
 
-        <textarea
-          key={selectedNote.id}
-          aria-label="Note content"
-          value={selectedNote.content}
-          onChange={(event) =>
-            updateNote(selectedNote.id, { content: event.target.value })
-          }
-          placeholder="Start writing..."
-          className="min-h-80 w-full flex-1 resize-none border-none bg-transparent text-base leading-7 text-foreground outline-none placeholder:text-muted"
-        />
+        <div className="relative flex-1">
+          {editor && isEmpty && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-0 text-base leading-7 text-muted"
+            >
+              Start writing...
+            </span>
+          )}
+
+          <EditorContent key={selectedNote.id} editor={editor} />
+        </div>
       </div>
     </main>
   );

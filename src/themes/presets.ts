@@ -1,9 +1,10 @@
-import type { Theme, ThemeId } from "./types";
+import type { Theme } from "./types";
 
 export const themes = {
   dark: {
     id: "dark",
     name: "Dark",
+    colorScheme: "dark",
     colors: {
       background: "#161821",
       surface: "#1e202b",
@@ -17,6 +18,7 @@ export const themes = {
   light: {
     id: "light",
     name: "Light",
+    colorScheme: "light",
     colors: {
       background: "#f7f7f9",
       surface: "#ffffff",
@@ -27,4 +29,6 @@ export const themes = {
       border: "#dfe2e9",
     },
   },
-} satisfies Record<ThemeId, Theme>;
+} satisfies Record<string, Theme>;
+
+export const DEFAULT_THEME_ID = "dark";

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./fonts.css";
+@import "./editor.css";
 
 @theme inline {
   --color-background: var(--background);
@@ -8,18 +10,6 @@
   --color-muted: var(--muted);
   --color-primary: var(--primary);
   --color-border: var(--border);
-}
-
-:root {
-  --background: #161821;
-  --surface: #1e202b;
-  --surface-hover: #292c3a;
-  --foreground: #e4e7ef;
-  --muted: #9298ad;
-  --primary: #8b9cf7;
-  --border: #35394a;
-
-  color-scheme: dark;
 }
 
 body {

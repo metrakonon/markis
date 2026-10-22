@@ -32,11 +32,26 @@ export const createNoteAtom = atom(
 
 export const updateNoteAtom = atom(
   null,
-  (get, set, id: string, changes: Partial<Pick<Note, "title" | "content">>) => {
+  (
+    get,
+    set,
+    id: string,
+    changes: Partial<Pick<Note, "title" | "content" | "richContent">>,
+  ) => {
     set(
       notesAtom,
       get(notesAtom).map((note) =>
-        note.id === id ? { ...note, ...changes, updatedAt: Date.now() } : note,
+        note.id === id
+          ? {
+              ...note,
+              ...changes,
+              richContent:
+                changes.content !== undefined
+                  ? changes.richContent
+                  : (changes.richContent ?? note.richContent),
+              updatedAt: Date.now(),
+            }
+          : note,
       ),
     );
   },

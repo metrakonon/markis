@@ -1,4 +1,6 @@
-export type ThemeId = "dark" | "light";
+import type { themes } from "./presets";
+
+export type ThemeId = keyof typeof themes;
 
 export type ThemeColors = {
   background: string;
@@ -11,7 +13,8 @@ export type ThemeColors = {
 };
 
 export type Theme = {
-  id: ThemeId;
+  id: string;
   name: string;
+  colorScheme: "dark" | "light";
   colors: ThemeColors;
 };

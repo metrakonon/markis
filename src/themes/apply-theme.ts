@@ -15,5 +15,5 @@ export function applyTheme(themeId: ThemeId) {
   }
 
   root.dataset.theme = theme.id;
-  root.style.colorScheme = theme.id;
+  root.style.colorScheme = theme.colorScheme;
 }

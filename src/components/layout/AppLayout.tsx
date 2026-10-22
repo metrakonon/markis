@@ -1,5 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
+import { EditorContext } from "@tiptap/react";
 import { useAtomValue, useSetAtom } from "jotai";
+import { useNoteEditor } from "../../hooks/use-note-editor";
 import { activePanelAtom, focusModeAtom } from "../../store/layout-atoms";
 import { AppHeader } from "./AppHeader";
 import { ActivityBar } from "./ActivityBar";
@@ -7,6 +9,9 @@ import { SidePanel } from "./SidePanel";
 import { MainContent } from "./MainContent";
 
 export function AppLayout() {
+  const editor = useNoteEditor();
+  const editorContext = useMemo(() => ({ editor }), [editor]);
+
   const focusMode = useAtomValue(focusModeAtom);
   const setFocusMode = useSetAtom(focusModeAtom);
   const activePanel = useAtomValue(activePanelAtom);
@@ -28,27 +33,30 @@ export function AppLayout() {
   }, [focusMode, setFocusMode]);
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
-      {!focusMode && <AppHeader />}
+    <EditorContext.Provider value={editorContext}>
+      <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+        {!focusMode && <AppHeader />}
 
-      <div className="flex min-h-0 flex-1">
-        {!focusMode && <ActivityBar />}
-        {!focusMode && activePanel && <SidePanel />}
+        <div className="flex min-h-0 flex-1">
+          {!focusMode && <ActivityBar />}
 
-        <MainContent />
-      </div>
+          {!focusMode && activePanel && <SidePanel />}
 
-      {focusMode && (
-        <div className="group fixed top-0 right-0 z-50 flex h-20 w-32 items-start justify-end p-4">
-          <button
-            type="button"
-            onClick={() => setFocusMode(false)}
-            className="cursor-pointer rounded-lg border border-border bg-surface px-3 py-2 text-sm text-muted opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-visible:opacity-100 hover:text-foreground"
-          >
-            Exit Focus
-          </button>
+          <MainContent />
         </div>
-      )}
-    </div>
+
+        {focusMode && (
+          <div className="group fixed top-0 right-0 z-50 flex h-20 w-32 items-start justify-end p-4">
+            <button
+              type="button"
+              onClick={() => setFocusMode(false)}
+              className="cursor-pointer rounded-lg border border-border bg-surface px-3 py-2 text-sm text-muted opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-visible:opacity-100 hover:text-foreground"
+            >
+              Exit Focus
+            </button>
+          </div>
+        )}
+      </div>
+    </EditorContext.Provider>
   );
 }

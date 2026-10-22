@@ -1,8 +1,30 @@
+.note-workspace {
+  display: flex;
+  justify-content: center;
+  min-height: 100%;
+  padding: 2rem 1.5rem;
+}
+
+.note-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 56rem;
+  min-width: 0;
+  min-height: 32rem;
+  padding: 2rem;
+  background: var(--note-background);
+  border: var(--note-border);
+  border-radius: var(--note-radius);
+  box-shadow: var(--note-shadow);
+}
+
 .markis-editor {
+  flex: 1;
   min-height: 20rem;
   width: 100%;
   font-family: "Inter", sans-serif;
-  font-size: 1rem;
+  font-size: 16px;
   line-height: 1.75rem;
   color: var(--foreground);
   white-space: pre-wrap;
@@ -13,4 +35,14 @@
 .markis-editor p {
   min-height: 1.75rem;
   margin: 0;
+}
+
+@media (max-width: 640px) {
+  .note-workspace {
+    padding: 1rem;
+  }
+
+  .note-card {
+    padding: 1.25rem;
+  }
 }

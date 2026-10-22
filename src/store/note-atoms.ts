@@ -17,6 +17,7 @@ export const createNoteAtom = atom(
     const note: Note = {
       id: crypto.randomUUID(),
       title: "Untitled Note",
+      titleAlignment: "center",
       content: "",
       parentGroupId,
       createdAt: now,
@@ -36,7 +37,9 @@ export const updateNoteAtom = atom(
     get,
     set,
     id: string,
-    changes: Partial<Pick<Note, "title" | "content" | "richContent">>,
+    changes: Partial<
+      Pick<Note, "title" | "titleAlignment" | "content" | "richContent">
+    >,
   ) => {
     set(
       notesAtom,

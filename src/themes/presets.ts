@@ -14,6 +14,12 @@ export const themes = {
       primary: "#8b9cf7",
       border: "#35394a",
     },
+    note: {
+      background: "var(--surface)",
+      border: "1px solid var(--border)",
+      radius: "1rem",
+      shadow: "0 12px 36px rgb(0 0 0 / 18%)",
+    },
   },
   light: {
     id: "light",
@@ -27,6 +33,12 @@ export const themes = {
       muted: "#747b8c",
       primary: "#596ad6",
       border: "#dfe2e9",
+    },
+    note: {
+      background: "var(--surface)",
+      border: "1px solid var(--border)",
+      radius: "1rem",
+      shadow: "0 12px 36px rgb(25 30 45 / 8%)",
     },
   },
 } satisfies Record<string, Theme>;

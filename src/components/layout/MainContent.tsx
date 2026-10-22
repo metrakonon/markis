@@ -1,23 +1,44 @@
-import { EditorContent, useCurrentEditor, useEditorState } from "@tiptap/react";
-import { useAtomValue, useSetAtom } from "jotai";
-import {
-  notesAtom,
-  selectedNoteIdAtom,
-  updateNoteAtom,
-} from "../../store/note-atoms";
+import { useEffect } from "react";
+import { EditorContent, useCurrentEditor } from "@tiptap/react";
+import { useAtomValue } from "jotai";
+import { NoteTitle } from "../editor/NoteTitle";
+import { useBlankLineClick } from "../../hooks/use-blank-line-click";
+import { notesAtom, selectedNoteIdAtom } from "../../store/note-atoms";
 
 export function MainContent() {
   const notes = useAtomValue(notesAtom);
   const selectedNoteId = useAtomValue(selectedNoteIdAtom);
-  const updateNote = useSetAtom(updateNoteAtom);
   const { editor } = useCurrentEditor();
 
-  const isEmpty = useEditorState({
-    editor,
-    selector: ({ editor }) => editor?.isEmpty ?? true,
-  });
+  const blankLineHandlers = useBlankLineClick(editor);
 
   const selectedNote = notes.find((note) => note.id === selectedNoteId);
+  const noteId = selectedNote?.id;
+
+  useEffect(() => {
+    if (!editor || !noteId) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      if (editor.isDestroyed || !editor.isEditable) return;
+
+      const activeElement = document.activeElement;
+      const editorElement = editor.view.dom;
+
+      if (
+        activeElement instanceof HTMLElement &&
+        !editorElement.contains(activeElement) &&
+        activeElement.matches(
+          'input, textarea, select, [contenteditable="true"]',
+        )
+      ) {
+        return;
+      }
+
+      editor.commands.focus("end");
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [editor, noteId]);
 
   if (!selectedNote) {
     return (
@@ -35,32 +56,23 @@ export function MainContent() {
 
   return (
     <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background">
-      <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col px-8 py-12">
-        <input
-          aria-label="Note title"
-          type="text"
-          value={selectedNote.title}
-          onChange={(event) =>
-            updateNote(selectedNote.id, { title: event.target.value })
-          }
-          placeholder="Untitled Note"
-          className="w-full border-none bg-transparent text-3xl font-semibold text-foreground outline-none placeholder:text-muted"
-        />
+      <div className="note-workspace">
+        <article aria-label="Note" className="note-card">
+          <NoteTitle note={selectedNote} />
 
-        <div className="my-6 h-px w-full bg-border" />
+          <div className="my-6 h-px w-full bg-border" />
 
-        <div className="relative flex-1">
-          {editor && isEmpty && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-0 text-base leading-7 text-muted"
-            >
-              Start writing...
-            </span>
-          )}
-
-          <EditorContent key={selectedNote.id} editor={editor} />
-        </div>
+          <div
+            {...blankLineHandlers}
+            className="flex flex-1 cursor-text flex-col"
+          >
+            <EditorContent
+              key={selectedNote.id}
+              editor={editor}
+              className="flex flex-1 flex-col"
+            />
+          </div>
+        </article>
       </div>
     </main>
   );

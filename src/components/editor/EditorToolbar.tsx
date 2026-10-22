@@ -107,7 +107,7 @@ export function EditorToolbar() {
         underline: editor.isActive("underline"),
         strike: editor.isActive("strike"),
         fontFamily: styles.fontFamily ?? "",
-        fontSize: styles.fontSize ?? "",
+        fontSize: styles.fontSize || "16px",
       };
     },
   });
@@ -118,9 +118,7 @@ export function EditorToolbar() {
   const selectedFont = FONTS.find((font) => font.value === fontFamily);
   const customFont = !selectedFont;
 
-  const customSize =
-    Boolean(state.fontSize) &&
-    !FONT_SIZES.some((size) => `${size}px` === state.fontSize);
+  const customSize = !FONT_SIZES.some((size) => `${size}px` === state.fontSize);
 
   return (
     <div
@@ -169,19 +167,10 @@ export function EditorToolbar() {
         title="Font size"
         value={state.fontSize}
         onChange={(event) => {
-          const value = event.target.value;
-          const chain = editor.chain().focus();
-
-          if (value) {
-            chain.setFontSize(value).run();
-          } else {
-            chain.unsetFontSize().run();
-          }
+          editor.chain().focus().setFontSize(event.target.value).run();
         }}
         className="h-8 w-20 cursor-pointer rounded-md border border-border bg-background px-2 text-xs text-foreground outline-none focus-visible:border-primary"
       >
-        <option value="">Default</option>
-
         {FONT_SIZES.map((size) => (
           <option key={size} value={`${size}px`}>
             {size}

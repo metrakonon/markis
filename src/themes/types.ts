@@ -12,9 +12,17 @@ export type ThemeColors = {
   border: string;
 };
 
+export type NoteAppearance = {
+  background: string;
+  border: string;
+  radius: string;
+  shadow: string;
+};
+
 export type Theme = {
   id: string;
   name: string;
   colorScheme: "dark" | "light";
   colors: ThemeColors;
+  note: NoteAppearance;
 };

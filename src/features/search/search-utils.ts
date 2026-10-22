@@ -1,9 +1,10 @@
 import type { Group } from "../groups/types";
 import type { Note } from "../notes/types";
+import type { Board } from "../boards/types";
 
 export type SearchResult = {
   id: string;
-  kind: "note" | "group";
+  kind: "note" | "board" | "group";
   title: string;
   path: string;
   preview?: string;
@@ -44,7 +45,7 @@ function createPreview(content: string, index: number, matchLength: number) {
   return `${start > 0 ? "…" : ""}${text}${end < content.length ? "…" : ""}`;
 }
 
-export function searchVault(query: string, notes: Note[], groups: Group[]) {
+export function searchVault(query: string, notes: Note[], groups: Group[], boards: Board[]) {
   const names: SearchResult[] = [];
   const content: SearchResult[] = [];
   const trimmed = query.trim();
@@ -92,14 +93,17 @@ export function searchVault(query: string, notes: Note[], groups: Group[]) {
     }
   }
 
+  for (const board of boards) {
+    if (pattern.test(board.title)) names.push({ id: board.id, kind: "board", title: board.title || "Untitled Board", path: getPath(board.parentGroupId ?? null) });
+  }
+
   const compare = (a: SearchResult, b: SearchResult) =>
     a.title.localeCompare(b.title) ||
     a.path.localeCompare(b.path) ||
     a.id.localeCompare(b.id);
 
-  names.sort((a, b) =>
-    a.kind === b.kind ? compare(a, b) : a.kind === "group" ? -1 : 1,
-  );
+  const order = { group: 0, board: 1, note: 2 };
+  names.sort((a, b) => order[a.kind] - order[b.kind] || compare(a, b));
 
   content.sort(compare);
 

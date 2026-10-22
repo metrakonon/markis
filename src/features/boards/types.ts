@@ -1,4 +1,5 @@
 export type BoardViewport = { x: number; y: number; zoom: number };
+export type MinimapArea = { x: number; y: number; width: number; height: number };
 
 type PlacementFrame = {
   id: string;
@@ -8,21 +9,24 @@ type PlacementFrame = {
   height: number;
 };
 
-export type NotePlacement = PlacementFrame & { noteId: string };
+export type NotePlacement = PlacementFrame & { noteId: string; autoHeight?: boolean };
 export type ImagePlacement = PlacementFrame & { imageId: string; alt: string };
 export type BoardPlacement = NotePlacement | ImagePlacement;
 
 export type Board = {
   id: string;
   title: string;
+  parentGroupId?: string | null;
   viewport: BoardViewport;
   placements: BoardPlacement[];
+  minimapArea?: MinimapArea;
 };
 
-export function createBoard(): Board {
+export function createBoard(parentGroupId: string | null = null): Board {
   return {
-    id: "board",
-    title: "Board",
+    id: crypto.randomUUID(),
+    title: "Untitled Board",
+    parentGroupId,
     viewport: { x: 0, y: 0, zoom: 1 },
     placements: [],
   };

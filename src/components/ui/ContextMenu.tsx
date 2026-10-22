@@ -13,9 +13,10 @@ type ContextMenuProps = {
   y: number;
   items: ContextMenuAction[];
   onClose: () => void;
+  compact?: boolean;
 };
 
-export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
+export function ContextMenu({ x, y, items, onClose, compact = false }: ContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ x, y });
 
@@ -94,7 +95,7 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
         top: position.y,
       }}
       onContextMenu={(event) => event.preventDefault()}
-      className="z-50 min-w-48 rounded-lg border border-border bg-surface p-1 shadow-xl"
+      className={`z-50 rounded-lg border border-border bg-surface p-1 shadow-xl ${compact ? "min-w-36" : "min-w-48"}`}
     >
       {items.map((item, index) => (
         <div key={`${item.label}-${index}`}>
@@ -107,7 +108,7 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
               onClose();
               item.onClick();
             }}
-            className={`flex w-full cursor-pointer rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-surface-hover ${
+            className={`flex w-full cursor-pointer rounded-md text-left transition-colors hover:bg-surface-hover ${compact ? "px-2 py-1.5 text-xs" : "px-3 py-2 text-sm"} ${
               item.danger ? "text-red-400" : "text-foreground"
             }`}
           >

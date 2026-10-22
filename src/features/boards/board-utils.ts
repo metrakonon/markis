@@ -1,4 +1,4 @@
-import type { BoardViewport, BoardPlacement } from "./types";
+import type { BoardViewport, BoardPlacement, MinimapArea } from "./types";
 
 export function boardPoint(viewport: BoardViewport, point: { x: number; y: number }) {
   return { x: (point.x - viewport.x) / viewport.zoom, y: (point.y - viewport.y) / viewport.zoom };
@@ -26,6 +26,56 @@ export function changePlacement<T extends BoardPlacement>(placement: T, dx: numb
     return { ...placement, width, height: width / ratio };
   }
   return resize
-    ? { ...placement, width: Math.max(200, placement.width + dx / zoom), height: Math.max(140, placement.height + dy / zoom) }
+    ? { ...placement, width: Math.max(200, placement.width + dx / zoom), height: Math.max(88, placement.height + dy / zoom), autoHeight: false }
     : { ...placement, x: placement.x + dx / zoom, y: placement.y + dy / zoom };
+}
+
+export type SurfaceSize = { width: number; height: number };
+
+export function visibleBoardArea(viewport: BoardViewport, size: SurfaceSize) {
+  return { x: -viewport.x / viewport.zoom, y: -viewport.y / viewport.zoom, width: size.width / viewport.zoom, height: size.height / viewport.zoom };
+}
+
+export function isPlacementVisible(placement: BoardPlacement, viewport: BoardViewport, size: SurfaceSize, margin = 200) {
+  const area = visibleBoardArea(viewport, size);
+  const padding = margin / viewport.zoom;
+  return placement.x + placement.width >= area.x - padding && placement.x <= area.x + area.width + padding &&
+    placement.y + placement.height >= area.y - padding && placement.y <= area.y + area.height + padding;
+}
+
+export const DEFAULT_MINIMAP_AREA: MinimapArea = { x: -1024, y: -1024, width: 4096, height: 3072 };
+
+export function expandMinimapArea(current: MinimapArea | undefined, placements: BoardPlacement[]): MinimapArea {
+  const area = current ?? DEFAULT_MINIMAP_AREA;
+  let left = area.x;
+  let top = area.y;
+  let right = area.x + area.width;
+  let bottom = area.y + area.height;
+  const step = 2048;
+  const padding = 512;
+  for (const placement of placements) {
+    if (placement.x < left) left -= Math.ceil((left - placement.x + padding) / step) * step;
+    if (placement.y < top) top -= Math.ceil((top - placement.y + padding) / step) * step;
+    if (placement.x + placement.width > right) right += Math.ceil((placement.x + placement.width - right + padding) / step) * step;
+    if (placement.y + placement.height > bottom) bottom += Math.ceil((placement.y + placement.height - bottom + padding) / step) * step;
+  }
+  if (left === area.x && top === area.y && right === area.x + area.width && bottom === area.y + area.height) return area;
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+export function minimapProjection(area: MinimapArea) {
+  const scale = Math.min(164 / area.width, 104 / area.height);
+  return { scale, x: (180 - area.width * scale) / 2 - area.x * scale, y: (120 - area.height * scale) / 2 - area.y * scale };
+}
+
+export function compactCardHeight(contentHeight: number, frameHeight: number) {
+  return Math.min(420, Math.max(88, Math.ceil(contentHeight + frameHeight)));
+}
+
+export function minimapViewportAt(viewport: BoardViewport, size: SurfaceSize, projection: ReturnType<typeof minimapProjection>, point: { x: number; y: number }): BoardViewport {
+  return {
+    ...viewport,
+    x: size.width / 2 - (point.x - projection.x) / projection.scale * viewport.zoom,
+    y: size.height / 2 - (point.y - projection.y) / projection.scale * viewport.zoom,
+  };
 }

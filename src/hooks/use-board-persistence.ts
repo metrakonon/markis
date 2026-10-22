@@ -1,27 +1,32 @@
 import { useEffect } from "react";
 import { useAtom, useSetAtom } from "jotai";
-import { boardAtom, boardErrorAtom } from "../store/board-atoms";
-import { loadBoard, saveBoard } from "../features/boards/boards-db";
+import { boardErrorAtom } from "../store/board-atoms";
+import { boardsAtom, boardsReadyAtom } from "../store/board-library-atoms";
+import { loadBoards, saveBoards } from "../features/boards/boards-db";
 
 export function useBoardPersistence() {
-  const [board, setBoard] = useAtom(boardAtom);
+  const [boards, setBoards] = useAtom(boardsAtom);
+  const [ready, setReady] = useAtom(boardsReadyAtom);
   const setError = useSetAtom(boardErrorAtom);
 
   useEffect(() => {
     let cancelled = false;
-    loadBoard().then((stored) => {
-      if (!cancelled) setBoard(stored);
+    loadBoards().then((stored) => {
+      if (!cancelled) {
+        setBoards(stored);
+        setReady(true);
+      }
     }).catch(() => {
-      if (!cancelled) setError("Could not load board. Reload to retry.");
+      if (!cancelled) setError("Could not load boards. Reload to retry.");
     });
     return () => { cancelled = true; };
-  }, [setBoard, setError]);
+  }, [setBoards, setReady, setError]);
 
   useEffect(() => {
-    if (!board) return;
+    if (!ready) return;
     const timeout = window.setTimeout(() => {
-      saveBoard(board).then(() => setError("")).catch(() => setError("Could not save board."));
+      saveBoards(boards).then(() => setError("")).catch(() => setError("Could not save boards."));
     }, 400);
     return () => window.clearTimeout(timeout);
-  }, [board, setError]);
+  }, [boards, ready, setError]);
 }

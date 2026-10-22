@@ -13,6 +13,7 @@ import { ContextMenu } from "../ui/ContextMenu";
 import type { ContextMenuAction } from "../ui/ContextMenu";
 import { GroupItem } from "./GroupItem";
 import { NoteItem } from "./NoteItem";
+import { BoardItem } from "./BoardItem";
 
 type BackgroundMenu = {
   x: number;
@@ -39,7 +40,11 @@ export function ExplorerTree() {
   const {
     groups,
     notes,
+    boards,
+    boardsReady,
+    boardError,
     selectedNoteId,
+    selectedBoardId,
     expandedIds,
     editingItem,
     draggedItem,
@@ -67,6 +72,7 @@ export function ExplorerTree() {
   const rootNotes = notes.filter(
     (note) => (note.parentGroupId ?? null) === rootId,
   );
+  const rootBoards = boards.filter((board) => (board.parentGroupId ?? null) === rootId);
 
   const getGroupPath = (groupId: string) => {
     const path: typeof groups = [];
@@ -162,6 +168,10 @@ export function ExplorerTree() {
         onClick: () => actions.createNote(groupId),
       },
       {
+        label: "New Board",
+        onClick: () => actions.createBoard(groupId),
+      },
+      {
         label: "New Group",
         onClick: () => actions.createGroup(groupId),
       },
@@ -174,12 +184,12 @@ export function ExplorerTree() {
         label: "Set as Workspace",
         onClick: () => actions.focusWorkspace(groupId),
       },
-      {
+      ...(boardsReady ? [{
         label: "Delete Group",
         separator: true,
         danger: true,
         onClick: () => requestDelete({ id: groupId, type: "group" }),
-      },
+      }] : []),
     );
   } else if (contextMenu?.item.type === "note") {
     const noteId = contextMenu.item.id;
@@ -196,12 +206,22 @@ export function ExplorerTree() {
         onClick: () => requestDelete({ id: noteId, type: "note" }),
       },
     );
+  } else if (contextMenu?.item.type === "board") {
+    const boardId = contextMenu.item.id;
+    itemMenuActions.push(
+      { label: "Rename", onClick: () => actions.rename(boardId, "board") },
+      { label: "Delete Board", separator: true, danger: true, onClick: () => requestDelete({ id: boardId, type: "board" }) },
+    );
   }
 
   const backgroundMenuActions: ContextMenuAction[] = [
     {
       label: "New Note",
       onClick: () => actions.createNote(rootId),
+    },
+    {
+      label: "New Board",
+      onClick: () => actions.createBoard(rootId),
     },
     {
       label: "New Group",
@@ -331,6 +351,21 @@ export function ExplorerTree() {
 
               <button
                 type="button"
+                title="New Board"
+                aria-label="New Board"
+                disabled={!boardsReady}
+                onClick={() => actions.createBoard(rootId)}
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground disabled:cursor-default disabled:opacity-40"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="10" rx="1" />
+                  <rect x="14" y="5" width="7" height="6" rx="1" />
+                  <rect x="12" y="15" width="8" height="6" rx="1" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
                 title="New Group"
                 aria-label="New Group"
                 onClick={() => actions.createGroup(rootId)}
@@ -364,6 +399,8 @@ export function ExplorerTree() {
                 group={group}
                 groups={groups}
                 notes={notes}
+                boards={boards}
+                selectedBoardId={selectedBoardId}
                 level={0}
                 selectedNoteId={selectedNoteId}
                 workspaceGroupId={workspaceGroupId}
@@ -393,7 +430,19 @@ export function ExplorerTree() {
               />
             ))}
 
-            {rootGroups.length === 0 && rootNotes.length === 0 && (
+            {rootBoards.map((board) => <BoardItem
+              key={board.id}
+              board={board}
+              level={0}
+              selected={board.id === selectedBoardId}
+              editing={editingItem?.type === "board" && editingItem.id === board.id}
+              dragging={draggedItem?.type === "board" && draggedItem.id === board.id}
+              actions={actions}
+            />)}
+
+            {boardError && <p role="alert" className="px-3 py-2 text-xs text-muted">{boardError}</p>}
+
+            {rootGroups.length === 0 && rootNotes.length === 0 && rootBoards.length === 0 && (
               <div className="px-3 py-3 text-xs text-muted">#notehere</div>
             )}
 
@@ -430,15 +479,17 @@ export function ExplorerTree() {
       {itemToDelete && (
         <ConfirmDialog
           title={
-            itemToDelete.type === "group" ? "Delete group?" : "Delete note?"
+            itemToDelete.type === "group" ? "Delete group?" : itemToDelete.type === "board" ? "Delete board?" : "Delete note?"
           }
           description={
             itemToDelete.type === "group"
-              ? `Delete "${deleteTargetName ?? "this group"}" and everything inside it, including nested groups and notes? This cannot be undone.`
-              : `Delete "${deleteTargetName || "Untitled Note"}"? This cannot be undone.`
+              ? `Delete "${deleteTargetName ?? "this group"}" and its nested groups, notes, and boards? This cannot be undone.`
+              : itemToDelete.type === "board"
+                ? `Delete "${deleteTargetName || "Untitled Board"}" and its placements? Original notes are kept. This cannot be undone.`
+                : `Delete "${deleteTargetName || "Untitled Note"}"? This cannot be undone.`
           }
           confirmLabel={
-            itemToDelete.type === "group" ? "Delete group" : "Delete note"
+            itemToDelete.type === "group" ? "Delete group" : itemToDelete.type === "board" ? "Delete board" : "Delete note"
           }
           onConfirm={confirmDelete}
           onCancel={cancelDelete}

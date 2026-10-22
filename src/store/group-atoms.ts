@@ -1,6 +1,8 @@
 import { atom } from "jotai";
 import type { Group } from "../features/groups/types";
 import { notesAtom, selectedNoteIdAtom } from "./note-atoms";
+import { boardsAtom, boardsReadyAtom } from "./board-library-atoms";
+import { selectedBoardIdAtom } from "./layout-atoms";
 
 export const groupsAtom = atom<Group[]>([]);
 
@@ -103,6 +105,7 @@ export const moveGroupAtom = atom(
 );
 
 export const deleteGroupTreeAtom = atom(null, (get, set, groupId: string) => {
+  if (!get(boardsReadyAtom)) return;
   const groups = get(groupsAtom);
 
   if (!groups.some((group) => group.id === groupId)) return;
@@ -132,6 +135,10 @@ export const deleteGroupTreeAtom = atom(null, (get, set, groupId: string) => {
 
   set(notesAtom, remainingNotes);
 
+  const remainingBoards = get(boardsAtom).filter((board) => !board.parentGroupId || !deletedIds.has(board.parentGroupId));
+  set(boardsAtom, remainingBoards);
+  if (!remainingBoards.some((board) => board.id === get(selectedBoardIdAtom))) set(selectedBoardIdAtom, null);
+
   set(
     expandedGroupIdsAtom,
     get(expandedGroupIdsAtom).filter((id) => !deletedIds.has(id)),
@@ -153,6 +160,7 @@ export const removeEmptyGroupAtom = atom(null, (get, set, id: string) => {
   if (groups.some((group) => group.parentGroupId === id)) return;
 
   if (get(notesAtom).some((note) => note.parentGroupId === id)) return;
+  if (get(boardsAtom).some((board) => board.parentGroupId === id)) return;
 
   set(
     groupsAtom,

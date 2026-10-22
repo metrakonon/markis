@@ -10,6 +10,7 @@ import {
 } from "../../store/search-atoms";
 import { selectedNoteIdAtom } from "../../store/note-atoms";
 import { ExplorerTree } from "../explorer/ExplorerTree";
+import { activeDocumentAtom, selectedBoardIdAtom } from "../../store/layout-atoms";
 
 function Highlight({ text, query }: { text: string; query: string }) {
   if (!query) return <>{text}</>;
@@ -52,6 +53,8 @@ function ResultSection({
 }) {
   const openResult = useSetAtom(openSearchResultAtom);
   const selectedNoteId = useAtomValue(selectedNoteIdAtom);
+  const selectedBoardId = useAtomValue(selectedBoardIdAtom);
+  const activeDocument = useAtomValue(activeDocumentAtom);
 
   return (
     <section aria-label={`${title} results`} className="py-2">
@@ -65,7 +68,8 @@ function ResultSection({
         <ul className="space-y-1 px-2">
           {results.map((result) => {
             const selected =
-              result.kind === "note" && result.id === selectedNoteId;
+              (result.kind === "note" && activeDocument === "note" && result.id === selectedNoteId) ||
+              (result.kind === "board" && activeDocument === "board" && result.id === selectedBoardId);
 
             return (
               <li key={`${result.kind}:${result.id}`}>
@@ -73,14 +77,14 @@ function ResultSection({
                   type="button"
                   onClick={() => openResult(result)}
                   title={`${
-                    result.kind === "group" ? "Reveal group" : "Open note"
+                    result.kind === "group" ? "Reveal group" : result.kind === "board" ? "Open board" : "Open note"
                   }: ${result.path} / ${result.title}`}
                   className={`w-full cursor-pointer rounded-md px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-primary ${
                     selected ? "bg-primary/10" : "hover:bg-surface-hover"
                   }`}
                 >
                   <span className="block text-xs text-muted">
-                    {result.kind === "group" ? "Group" : "Note"}
+                    {result.kind === "group" ? "Group" : result.kind === "board" ? "Board" : "Note"}
                   </span>
 
                   <span className="block truncate text-sm font-medium text-foreground">
@@ -140,7 +144,7 @@ export function SearchPanel() {
           <input
             ref={inputRef}
             type="text"
-            aria-label="Search note names, group names, and note content"
+            aria-label="Search note, board, and group names, and note content"
             placeholder="Search Vault..."
             value={query}
             onChange={(event) => setQuery(event.target.value)}

@@ -3,11 +3,9 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   activePanelAtom,
   workspaceGroupIdAtom,
-  activeDocumentAtom,
 } from "../../store/layout-atoms";
 import type { ActivePanel } from "../../store/layout-atoms";
 import { createNoteAtom, notesReadyAtom } from "../../store/note-atoms";
-import { editingPlacementIdAtom } from "../../store/board-atoms";
 
 type ActivityButtonProps = {
   label: string;
@@ -47,8 +45,6 @@ function ActivityButton({
 
 export function ActivityBar() {
   const [activePanel, setActivePanel] = useAtom(activePanelAtom);
-  const [activeDocument, setActiveDocument] = useAtom(activeDocumentAtom);
-  const setEditingPlacement = useSetAtom(editingPlacementIdAtom);
   const workspaceGroupId = useAtomValue(workspaceGroupIdAtom);
   const notesReady = useAtomValue(notesReadyAtom);
   const createNote = useSetAtom(createNoteAtom);
@@ -99,21 +95,6 @@ export function ActivityBar() {
         >
           <rect x="3" y="4" width="18" height="16" rx="2" />
           <path d="M3 9h18M10 14h4" />
-        </svg>
-      </ActivityButton>
-
-      <ActivityButton
-        label="Board"
-        active={activeDocument === "board"}
-        onClick={() => {
-          if (activeDocument !== "board") setEditingPlacement(null);
-          setActiveDocument("board");
-        }}
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="10" rx="1" />
-          <rect x="14" y="5" width="7" height="6" rx="1" />
-          <rect x="12" y="15" width="8" height="6" rx="1" />
         </svg>
       </ActivityButton>
 

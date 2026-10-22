@@ -1,6 +1,6 @@
 import type { DragEvent, MouseEvent } from "react";
 
-export type ExplorerItemType = "note" | "group";
+export type ExplorerItemType = "note" | "board" | "group";
 
 export type ExplorerItem = {
   id: string;
@@ -19,6 +19,8 @@ export type ContextMenuState = {
 
 export type ExplorerActions = {
   selectNote: (id: string) => void;
+  selectBoard: (id: string) => void;
+  createBoard: (parentId: string | null) => void;
   createNote: (parentId: string | null) => void;
   createGroup: (parentId: string | null) => void;
   rename: (id: string, type: ExplorerItemType) => void;

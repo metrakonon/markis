@@ -12,6 +12,7 @@ export function useBoardWheel(surface: RefObject<HTMLDivElement | null>, ready: 
     if (!ready || !element) return;
 
     const handleWheel = (event: WheelEvent) => {
+      if (event.target instanceof Element && event.target.closest("[data-board-overlay]")) return;
       if (event.target instanceof Element && event.target.closest('[data-board-editor="true"]') && !event.ctrlKey) return;
       const board = store.get(boardAtom);
       if (!board) return;

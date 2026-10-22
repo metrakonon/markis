@@ -24,6 +24,30 @@
   font-weight: 600;
 }
 
+.board-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.board-toolbar .board-breadcrumbs button {
+  flex-shrink: 0;
+  padding: 0.125rem 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.board-breadcrumbs h1 {
+  flex-shrink: 0;
+  color: var(--foreground);
+}
+
 .board-toolbar button,
 .board-card-actions button {
   padding: 0.25rem 0.5rem;
@@ -51,10 +75,6 @@
   outline-offset: 2px;
 }
 
-.board-add {
-  position: relative;
-}
-
 .board-zoom {
   display: flex;
   align-items: center;
@@ -65,11 +85,12 @@
   color: var(--muted);
 }
 
-.board-note-picker {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  left: 0;
-  width: min(18rem, 65vw);
+.board-note-search {
+  position: fixed;
+  z-index: 50;
+  width: min(17.5rem, calc(100vw - 1rem));
+  max-height: calc(100vh - 1rem);
+  overflow: auto;
   padding: 0.5rem;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
@@ -77,7 +98,7 @@
   box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
 }
 
-.board-note-picker input {
+.board-note-search input {
   width: 100%;
   padding: 0.375rem 0.5rem;
   border: 1px solid var(--border);
@@ -87,9 +108,42 @@
 }
 
 .board-note-results {
-  max-height: 16rem;
+  max-height: 15rem;
   margin-top: 0.5rem;
   overflow: auto;
+}
+
+.board-note-search button {
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.board-note-search button:hover {
+  background: var(--surface-hover);
+}
+
+.board-note-search button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.board-note-search button:focus-visible,
+.board-note-search input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.board-note-search-input {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.board-note-search-input input {
+  min-width: 0;
 }
 
 .board-note-results button {
@@ -97,10 +151,28 @@
   width: 100%;
   border: 0;
   text-align: left;
-  overflow-wrap: anywhere;
+  height: 44px;
+  padding: 0.25rem 0.5rem;
+  overflow: hidden;
+  line-height: 1rem;
+}
+
+.board-note-results button span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.board-note-path {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  color: var(--muted);
 }
 
 .board-note-results p,
+.board-note-hint,
 .board-error {
   padding: 0.5rem;
   color: var(--muted);
@@ -207,12 +279,13 @@
 }
 
 .board-card-content .markis-editor {
-  min-height: 3rem;
+  min-height: 1.75rem;
 }
 
-.board-card-content > input {
+.board-card-document > input {
   margin-bottom: 0.75rem;
-  font-size: 1.125rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
 }
 
 .board-rich-preview {
@@ -225,10 +298,62 @@
 }
 
 .board-card-actions {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 2;
   display: flex;
-  flex-shrink: 0;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: auto;
+  width: max-content;
+  max-width: 100%;
+  padding: 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--surface);
+}
+
+.board-minimap {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  z-index: 3;
+  width: 180px;
+  max-width: calc(100% - 1.5rem);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 15%);
+}
+
+.board-minimap svg {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.board-minimap svg:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.minimap-note {
+  fill: var(--muted);
+  opacity: 0.5;
+}
+
+.minimap-image {
+  fill: var(--primary);
+  opacity: 0.65;
+}
+
+.minimap-viewport {
+  fill: color-mix(in srgb, var(--primary) 15%, transparent);
+  stroke: var(--primary);
+  stroke-width: 1;
+  pointer-events: none;
 }
 
 .board-card-resize {

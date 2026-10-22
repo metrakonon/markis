@@ -7,11 +7,15 @@ import type {
 } from "../../features/explorer/types";
 import { InlineNameInput } from "./InlineNameInput";
 import { NoteItem } from "./NoteItem";
+import { BoardItem } from "./BoardItem";
+import type { Board } from "../../features/boards/types";
 
 type GroupItemProps = {
   group: Group;
   groups: Group[];
   notes: Note[];
+  boards: Board[];
+  selectedBoardId: string | null;
   level: number;
   selectedNoteId: string | null;
   workspaceGroupId: string | null;
@@ -28,6 +32,8 @@ export function GroupItem({
   group,
   groups,
   notes,
+  boards,
+  selectedBoardId,
   level,
   selectedNoteId,
   workspaceGroupId,
@@ -175,6 +181,8 @@ export function GroupItem({
               group={child}
               groups={groups}
               notes={notes}
+              boards={boards}
+              selectedBoardId={selectedBoardId}
               level={level + 1}
               selectedNoteId={selectedNoteId}
               workspaceGroupId={workspaceGroupId}
@@ -203,6 +211,15 @@ export function GroupItem({
               actions={actions}
             />
           ))}
+          {boards.filter((board) => board.parentGroupId === group.id).map((board) => <BoardItem
+            key={board.id}
+            board={board}
+            level={level + 1}
+            selected={board.id === selectedBoardId}
+            editing={editingItem?.type === "board" && editingItem.id === board.id}
+            dragging={draggedItem?.type === "board" && draggedItem.id === board.id}
+            actions={actions}
+          />)}
         </div>
       )}
     </div>

@@ -1,46 +1,58 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removePlacementAtom } from "../../store/board-atoms";
 import { notesAtom, notesReadyAtom, selectedNoteIdAtom } from "../../store/note-atoms";
-import { boardPoint, zoomBoard } from "../../features/boards/board-utils";
-import { NOTE_DRAG_TYPE } from "../../features/explorer/drag-data";
+import { boardPoint, DEFAULT_MINIMAP_AREA, isPlacementVisible, zoomBoard } from "../../features/boards/board-utils";
+import { EXPLORER_DRAG_TYPE, NOTE_DRAG_TYPE } from "../../features/explorer/drag-data";
 import { useBoardWheel } from "../../hooks/use-board-wheel";
 import type { BoardViewport } from "../../features/boards/types";
 import { useBoardGesture } from "../../hooks/use-board-gesture";
 import { BoardCard } from "./BoardCard";
-import { BoardNotePicker } from "./BoardNotePicker";
+import { BoardNoteSearch } from "./BoardNoteSearch";
 import { ContextMenu } from "../ui/ContextMenu";
+import { BoardMinimap } from "./BoardMinimap";
+import { useBoardSurfaceSize } from "../../hooks/use-board-surface-size";
+import { groupsAtom } from "../../store/group-atoms";
 import { BoardImage } from "./BoardImage";
 import { useBoardImagePicker } from "../../hooks/use-board-image-picker";
+import { boardsReadyAtom } from "../../store/board-library-atoms";
+import { BoardBreadcrumbs } from "./BoardBreadcrumbs";
+
+type AddPosition = { x: number; y: number; point: { x: number; y: number } };
 
 export function BoardView() {
   const [board, setBoard] = useAtom(boardAtom);
   const error = useAtomValue(boardErrorAtom);
+  const ready = useAtomValue(boardsReadyAtom);
   const [selected, setSelected] = useAtom(selectedPlacementIdAtom);
   const [editing, setEditing] = useAtom(editingPlacementIdAtom);
   const notes = useAtomValue(notesAtom);
+  const groups = useAtomValue(groupsAtom);
   const notesReady = useAtomValue(notesReadyAtom);
   const openNote = useSetAtom(selectedNoteIdAtom);
   const addPlacement = useSetAtom(addNotePlacementAtom);
   const createBoardNote = useSetAtom(createBoardNoteAtom);
   const updatePlacement = useSetAtom(updatePlacementAtom);
   const removePlacement = useSetAtom(removePlacementAtom);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [dragOver, setDragOver] = useState(false);
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; point: { x: number; y: number } } | null>(null);
-  const closeContextMenu = useCallback(() => setContextMenu(null), []);
+  const [addMenu, setAddMenu] = useState<(AddPosition & { includeImage: boolean }) | null>(null);
+  const [noteSearch, setNoteSearch] = useState<(AddPosition & { compact: boolean }) | null>(null);
+  const closeAddMenu = useCallback(() => setAddMenu(null), []);
+  const closeNoteSearch = useCallback(() => setNoteSearch(null), []);
   const surface = useRef<HTMLDivElement>(null);
   const { input: imageInput, open: openImagePicker, onChange: handleImageChange, pending: imagePending, error: imageError } = useBoardImagePicker();
   const commitViewport = (viewport: BoardViewport) => setBoard((current) => current ? { ...current, viewport } : current);
   const gesture = useBoardGesture(board?.viewport ?? { x: 0, y: 0, zoom: 1 }, commitViewport, updatePlacement);
   const viewport = gesture.preview.viewport ?? board?.viewport;
-  const notesById = new Map(notes.map((note) => [note.id, note]));
+  const notesById = useMemo(() => new Map(notes.map((note) => [note.id, note])), [notes]);
+  const placements = useMemo(() => board?.placements.map((placement) => gesture.preview.placement?.id === placement.id ? gesture.preview.placement : placement) ?? [], [board?.placements, gesture.preview.placement]);
+  const size = useBoardSurfaceSize(surface, Boolean(board));
   useBoardWheel(surface, Boolean(board));
 
   useEffect(() => () => setEditing(null), [setEditing]);
 
   if (!board || !viewport) {
-    return <main className="flex flex-1 items-center justify-center text-muted" role="status">{error || "Loading board…"}</main>;
+    return <main className="flex flex-1 items-center justify-center text-muted" role="status">{error || (ready ? "Select a board in Vault." : "Loading boards…")}</main>;
   }
 
   const changeZoom = (zoom: number) => {
@@ -52,30 +64,25 @@ export function BoardView() {
     <main className="board-view" aria-label="Board">
       <input ref={imageInput} type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose board image" className="hidden" onChange={handleImageChange} />
       <div className="board-toolbar">
-        <h1>{board.title}</h1>
-        <button type="button" disabled={!notesReady} onClick={() => {
+        <BoardBreadcrumbs board={board} />
+        <button type="button" disabled={!notesReady} aria-haspopup="menu" aria-expanded={Boolean(addMenu && !addMenu.includeImage)} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => {
+          if (addMenu) {
+            closeAddMenu();
+            return;
+          }
           const bounds = surface.current?.getBoundingClientRect();
           if (!bounds) return;
-          setPickerOpen(false);
-          closeContextMenu();
-          createBoardNote(boardPoint(viewport, { x: bounds.width / 2, y: bounds.height / 2 }));
-        }}>New note</button>
+          const trigger = event.currentTarget.getBoundingClientRect();
+          closeNoteSearch();
+          setAddMenu({ x: trigger.left, y: trigger.bottom + 8, point: boardPoint(viewport, { x: bounds.width / 2, y: bounds.height / 2 }), includeImage: false });
+        }}>Add node</button>
         <button type="button" disabled={imagePending} onClick={() => {
           const bounds = surface.current?.getBoundingClientRect();
           if (!bounds) return;
-          setPickerOpen(false);
-          closeContextMenu();
+          closeAddMenu();
+          closeNoteSearch();
           openImagePicker(boardPoint(viewport, { x: bounds.width / 2, y: bounds.height / 2 }));
         }}>{imagePending ? "Adding image…" : "Add image"}</button>
-        <div className="board-add">
-          <button type="button" aria-expanded={pickerOpen} onClick={() => setPickerOpen(!pickerOpen)}>Add note</button>
-          {pickerOpen && <BoardNotePicker notes={notes} onAdd={(id) => {
-            const bounds = surface.current?.getBoundingClientRect();
-            if (!bounds) return;
-            addPlacement(id, boardPoint(viewport, { x: bounds.width / 2, y: bounds.height / 2 }));
-            setPickerOpen(false);
-          }} />}
-        </div>
         <div className="board-zoom" role="group" aria-label="Board zoom">
           <button type="button" aria-label="Zoom out" disabled={viewport.zoom <= 0.25} onClick={() => changeZoom(viewport.zoom / 1.2)}>−</button>
           <span>{Math.round(viewport.zoom * 100)}%</span>
@@ -96,15 +103,22 @@ export function BoardView() {
           if (event.target !== event.currentTarget || !notesReady) return;
           event.preventDefault();
           const bounds = event.currentTarget.getBoundingClientRect();
-          setPickerOpen(false);
-          setContextMenu({
+          closeNoteSearch();
+          setAddMenu({
             x: event.clientX,
             y: event.clientY,
             point: boardPoint(viewport, { x: event.clientX - bounds.left, y: event.clientY - bounds.top }),
+            includeImage: true,
           });
         }}
         onDragOverCapture={(event) => {
-          if (!event.dataTransfer.types.includes(NOTE_DRAG_TYPE)) return;
+          if (!event.dataTransfer.types.includes(NOTE_DRAG_TYPE)) {
+            if (event.dataTransfer.types.includes(EXPLORER_DRAG_TYPE)) {
+              event.stopPropagation();
+              event.dataTransfer.dropEffect = "none";
+            }
+            return;
+          }
           event.preventDefault();
           event.stopPropagation();
           event.dataTransfer.dropEffect = "copy";
@@ -115,7 +129,13 @@ export function BoardView() {
         }}
         onDropCapture={(event) => {
           setDragOver(false);
-          if (!event.dataTransfer.types.includes(NOTE_DRAG_TYPE)) return;
+          if (!event.dataTransfer.types.includes(NOTE_DRAG_TYPE)) {
+            if (event.dataTransfer.types.includes(EXPLORER_DRAG_TYPE)) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+            return;
+          }
           event.preventDefault();
           event.stopPropagation();
           const bounds = event.currentTarget.getBoundingClientRect();
@@ -125,8 +145,8 @@ export function BoardView() {
           if (event.target !== event.currentTarget || event.button !== 0) return;
           setSelected(null);
           setEditing(null);
-          setPickerOpen(false);
-          closeContextMenu();
+          closeAddMenu();
+          closeNoteSearch();
           event.currentTarget.focus({ preventScroll: true });
           gesture.start(event);
         }}
@@ -135,14 +155,14 @@ export function BoardView() {
             gesture.handlers.onPointerCancel();
             setSelected(null);
             setEditing(null);
-            setPickerOpen(false);
+            closeAddMenu();
+            closeNoteSearch();
           }
         }}
       >
         {!board.placements.length && <p className="board-empty">Add a note or image.</p>}
         <div className="board-world" style={{ transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})` }}>
-          {board.placements.map((savedPlacement) => {
-            const placement = gesture.preview.placement?.id === savedPlacement.id ? gesture.preview.placement : savedPlacement;
+          {placements.filter((placement) => placement.id === selected || placement.id === editing || placement.id === gesture.preview.placement?.id || isPlacementVisible(placement, viewport, size)).map((placement) => {
             const select = () => {
               setSelected(placement.id);
               if (editing !== placement.id) setEditing(null);
@@ -153,6 +173,7 @@ export function BoardView() {
             note={notesById.get(placement.noteId)}
             selected={selected === placement.id}
             editing={editing === placement.id}
+            measuring={gesture.preview.placement?.id !== placement.id}
             onSelect={select}
             onEdit={() => { setSelected(placement.id); setEditing(placement.id); }}
             onDone={() => setEditing(null)}
@@ -171,15 +192,28 @@ export function BoardView() {
           />;
           })}
         </div>
+        <BoardMinimap placements={placements} viewport={viewport} size={size} minimapArea={board.minimapArea ?? DEFAULT_MINIMAP_AREA} onNavigate={commitViewport} />
       </div>
-      {contextMenu && <ContextMenu
-        x={contextMenu.x}
-        y={contextMenu.y}
-        onClose={closeContextMenu}
+      {addMenu && <ContextMenu
+        x={addMenu.x}
+        y={addMenu.y}
+        onClose={closeAddMenu}
+        compact={!addMenu.includeImage}
         items={[
-          { label: "New note", onClick: () => createBoardNote(contextMenu.point) },
-          ...(!imagePending ? [{ label: "Add image", onClick: () => openImagePicker(contextMenu.point) }] : []),
+          { label: "New note", onClick: () => createBoardNote(addMenu.point) },
+          { label: "Existing note…", onClick: () => setNoteSearch({ ...addMenu, compact: !addMenu.includeImage }) },
+          ...(addMenu.includeImage && !imagePending ? [{ label: "Add image", onClick: () => openImagePicker(addMenu.point) }] : []),
         ]}
+      />}
+      {noteSearch && <BoardNoteSearch
+        key={`${noteSearch.x}:${noteSearch.y}`}
+        x={noteSearch.x}
+        y={noteSearch.y}
+        notes={notes}
+        groups={groups}
+        compact={noteSearch.compact}
+        onClose={closeNoteSearch}
+        onAdd={(id) => { closeNoteSearch(); addPlacement(id, noteSearch.point); }}
       />}
     </main>
   );

@@ -2,12 +2,14 @@ import type { PointerEvent } from "react";
 import type { Note } from "../../features/notes/types";
 import type { NotePlacement } from "../../features/boards/types";
 import { BoardNoteEditor, BoardNotePreview } from "./BoardNoteContent";
+import { useBoardCardHeight } from "../../hooks/use-board-card-height";
 
 type BoardCardProps = {
   placement: NotePlacement;
   note?: Note;
   selected: boolean;
   editing: boolean;
+  measuring: boolean;
   onEdit: () => void;
   onDone: () => void;
   onSelect: () => void;
@@ -17,9 +19,11 @@ type BoardCardProps = {
   onChange: (placement: NotePlacement) => void;
 };
 
-export function BoardCard({ placement, note, selected, editing, onEdit, onDone, onSelect, onOpen, onRemove, onStart, onChange }: BoardCardProps) {
+export function BoardCard({ placement, note, selected, editing, measuring, onEdit, onDone, onSelect, onOpen, onRemove, onStart, onChange }: BoardCardProps) {
+  const { card, content } = useBoardCardHeight(placement, editing, measuring, onChange);
   return (
     <article
+      ref={card}
       className={`board-card${selected ? " is-selected" : ""}${editing ? " is-editing" : ""}`}
       style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height }}
       tabIndex={0}
@@ -70,12 +74,15 @@ export function BoardCard({ placement, note, selected, editing, onEdit, onDone, 
         className="board-card-content"
         data-board-editor={editing ? "true" : undefined}
       >
-        {note ? (editing ? <BoardNoteEditor note={note} /> : <BoardNotePreview note={note} />) : <p>The original note was deleted.</p>}
+        <div ref={content} className="board-card-document">
+          {note ? (editing ? <BoardNoteEditor note={note} /> : <BoardNotePreview note={note} />) : <p>The original note was deleted.</p>}
+        </div>
       </div>
       {selected && (
         <div className="board-card-actions" onPointerDown={(event) => event.stopPropagation()}>
           {note && <button type="button" onClick={onOpen}>Open note</button>}
           {note && <button type="button" onClick={editing ? onDone : onEdit}>{editing ? "Done" : "Edit"}</button>}
+          {placement.autoHeight === false && <button type="button" onClick={() => onChange({ ...placement, autoHeight: true })}>Fit content</button>}
           <button type="button" onClick={onRemove}>Remove</button>
         </div>
       )}
@@ -92,7 +99,7 @@ export function BoardCard({ placement, note, selected, editing, onEdit, onDone, 
             if (!direction) return;
             event.preventDefault();
             event.stopPropagation();
-            onChange({ ...placement, width: Math.max(200, placement.width + direction[0]), height: Math.max(140, placement.height + direction[1]) });
+            onChange({ ...placement, width: Math.max(200, placement.width + direction[0]), height: Math.max(88, placement.height + direction[1]), autoHeight: false });
           }}
         />
       )}

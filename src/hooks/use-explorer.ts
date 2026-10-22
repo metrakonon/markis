@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { DragEvent, MouseEvent } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { activePanelAtom, workspaceGroupIdAtom } from "../store/layout-atoms";
+import { activePanelAtom, activeDocumentAtom, selectedBoardIdAtom, workspaceGroupIdAtom } from "../store/layout-atoms";
+import { boardsAtom, boardsReadyAtom } from "../store/board-library-atoms";
+import { selectBoardAtom, createBoardAtom, renameBoardAtom, moveBoardAtom, deleteBoardAtom, boardErrorAtom } from "../store/board-atoms";
 import {
   groupsAtom,
   expandedGroupIdsAtom,
@@ -28,12 +30,19 @@ import type {
   ExplorerItemType,
 } from "../features/explorer/types";
 import { isValidDropDestination } from "../features/explorer/tree-utils";
-import { NOTE_DRAG_TYPE } from "../features/explorer/drag-data";
+import { EXPLORER_DRAG_TYPE, NOTE_DRAG_TYPE } from "../features/explorer/drag-data";
 
 export function useExplorer() {
   const groups = useAtomValue(groupsAtom);
   const notes = useAtomValue(notesAtom);
-  const selectedNoteId = useAtomValue(selectedNoteIdAtom);
+  const activeDocument = useAtomValue(activeDocumentAtom);
+  const currentNoteId = useAtomValue(selectedNoteIdAtom);
+  const currentBoardId = useAtomValue(selectedBoardIdAtom);
+  const selectedNoteId = activeDocument === "note" ? currentNoteId : null;
+  const selectedBoardId = activeDocument === "board" ? currentBoardId : null;
+  const boards = useAtomValue(boardsAtom);
+  const boardsReady = useAtomValue(boardsReadyAtom);
+  const boardError = useAtomValue(boardErrorAtom);
   const expandedIds = useAtomValue(expandedGroupIdsAtom);
 
   const selectNote = useSetAtom(selectedNoteIdAtom);
@@ -41,6 +50,11 @@ export function useExplorer() {
   const updateNote = useSetAtom(updateNoteAtom);
   const moveNote = useSetAtom(moveNoteAtom);
   const deleteNote = useSetAtom(deleteNoteAtom);
+  const selectBoard = useSetAtom(selectBoardAtom);
+  const createBoard = useSetAtom(createBoardAtom);
+  const renameBoard = useSetAtom(renameBoardAtom);
+  const moveBoard = useSetAtom(moveBoardAtom);
+  const deleteBoard = useSetAtom(deleteBoardAtom);
 
   const createGroup = useSetAtom(createGroupAtom);
   const renameGroup = useSetAtom(renameGroupAtom);
@@ -62,7 +76,9 @@ export function useExplorer() {
   const deleteTargetName =
     itemToDelete?.type === "group"
       ? groups.find((group) => group.id === itemToDelete.id)?.name
-      : notes.find((note) => note.id === itemToDelete?.id)?.title;
+      : itemToDelete?.type === "board"
+        ? boards.find((board) => board.id === itemToDelete.id)?.title
+        : notes.find((note) => note.id === itemToDelete?.id)?.title;
 
   const handleCreateGroup = (parentId: string | null) => {
     const id = createGroup(parentId);
@@ -78,6 +94,11 @@ export function useExplorer() {
     setEditingItem({ id, type: "note", isNew: true });
   };
 
+  const handleCreateBoard = (parentId: string | null) => {
+    const id = createBoard(parentId);
+    if (id) setEditingItem({ id, type: "board", isNew: true });
+  };
+
   const handleRename = (id: string, type: ExplorerItemType) => {
     setEditingItem({ id, type, isNew: false });
   };
@@ -91,6 +112,8 @@ export function useExplorer() {
       if (group) {
         renameGroup(group.id, name || group.name);
       }
+    } else if (editingItem.type === "board") {
+      renameBoard(editingItem.id, name || "Untitled Board");
     } else {
       const note = notes.find((item) => item.id === editingItem.id);
 
@@ -108,6 +131,8 @@ export function useExplorer() {
     if (editingItem.isNew) {
       if (editingItem.type === "group") {
         removeEmptyGroup(editingItem.id);
+      } else if (editingItem.type === "board") {
+        deleteBoard(editingItem.id);
       } else {
         deleteNote(editingItem.id);
       }
@@ -147,6 +172,7 @@ export function useExplorer() {
     }
 
     event.dataTransfer.effectAllowed = item.type === "note" ? "copyMove" : "move";
+    event.dataTransfer.setData(EXPLORER_DRAG_TYPE, JSON.stringify(item));
     if (item.type === "note") event.dataTransfer.setData(NOTE_DRAG_TYPE, item.id);
     event.dataTransfer.setData("text/plain", item.id);
 
@@ -218,6 +244,8 @@ export function useExplorer() {
     if (draggedItem && isValidDropDestination(draggedItem, targetId, groups)) {
       if (draggedItem.type === "note") {
         moveNote(draggedItem.id, targetId);
+      } else if (draggedItem.type === "board") {
+        moveBoard(draggedItem.id, targetId);
       } else {
         moveGroup(draggedItem.id, targetId);
       }
@@ -231,6 +259,8 @@ export function useExplorer() {
 
     if (itemToDelete.type === "group") {
       deleteGroupTree(itemToDelete.id);
+    } else if (itemToDelete.type === "board") {
+      deleteBoard(itemToDelete.id);
     } else {
       deleteNote(itemToDelete.id);
     }
@@ -240,6 +270,8 @@ export function useExplorer() {
 
   const actions: ExplorerActions = {
     selectNote,
+    selectBoard,
+    createBoard: handleCreateBoard,
     createNote: handleCreateNote,
     createGroup: handleCreateGroup,
     rename: handleRename,
@@ -258,7 +290,11 @@ export function useExplorer() {
   return {
     groups,
     notes,
+    boards,
+    boardsReady,
+    boardError,
     selectedNoteId,
+    selectedBoardId,
     expandedIds,
     editingItem,
     draggedItem,

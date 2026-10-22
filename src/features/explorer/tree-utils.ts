@@ -6,7 +6,7 @@ export function isValidDropDestination(
   targetId: string | null,
   groups: Group[],
 ): boolean {
-  if (item.type === "note") {
+  if (item.type !== "group") {
     return targetId === null || groups.some((group) => group.id === targetId);
   }
 

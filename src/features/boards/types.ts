@@ -13,12 +13,23 @@ export type NotePlacement = PlacementFrame & { noteId: string; autoHeight?: bool
 export type ImagePlacement = PlacementFrame & { imageId: string; alt: string };
 export type BoardPlacement = NotePlacement | ImagePlacement;
 
+export type DrawingPoint = { x: number; y: number };
+export type DrawingTool = "select" | "pen" | "eraser" | "rectangle" | "line";
+export type BoardStroke = {
+  id: string;
+  points: DrawingPoint[];
+  color: string;
+  width: number;
+  kind?: "rectangle" | "line";
+};
+
 export type Board = {
   id: string;
   title: string;
   parentGroupId?: string | null;
   viewport: BoardViewport;
   placements: BoardPlacement[];
+  strokes?: BoardStroke[];
   minimapArea?: MinimapArea;
 };
 

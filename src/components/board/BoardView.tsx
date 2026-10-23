@@ -17,6 +17,9 @@ import { BoardImage } from "./BoardImage";
 import { useBoardImagePicker } from "../../hooks/use-board-image-picker";
 import { boardsReadyAtom } from "../../store/board-library-atoms";
 import { BoardBreadcrumbs } from "./BoardBreadcrumbs";
+import { BoardDrawing } from "./BoardDrawing";
+import { DeleteDocumentButton } from "../ui/DeleteDocumentButton";
+import { useBoardHistory } from "../../hooks/use-board-history";
 
 type AddPosition = { x: number; y: number; point: { x: number; y: number } };
 
@@ -34,6 +37,7 @@ export function BoardView() {
   const createBoardNote = useSetAtom(createBoardNoteAtom);
   const updatePlacement = useSetAtom(updatePlacementAtom);
   const removePlacement = useSetAtom(removePlacementAtom);
+  const history = useBoardHistory();
   const [dragOver, setDragOver] = useState(false);
   const [addMenu, setAddMenu] = useState<(AddPosition & { includeImage: boolean }) | null>(null);
   const [noteSearch, setNoteSearch] = useState<(AddPosition & { compact: boolean }) | null>(null);
@@ -61,7 +65,23 @@ export function BoardView() {
   };
 
   return (
-    <main className="board-view" aria-label="Board">
+    <main className="board-view" aria-label="Board"
+      onKeyDown={(event) => {
+        if (!event.defaultPrevented && !(event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable=true]")) && (event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())) {
+          event.preventDefault();
+          gesture.handlers.onPointerCancel();
+          history.travel(event.shiftKey || event.key.toLowerCase() === "y" ? "redo" : "undo");
+          return;
+        }
+        if (event.key === "Escape") {
+          gesture.handlers.onPointerCancel();
+          setSelected(null);
+          setEditing(null);
+          closeAddMenu();
+          closeNoteSearch();
+        }
+      }}
+    >
       <input ref={imageInput} type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose board image" className="hidden" onChange={handleImageChange} />
       <div className="board-toolbar">
         <BoardBreadcrumbs board={board} />
@@ -89,16 +109,26 @@ export function BoardView() {
           <button type="button" aria-label="Zoom in" disabled={viewport.zoom >= 2} onClick={() => changeZoom(viewport.zoom * 1.2)}>+</button>
           <button type="button" onClick={() => commitViewport({ x: 0, y: 0, zoom: 1 })}>Reset view</button>
         </div>
+        <DeleteDocumentButton id={board.id} type="board" className="flex h-7 w-7 shrink-0 items-center justify-center" />
       </div>
       {error && <p role="alert" className="board-error">{error}</p>}
       {imageError && <p role="alert" className="board-error">{imageError}</p>}
       <div
         ref={surface}
-        className={`board-surface${dragOver ? " is-drop-target" : ""}`}
+        className={`board-surface${dragOver ? " is-drop-target" : ""}${gesture.panning ? " is-panning" : ""}`}
         tabIndex={0}
         aria-label="Board surface"
         style={{ backgroundSize: `${24 * viewport.zoom}px ${24 * viewport.zoom}px`, backgroundPosition: `${viewport.x}px ${viewport.y}px` }}
         {...gesture.handlers}
+        onPointerDownCapture={(event) => {
+          if (event.button !== 1 || (event.target instanceof Element && event.target.closest("[data-board-overlay]"))) return;
+          closeAddMenu();
+          closeNoteSearch();
+          gesture.start(event);
+        }}
+        onAuxClick={(event) => {
+          if (event.button === 1) event.preventDefault();
+        }}
         onContextMenu={(event) => {
           if (event.target !== event.currentTarget || !notesReady) return;
           event.preventDefault();
@@ -150,17 +180,8 @@ export function BoardView() {
           event.currentTarget.focus({ preventScroll: true });
           gesture.start(event);
         }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            gesture.handlers.onPointerCancel();
-            setSelected(null);
-            setEditing(null);
-            closeAddMenu();
-            closeNoteSearch();
-          }
-        }}
       >
-        {!board.placements.length && <p className="board-empty">Add a note or image.</p>}
+        {!board.placements.length && !board.strokes?.length && <p className="board-empty">Add a note or image.</p>}
         <div className="board-world" style={{ transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})` }}>
           {placements.filter((placement) => placement.id === selected || placement.id === editing || placement.id === gesture.preview.placement?.id || isPlacementVisible(placement, viewport, size)).map((placement) => {
             const select = () => {
@@ -192,6 +213,7 @@ export function BoardView() {
           />;
           })}
         </div>
+        <BoardDrawing key={board.id} strokes={board.strokes ?? []} viewport={viewport} onActivate={() => { setSelected(null); setEditing(null); closeAddMenu(); closeNoteSearch(); }} />
         <BoardMinimap placements={placements} viewport={viewport} size={size} minimapArea={board.minimapArea ?? DEFAULT_MINIMAP_AREA} onNavigate={commitViewport} />
       </div>
       {addMenu && <ContextMenu

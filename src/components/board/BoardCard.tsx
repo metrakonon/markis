@@ -2,7 +2,10 @@ import type { PointerEvent } from "react";
 import type { Note } from "../../features/notes/types";
 import type { NotePlacement } from "../../features/boards/types";
 import { BoardNoteEditor, BoardNotePreview } from "./BoardNoteContent";
+import { NoteDrawing } from "../editor/NoteDrawing";
+import { noteDrawingHeight, noteDrawingStrokes } from "../../features/drawings/note-drawing-utils";
 import { useBoardCardHeight } from "../../hooks/use-board-card-height";
+import { TrashIcon } from "../ui/TrashIcon";
 
 type BoardCardProps = {
   placement: NotePlacement;
@@ -20,7 +23,8 @@ type BoardCardProps = {
 };
 
 export function BoardCard({ placement, note, selected, editing, measuring, onEdit, onDone, onSelect, onOpen, onRemove, onStart, onChange }: BoardCardProps) {
-  const { card, content } = useBoardCardHeight(placement, editing, measuring, onChange);
+  const drawingExtent = noteDrawingHeight(noteDrawingStrokes(note?.richContent));
+  const { card, content } = useBoardCardHeight(placement, editing, measuring, onChange, drawingExtent);
   return (
     <article
       ref={card}
@@ -59,23 +63,27 @@ export function BoardCard({ placement, note, selected, editing, measuring, onEdi
         }
       }}
     >
-      {!(editing && note) && <h2
-        className="board-card-titlebar"
-        onPointerDown={(event) => {
-          if (event.button !== 0) return;
-          onSelect();
-          onDone();
-          event.currentTarget.closest<HTMLElement>(".board-card")?.focus({ preventScroll: true });
-          onStart(event, placement);
-        }}
-        onDoubleClick={() => { if (note) onEdit(); }}
-      >{note?.title || (note ? "Untitled" : "Note unavailable")}</h2>}
       <div
         className="board-card-content"
         data-board-editor={editing ? "true" : undefined}
       >
         <div ref={content} className="board-card-document">
-          {note ? (editing ? <BoardNoteEditor note={note} /> : <BoardNotePreview note={note} />) : <p>The original note was deleted.</p>}
+          <div className="board-card-note">
+            {!(editing && note) && <h2
+              className="board-card-titlebar"
+              style={{ textAlign: note?.titleAlignment ?? "center" }}
+              onPointerDown={(event) => {
+                if (event.button !== 0) return;
+                onSelect();
+                onDone();
+                event.currentTarget.closest<HTMLElement>(".board-card")?.focus({ preventScroll: true });
+                onStart(event, placement);
+              }}
+              onDoubleClick={() => { if (note) onEdit(); }}
+            >{note?.title || (note ? "Untitled" : "Note unavailable")}</h2>}
+            {note ? (editing ? <BoardNoteEditor note={note} /> : <BoardNotePreview note={note} />) : <p>The original note was deleted.</p>}
+          </div>
+          {note && <NoteDrawing key={note.id} note={note} editable={editing} />}
         </div>
       </div>
       {selected && (
@@ -83,7 +91,7 @@ export function BoardCard({ placement, note, selected, editing, measuring, onEdi
           {note && <button type="button" onClick={onOpen}>Open note</button>}
           {note && <button type="button" onClick={editing ? onDone : onEdit}>{editing ? "Done" : "Edit"}</button>}
           {placement.autoHeight === false && <button type="button" onClick={() => onChange({ ...placement, autoHeight: true })}>Fit content</button>}
-          <button type="button" onClick={onRemove}>Remove</button>
+          <button type="button" aria-label="Remove from board" title="Remove from board" onClick={onRemove}><TrashIcon /></button>
         </div>
       )}
       {selected && (

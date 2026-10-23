@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { EditorContent, useCurrentEditor } from "@tiptap/react";
 import { useAtomValue } from "jotai";
 import { NoteTitle } from "../editor/NoteTitle";
+import { NoteDrawing } from "../editor/NoteDrawing";
 import { useBlankLineClick } from "../../hooks/use-blank-line-click";
 import { notesAtom, selectedNoteIdAtom } from "../../store/note-atoms";
 
@@ -72,6 +73,7 @@ export function MainContent() {
               className="flex flex-1 flex-col"
             />
           </div>
+          <NoteDrawing key={selectedNote.id} note={selectedNote} editable />
         </article>
       </div>
     </main>

@@ -1,26 +1,15 @@
 import { atom } from "jotai";
-import type { Board, BoardPlacement, NotePlacement, ImagePlacement } from "../features/boards/types";
+import type { BoardPlacement, NotePlacement, ImagePlacement } from "../features/boards/types";
 import { notesAtom, createNoteAtom, notesReadyAtom } from "./note-atoms";
 import { activeDocumentAtom, selectedBoardIdAtom } from "./layout-atoms";
 import { boardsAtom, boardsReadyAtom } from "./board-library-atoms";
 import { expandedGroupIdsAtom, groupsAtom, groupsReadyAtom } from "./group-atoms";
 import { createBoard } from "../features/boards/types";
+import { boardAtom, selectedPlacementIdAtom, editingPlacementIdAtom } from "./board-state-atoms";
+import { changeBoardContentAtom, clearBoardHistoryAtom } from "./board-history-atoms";
 import { expandMinimapArea } from "../features/boards/board-utils";
 
-export const boardAtom = atom(
-  (get): Board | null => get(boardsAtom).find((board) => board.id === get(selectedBoardIdAtom)) ?? null,
-  (get, set, update: Board | ((current: Board | null) => Board | null)) => {
-    const current = get(boardAtom);
-    if (!current) return;
-    const next = typeof update === "function" ? update(current) : update;
-    if (!next || next.id !== current.id) return;
-    const minimapArea = expandMinimapArea(current.minimapArea, next.placements);
-    set(boardsAtom, (boards) => boards.map((board) => board.id === current.id ? { ...next, minimapArea } : board));
-  },
-);
-export const boardErrorAtom = atom("");
-export const selectedPlacementIdAtom = atom<string | null>(null);
-export const editingPlacementIdAtom = atom<string | null>(null);
+export { boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom } from "./board-state-atoms";
 
 export const selectBoardAtom = atom(null, (get, set, id: string) => {
   const board = get(boardsAtom).find((item) => item.id === id);
@@ -54,6 +43,7 @@ export const moveBoardAtom = atom(null, (get, set, id: string, parentGroupId: st
 });
 
 export const deleteBoardAtom = atom(null, (get, set, id: string) => {
+  set(clearBoardHistoryAtom, id);
   set(boardsAtom, get(boardsAtom).filter((board) => board.id !== id));
   if (get(selectedBoardIdAtom) === id) {
     set(selectedBoardIdAtom, null);
@@ -79,7 +69,7 @@ export const addNotePlacementAtom = atom(null, (get, set, noteId: string, center
     height: 200,
     autoHeight: true,
   };
-  set(boardAtom, { ...board, placements: [...board.placements, placement] });
+  set(changeBoardContentAtom, { placements: [...board.placements, placement] });
   set(selectedPlacementIdAtom, placement.id);
   set(editingPlacementIdAtom, null);
   return placement.id;
@@ -109,7 +99,7 @@ export const addImagePlacementAtom = atom(null, (get, set, image: { imageId: str
     width,
     height,
   };
-  set(boardAtom, { ...board, placements: [...board.placements, placement] });
+  set(changeBoardContentAtom, { placements: [...board.placements, placement] });
   set(selectedPlacementIdAtom, placement.id);
   set(editingPlacementIdAtom, null);
 });
@@ -117,13 +107,20 @@ export const addImagePlacementAtom = atom(null, (get, set, image: { imageId: str
 export const updatePlacementAtom = atom(null, (get, set, placement: BoardPlacement) => {
   const board = get(boardAtom);
   if (!board) return;
-  set(boardAtom, { ...board, placements: board.placements.map((item) => item.id === placement.id ? placement : item) });
+  const previous = board.placements.find((item) => item.id === placement.id);
+  if (!previous || Object.entries(placement).every(([key, value]) => previous[key as keyof BoardPlacement] === value)) return;
+  const placements = board.placements.map((item) => item.id === placement.id ? placement : item);
+  const automaticHeight = "noteId" in placement && "noteId" in previous && placement.autoHeight !== false && previous.autoHeight !== false &&
+    Object.entries(placement).every(([key, value]) => key === "height" || previous[key as keyof BoardPlacement] === value);
+  if (automaticHeight) set(boardAtom, { ...board, placements });
+  else set(changeBoardContentAtom, { placements });
 });
 
 export const removePlacementAtom = atom(null, (get, set, id: string) => {
   const board = get(boardAtom);
   if (!board) return;
-  set(boardAtom, { ...board, placements: board.placements.filter((item) => item.id !== id) });
+  if (!board.placements.some((item) => item.id === id)) return;
+  set(changeBoardContentAtom, { placements: board.placements.filter((item) => item.id !== id) });
   if (get(selectedPlacementIdAtom) === id) set(selectedPlacementIdAtom, null);
   if (get(editingPlacementIdAtom) === id) set(editingPlacementIdAtom, null);
 });

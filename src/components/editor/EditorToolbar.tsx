@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useCurrentEditor, useEditorState } from "@tiptap/react";
 import { TitleAlignmentButton } from "./TitleAlignmentButton";
 import { InsertImageButton } from "./InsertImageButton";
+import { NoteDrawingButton } from "./NoteDrawingButton";
 
 const FONTS = [
   {
@@ -311,6 +312,7 @@ export function EditorToolbar() {
 
       <TitleAlignmentButton />
       <InsertImageButton key={editor.instanceId} editor={editor} />
+      <NoteDrawingButton key={`drawing:${editor.instanceId}`} editor={editor} />
     </div>
   );
 }

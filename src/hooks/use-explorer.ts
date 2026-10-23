@@ -11,7 +11,6 @@ import {
   renameGroupAtom,
   removeEmptyGroupAtom,
   moveGroupAtom,
-  deleteGroupTreeAtom,
   toggleGroupAtom,
 } from "../store/group-atoms";
 import {
@@ -29,6 +28,7 @@ import type {
   ExplorerItem,
   ExplorerItemType,
 } from "../features/explorer/types";
+import { useDeleteItem } from "./use-delete-item";
 import { isValidDropDestination } from "../features/explorer/tree-utils";
 import { EXPLORER_DRAG_TYPE, NOTE_DRAG_TYPE } from "../features/explorer/drag-data";
 
@@ -60,7 +60,6 @@ export function useExplorer() {
   const renameGroup = useSetAtom(renameGroupAtom);
   const removeEmptyGroup = useSetAtom(removeEmptyGroupAtom);
   const moveGroup = useSetAtom(moveGroupAtom);
-  const deleteGroupTree = useSetAtom(deleteGroupTreeAtom);
   const toggleGroup = useSetAtom(toggleGroupAtom);
 
   const setWorkspaceGroupId = useSetAtom(workspaceGroupIdAtom);
@@ -71,14 +70,7 @@ export function useExplorer() {
   const [dropTargetId, setDropTargetId] = useState<string | null>(null);
   const [rootHighlighted, setRootHighlighted] = useState(false);
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
-  const [itemToDelete, setItemToDelete] = useState<ExplorerItem | null>(null);
-
-  const deleteTargetName =
-    itemToDelete?.type === "group"
-      ? groups.find((group) => group.id === itemToDelete.id)?.name
-      : itemToDelete?.type === "board"
-        ? boards.find((board) => board.id === itemToDelete.id)?.title
-        : notes.find((note) => note.id === itemToDelete?.id)?.title;
+  const deletion = useDeleteItem();
 
   const handleCreateGroup = (parentId: string | null) => {
     const id = createGroup(parentId);
@@ -254,20 +246,6 @@ export function useExplorer() {
     handleDragEnd();
   };
 
-  const handleConfirmDelete = () => {
-    if (!itemToDelete) return;
-
-    if (itemToDelete.type === "group") {
-      deleteGroupTree(itemToDelete.id);
-    } else if (itemToDelete.type === "board") {
-      deleteBoard(itemToDelete.id);
-    } else {
-      deleteNote(itemToDelete.id);
-    }
-
-    setItemToDelete(null);
-  };
-
   const actions: ExplorerActions = {
     selectNote,
     selectBoard,
@@ -301,12 +279,8 @@ export function useExplorer() {
     dropTargetId,
     rootHighlighted,
     contextMenu,
-    itemToDelete,
-    deleteTargetName,
+    ...deletion,
     actions,
     closeContextMenu: () => setContextMenu(null),
-    requestDelete: setItemToDelete,
-    confirmDelete: handleConfirmDelete,
-    cancelDelete: () => setItemToDelete(null),
   };
 }

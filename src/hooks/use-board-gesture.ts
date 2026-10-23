@@ -23,14 +23,16 @@ export function useBoardGesture(
   const gesture = useRef<Gesture | null>(null);
   const latest = useRef<Preview>({});
   const [preview, setPreview] = useState<Preview>({});
+  const [panning, setPanning] = useState(false);
 
   const start = (event: PointerEvent<HTMLElement>, placement?: BoardPlacement, resize = false) => {
-    if (event.button !== 0 || gesture.current) return;
+    if ((event.button !== 0 && (event.button !== 1 || placement)) || gesture.current) return;
     event.preventDefault();
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
     gesture.current = { target: event.currentTarget, pointerId: event.pointerId, x: event.clientX, y: event.clientY, viewport, placement, resize };
     latest.current = {};
+    setPanning(!placement);
   };
 
   const move = (event: PointerEvent<HTMLElement>) => {
@@ -52,6 +54,7 @@ export function useBoardGesture(
     if (current?.target.hasPointerCapture(current.pointerId)) current.target.releasePointerCapture(current.pointerId);
     latest.current = {};
     setPreview({});
+    setPanning(false);
   };
 
   const finish = (event: PointerEvent<HTMLElement>) => {
@@ -63,6 +66,7 @@ export function useBoardGesture(
 
   return {
     preview,
+    panning,
     start,
     handlers: { onPointerMove: move, onPointerUp: finish, onPointerCancel: cancel, onLostPointerCapture: cancel },
   };

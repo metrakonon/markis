@@ -8,7 +8,7 @@ import {
 } from "../../store/layout-atoms";
 import { expandedGroupIdsAtom } from "../../store/group-atoms";
 import { useExplorer } from "../../hooks/use-explorer";
-import { ConfirmDialog } from "../ui/ConfirmDialog";
+import { DeleteItemDialog } from "../ui/DeleteItemDialog";
 import { ContextMenu } from "../ui/ContextMenu";
 import type { ContextMenuAction } from "../ui/ContextMenu";
 import { GroupItem } from "./GroupItem";
@@ -476,25 +476,7 @@ export function ExplorerTree() {
         />
       )}
 
-      {itemToDelete && (
-        <ConfirmDialog
-          title={
-            itemToDelete.type === "group" ? "Delete group?" : itemToDelete.type === "board" ? "Delete board?" : "Delete note?"
-          }
-          description={
-            itemToDelete.type === "group"
-              ? `Delete "${deleteTargetName ?? "this group"}" and its nested groups, notes, and boards? This cannot be undone.`
-              : itemToDelete.type === "board"
-                ? `Delete "${deleteTargetName || "Untitled Board"}" and its placements? Original notes are kept. This cannot be undone.`
-                : `Delete "${deleteTargetName || "Untitled Note"}"? This cannot be undone.`
-          }
-          confirmLabel={
-            itemToDelete.type === "group" ? "Delete group" : itemToDelete.type === "board" ? "Delete board" : "Delete note"
-          }
-          onConfirm={confirmDelete}
-          onCancel={cancelDelete}
-        />
-      )}
+      <DeleteItemDialog item={itemToDelete} name={deleteTargetName} onConfirm={confirmDelete} onCancel={cancelDelete} />
     </div>
   );
 }

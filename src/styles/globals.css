@@ -2,6 +2,7 @@
 @import "./fonts.css";
 @import "./editor.css";
 @import "./board.css";
+@import "./layout.css";
 
 @theme inline {
   --color-background: var(--background);

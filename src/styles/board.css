@@ -7,6 +7,118 @@
   background: var(--background);
 }
 
+.board-drawing {
+  display: contents;
+}
+
+.board-drawing-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  touch-action: none;
+}
+
+.board-drawing-layer.is-drawing {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.board-stroke-hit {
+  pointer-events: stroke;
+  cursor: pointer;
+  outline: none;
+}
+
+.board-drawing-tools,
+.board-drawing-style {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 15%);
+}
+
+.board-drawing-tools {
+  top: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  overflow-x: auto;
+}
+
+.board-drawing-style {
+  top: 4rem;
+  left: 0.75rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.board-drawing-tools button,
+.board-drawing-style button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.75rem;
+  flex-shrink: 0;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.board-stroke-widths,
+.board-stroke-colors {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.board-stroke-colors {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.board-drawing-style .board-color-swatch {
+  width: 1.75rem;
+  padding: 0.25rem;
+}
+
+.board-color-swatch span {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid rgb(128 128 128 / 40%);
+  border-radius: 0.25rem;
+}
+
+.board-drawing-tools button[aria-pressed="true"],
+.board-drawing-style button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--surface-hover);
+}
+
+.board-drawing-tools button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.board-drawing-style input[type="color"] {
+  width: 1.75rem;
+  height: 1.75rem;
+  cursor: pointer;
+}
+
 .board-toolbar {
   display: flex;
   align-items: center;
@@ -195,6 +307,11 @@
   cursor: grabbing;
 }
 
+.board-surface.is-panning,
+.board-surface.is-panning * {
+  cursor: grabbing;
+}
+
 .board-surface.is-drop-target {
   box-shadow: inset 0 0 0 2px var(--primary);
 }
@@ -222,8 +339,6 @@
   position: absolute;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem;
   border: var(--note-border);
   border-radius: var(--note-radius);
   background: var(--note-background);
@@ -269,7 +384,7 @@
   touch-action: none;
   cursor: inherit;
   user-select: none;
-  padding: 0.25rem;
+  border-radius: inherit;
 }
 
 .board-card.is-editing .board-card-content {
@@ -282,8 +397,19 @@
   min-height: 1.75rem;
 }
 
-.board-card-document > input {
-  margin-bottom: 0.75rem;
+.board-card-document {
+  position: relative;
+  min-height: max(100%, var(--drawing-min-height, 0px));
+  padding: 1.25rem;
+}
+
+.board-card-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.board-card-note > input {
   font-size: 1rem;
   line-height: 1.5rem;
 }

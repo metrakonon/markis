@@ -125,21 +125,6 @@ export function ActivityBar() {
             <circle cx="15" cy="7.5" r="0.75" />
           </svg>
         </ActivityButton>
-        <ActivityButton label="Settings" disabled onClick={() => {}}>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-5 w-5"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1 1 0 0 0 .2 1.1l-1.8 1.8a1 1 0 0 0-1.1-.2l-1.3.5-.5 1.4h-2.6l-.5-1.4-1.3-.5a1 1 0 0 0-1.1.2l-1.8-1.8a1 1 0 0 0 .2-1.1l-.5-1.3L5 13.2v-2.4l1.4-.5.5-1.3a1 1 0 0 0-.2-1.1l1.8-1.8a1 1 0 0 0 1.1.2l1.3-.5.5-1.4h2.6l.5 1.4 1.3.5a1 1 0 0 0 1.1-.2l1.8 1.8a1 1 0 0 0-.2 1.1l.5 1.3 1.4.5v2.4l-1.4.5Z" />
-          </svg>
-        </ActivityButton>
       </div>
     </nav>
   );

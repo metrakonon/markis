@@ -194,6 +194,7 @@ export function BoardView() {
             note={notesById.get(placement.noteId)}
             selected={selected === placement.id}
             editing={editing === placement.id}
+            zoom={viewport.zoom}
             measuring={gesture.preview.placement?.id !== placement.id}
             onSelect={select}
             onEdit={() => { setSelected(placement.id); setEditing(placement.id); }}

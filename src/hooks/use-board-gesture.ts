@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import type { BoardViewport, BoardPlacement } from "../features/boards/types";
+import type { ResizeDirection } from "../features/boards/board-utils";
 import { changePlacement } from "../features/boards/board-utils";
 
 type Gesture = {
@@ -10,7 +11,7 @@ type Gesture = {
   y: number;
   viewport: BoardViewport;
   placement?: BoardPlacement;
-  resize: boolean;
+  resize: boolean | ResizeDirection;
 };
 
 type Preview = { viewport?: BoardViewport; placement?: BoardPlacement };
@@ -25,7 +26,7 @@ export function useBoardGesture(
   const [preview, setPreview] = useState<Preview>({});
   const [panning, setPanning] = useState(false);
 
-  const start = (event: PointerEvent<HTMLElement>, placement?: BoardPlacement, resize = false) => {
+  const start = (event: PointerEvent<HTMLElement>, placement?: BoardPlacement, resize: boolean | ResizeDirection = false) => {
     if ((event.button !== 0 && (event.button !== 1 || placement)) || gesture.current) return;
     event.preventDefault();
     event.stopPropagation();

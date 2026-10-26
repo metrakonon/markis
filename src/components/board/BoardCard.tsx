@@ -1,11 +1,12 @@
-import type { PointerEvent } from "react";
+import type { CSSProperties, PointerEvent } from "react";
 import type { Note } from "../../features/notes/types";
 import type { NotePlacement } from "../../features/boards/types";
 import { BoardNoteEditor, BoardNotePreview } from "./BoardNoteContent";
 import { NoteDrawing } from "../editor/NoteDrawing";
 import { noteDrawingHeight, noteDrawingStrokes } from "../../features/drawings/note-drawing-utils";
 import { useBoardCardHeight } from "../../hooks/use-board-card-height";
-import { TrashIcon } from "../ui/TrashIcon";
+import { changePlacement, type ResizeDirection } from "../../features/boards/board-utils";
+import { BoardNoteActions } from "./BoardNoteActions";
 
 type BoardCardProps = {
   placement: NotePlacement;
@@ -13,23 +14,24 @@ type BoardCardProps = {
   selected: boolean;
   editing: boolean;
   measuring: boolean;
+  zoom: number;
   onEdit: () => void;
   onDone: () => void;
   onSelect: () => void;
   onOpen: () => void;
   onRemove: () => void;
-  onStart: (event: PointerEvent<HTMLElement>, placement: NotePlacement, resize?: boolean) => void;
+  onStart: (event: PointerEvent<HTMLElement>, placement: NotePlacement, resize?: boolean | ResizeDirection) => void;
   onChange: (placement: NotePlacement) => void;
 };
 
-export function BoardCard({ placement, note, selected, editing, measuring, onEdit, onDone, onSelect, onOpen, onRemove, onStart, onChange }: BoardCardProps) {
+export function BoardCard({ placement, note, selected, editing, measuring, zoom, onEdit, onDone, onSelect, onOpen, onRemove, onStart, onChange }: BoardCardProps) {
   const drawingExtent = noteDrawingHeight(noteDrawingStrokes(note?.richContent));
   const { card, content } = useBoardCardHeight(placement, editing, measuring, onChange, drawingExtent);
   return (
     <article
       ref={card}
       className={`board-card${selected ? " is-selected" : ""}${editing ? " is-editing" : ""}`}
-      style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height }}
+      style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, "--board-control-scale": 1 / zoom } as CSSProperties}
       tabIndex={0}
       aria-label={note?.title || (note ? "Untitled" : "Note unavailable")}
       onFocus={onSelect}
@@ -86,31 +88,32 @@ export function BoardCard({ placement, note, selected, editing, measuring, onEdi
           {note && <NoteDrawing key={note.id} note={note} editable={editing} />}
         </div>
       </div>
-      {selected && (
-        <div className="board-card-actions" onPointerDown={(event) => event.stopPropagation()}>
-          {note && <button type="button" onClick={onOpen}>Open note</button>}
-          {note && <button type="button" onClick={editing ? onDone : onEdit}>{editing ? "Done" : "Edit"}</button>}
-          {placement.autoHeight === false && <button type="button" onClick={() => onChange({ ...placement, autoHeight: true })}>Fit content</button>}
-          <button type="button" aria-label="Remove from board" title="Remove from board" onClick={onRemove}><TrashIcon /></button>
-        </div>
-      )}
-      {selected && (
+      {selected && <BoardNoteActions
+        available={!!note}
+        editing={editing}
+        onOpen={onOpen}
+        onEdit={editing ? onDone : onEdit}
+        onRemove={onRemove}
+      />}
+      {selected && (["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const).map((direction) => (
         <button
+          key={direction}
           type="button"
-          className="board-card-resize"
-          aria-label="Resize card"
-          title="Resize card"
-          onPointerDown={(event) => onStart(event, placement, true)}
+          className={`board-note-resize board-note-resize-${direction}`}
+          aria-label={`Resize note ${ { n: "top", ne: "top right", e: "right", se: "bottom right", s: "bottom", sw: "bottom left", w: "left", nw: "top left" }[direction]}`}
+          onPointerDown={(event) => onStart(event, placement, direction)}
+          onDoubleClick={(event) => event.stopPropagation()}
           onKeyDown={(event) => {
-            const directions: Record<string, [number, number]> = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] };
-            const direction = directions[event.key];
-            if (!direction) return;
+            const directions: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+            const delta = directions[event.key];
+            if (!delta) return;
             event.preventDefault();
             event.stopPropagation();
-            onChange({ ...placement, width: Math.max(200, placement.width + direction[0]), height: Math.max(88, placement.height + direction[1]), autoHeight: false });
+            const step = event.shiftKey ? 20 : 5;
+            onChange(changePlacement(placement, delta[0] * step, delta[1] * step, 1, direction));
           }}
         />
-      )}
+      ))}
     </article>
   );
 }

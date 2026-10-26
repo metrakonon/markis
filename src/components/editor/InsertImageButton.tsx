@@ -1,16 +1,23 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Editor } from "@tiptap/core";
 import type { SelectionBookmark, Transaction } from "@tiptap/pm/state";
 import { closeHistory } from "@tiptap/pm/history";
 import { saveImage, validateImage } from "../../features/images/images-db";
 
-export function InsertImageButton({ editor }: { editor: Editor }) {
+export function InsertImageButton({ editor, onPrepare }: { editor: Editor | null; onPrepare?: () => boolean }) {
+  const currentEditor = useRef(editor);
+  const insertionEditor = useRef<Editor | null>(null);
+
+  useLayoutEffect(() => {
+    currentEditor.current = editor;
+  }, [editor]);
   const input = useRef<HTMLInputElement>(null);
   const bookmark = useRef<SelectionBookmark | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!editor) return;
     const mapSelection = ({ transaction }: { transaction: Transaction }) => {
       bookmark.current = bookmark.current?.map(transaction.mapping) ?? null;
     };
@@ -24,15 +31,17 @@ export function InsertImageButton({ editor }: { editor: Editor }) {
   }, [editor]);
 
   const insertImage = async (file: File) => {
+    const editor = insertionEditor.current;
+    if (!editor || editor.isDestroyed) return;
     setPending(true);
     setError("");
 
     try {
       await validateImage(file);
-      if (editor.isDestroyed || !bookmark.current) return;
+      if (editor.isDestroyed || currentEditor.current !== editor || !bookmark.current) return;
 
       const imageId = await saveImage(file);
-      if (editor.isDestroyed || !bookmark.current) return;
+      if (editor.isDestroyed || currentEditor.current !== editor || !bookmark.current) return;
 
       const selection = bookmark.current.resolve(editor.state.doc);
       const marks = editor.state.storedMarks ?? selection.$from.marks();
@@ -89,7 +98,12 @@ export function InsertImageButton({ editor }: { editor: Editor }) {
         disabled={pending}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
-          bookmark.current = editor.state.selection.getBookmark();
+          const append = onPrepare?.();
+          const target = currentEditor.current;
+          if (!target || target.isDestroyed || !target.isEditable) return;
+          if (append) target.commands.focus("end");
+          insertionEditor.current = target;
+          bookmark.current = target.state.selection.getBookmark();
           setError("");
           input.current?.click();
         }}

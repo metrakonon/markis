@@ -18,16 +18,29 @@ export function zoomBoard(viewport: BoardViewport, zoom: number, anchor: { x: nu
   };
 }
 
-export function changePlacement<T extends BoardPlacement>(placement: T, dx: number, dy: number, zoom: number, resize: boolean): T {
+export type ResizeDirection = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
+
+export function changePlacement<T extends BoardPlacement>(placement: T, dx: number, dy: number, zoom: number, resize: boolean | ResizeDirection): T {
   if (resize && "imageId" in placement) {
     const ratio = placement.width / placement.height;
     const delta = (dx / zoom + dy / zoom / ratio) / (1 + 1 / ratio ** 2);
     const width = Math.max(Math.min(48, placement.width), placement.width + delta);
     return { ...placement, width, height: width / ratio };
   }
-  return resize
-    ? { ...placement, width: Math.max(200, placement.width + dx / zoom), height: Math.max(88, placement.height + dy / zoom), autoHeight: false }
-    : { ...placement, x: placement.x + dx / zoom, y: placement.y + dy / zoom };
+  if (!resize) return { ...placement, x: placement.x + dx / zoom, y: placement.y + dy / zoom };
+  const direction = resize === true ? "se" : resize;
+  const west = direction.includes("w");
+  const north = direction.includes("n");
+  const width = Math.max(200, placement.width + (west ? -dx : direction.includes("e") ? dx : 0) / zoom);
+  const height = Math.max(88, placement.height + (north ? -dy : direction.includes("s") ? dy : 0) / zoom);
+  return {
+    ...placement,
+    x: west ? placement.x + placement.width - width : placement.x,
+    y: north ? placement.y + placement.height - height : placement.y,
+    width,
+    height,
+    autoHeight: false,
+  };
 }
 
 export type SurfaceSize = { width: number; height: number };

@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { useAtom } from "jotai";
 import { activePanelAtom } from "../../store/layout-atoms";
-import { ExplorerTree } from "../explorer/ExplorerTree";
 import { SearchPanel } from "../search/SearchPanel";
 import { AppearancePanel } from "../appearance/AppearancePanel";
 
@@ -10,7 +9,7 @@ const DEFAULT_WIDTH = 256;
 const MIN_WIDTH = 180;
 const SNAP_THRESHOLD = 20;
 const ACTIVITY_BAR_WIDTH = 48;
-const MIN_WORKSPACE_WIDTH = 240;
+const MIN_CONTENT_WIDTH = 240;
 
 type DragState = {
   startX: number;
@@ -26,7 +25,7 @@ export function SidePanel() {
   const getMaxWidth = () =>
     Math.max(
       MIN_WIDTH,
-      window.innerWidth - ACTIVITY_BAR_WIDTH - MIN_WORKSPACE_WIDTH,
+      window.innerWidth - ACTIVITY_BAR_WIDTH - MIN_CONTENT_WIDTH,
     );
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -87,7 +86,7 @@ export function SidePanel() {
       style={{ width }}
       className="relative flex h-full shrink-0 flex-col overflow-hidden border-r border-border bg-surface"
     >
-      {activePanel === "appearance" ? <AppearancePanel /> : activePanel === "workspace" ? <ExplorerTree /> : <SearchPanel />}
+      {activePanel === "appearance" ? <AppearancePanel /> : <SearchPanel />}
 
       <div
         role="separator"

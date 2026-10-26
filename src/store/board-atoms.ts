@@ -1,7 +1,7 @@
 import { atom } from "jotai";
 import type { BoardPlacement, NotePlacement, ImagePlacement } from "../features/boards/types";
-import { notesAtom, createNoteAtom, notesReadyAtom } from "./note-atoms";
-import { activeDocumentAtom, selectedBoardIdAtom } from "./layout-atoms";
+import { notesAtom, createNoteAtom, notesReadyAtom, selectedNoteIdAtom } from "./note-atoms";
+import { activeDocumentAtom, selectedBoardIdAtom, noteBoardOriginAtom } from "./layout-atoms";
 import { boardsAtom, boardsReadyAtom } from "./board-library-atoms";
 import { expandedGroupIdsAtom, groupsAtom, groupsReadyAtom } from "./group-atoms";
 import { createBoard } from "../features/boards/types";
@@ -16,6 +16,7 @@ export const selectBoardAtom = atom(null, (get, set, id: string) => {
   if (!board) return;
   const minimapArea = expandMinimapArea(board.minimapArea, board.placements);
   if (board.minimapArea !== minimapArea) set(boardsAtom, (boards) => boards.map((item) => item.id === id ? { ...item, minimapArea } : item));
+  set(noteBoardOriginAtom, null);
   set(selectedBoardIdAtom, id);
   set(selectedPlacementIdAtom, null);
   set(editingPlacementIdAtom, null);
@@ -123,4 +124,29 @@ export const removePlacementAtom = atom(null, (get, set, id: string) => {
   set(changeBoardContentAtom, { placements: board.placements.filter((item) => item.id !== id) });
   if (get(selectedPlacementIdAtom) === id) set(selectedPlacementIdAtom, null);
   if (get(editingPlacementIdAtom) === id) set(editingPlacementIdAtom, null);
+});
+
+export const openBoardNoteAtom = atom(null, (get, set, placementId: string) => {
+  const board = get(boardAtom);
+  const placement = board?.placements.find((item) => item.id === placementId);
+  if (!board || !placement || !("noteId" in placement) || !get(notesAtom).some((note) => note.id === placement.noteId)) return;
+  set(selectedNoteIdAtom, placement.noteId);
+  set(noteBoardOriginAtom, { boardId: board.id, placementId, noteId: placement.noteId });
+  set(editingPlacementIdAtom, null);
+});
+
+export const noteOriginBoardAtom = atom((get) => {
+  const origin = get(noteBoardOriginAtom);
+  if (!origin || get(selectedNoteIdAtom) !== origin.noteId) return null;
+  return get(boardsAtom).find((board) => board.id === origin.boardId && board.placements.some((placement) =>
+    placement.id === origin.placementId && "noteId" in placement && placement.noteId === origin.noteId,
+  )) ?? null;
+});
+
+export const returnToBoardAtom = atom(null, (get, set) => {
+  const origin = get(noteBoardOriginAtom);
+  const board = get(noteOriginBoardAtom);
+  if (!origin || !board) return;
+  set(selectBoardAtom, board.id);
+  set(selectedPlacementIdAtom, origin.placementId);
 });

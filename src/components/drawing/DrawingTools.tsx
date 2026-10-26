@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { DrawingTool } from "../../features/boards/types";
 import { DrawingToolIcon } from "./DrawingToolIcon";
 
@@ -8,6 +9,7 @@ export type DrawingHistoryControls = {
 };
 
 type Props = {
+  leadingControls?: ReactNode;
   history: DrawingHistoryControls;
   tool: DrawingTool;
   color: string;
@@ -35,12 +37,13 @@ const colors = [
   { label: "Violet", value: "#8b5cf6" },
 ];
 
-export function DrawingTools({ history, tool, color, width, busy, showSelect = true, onToolChange, onColorChange, onWidthChange }: Props) {
+export function DrawingTools({ leadingControls, history, tool, color, width, busy, showSelect = true, onToolChange, onColorChange, onWidthChange }: Props) {
   const showStyle = tool === "pen" || tool === "rectangle" || tool === "line";
 
   return (
     <>
       <div className="board-drawing-tools" data-board-overlay role="group" aria-label="Drawing tools" onPointerDown={(event) => event.stopPropagation()}>
+        {leadingControls}
         {tools.filter((item) => showSelect || item.value !== "select").map((item) => <button key={item.value} type="button" aria-label={item.label} title={"hint" in item ? item.hint : item.label} aria-pressed={tool === item.value} onClick={() => onToolChange(item.value)}>
           <DrawingToolIcon tool={item.value} />
         </button>)}

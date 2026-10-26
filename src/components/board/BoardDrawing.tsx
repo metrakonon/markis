@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useSetAtom } from "jotai";
 import type { BoardStroke, BoardViewport, DrawingTool } from "../../features/boards/types";
 import { drawingPath } from "../../features/boards/drawing-utils";
@@ -6,9 +6,9 @@ import { changeBoardContentAtom } from "../../store/board-history-atoms";
 import { useBoardDrawing } from "../../hooks/use-board-drawing";
 import { BoardDrawingTools } from "./BoardDrawingTools";
 
-type Props = { strokes: BoardStroke[]; viewport: BoardViewport; onActivate: () => void };
+type Props = { children?: ReactNode; strokes: BoardStroke[]; viewport: BoardViewport; onActivate: () => void };
 
-export function BoardDrawing({ strokes, viewport, onActivate }: Props) {
+export function BoardDrawing({ strokes, viewport, onActivate, children }: Props) {
   const [tool, setTool] = useState<DrawingTool>("select");
   const [color, setColor] = useState("#8b5cf6");
   const [width, setWidth] = useState(3);
@@ -30,7 +30,7 @@ export function BoardDrawing({ strokes, viewport, onActivate }: Props) {
         setSelected(null);
       }
     }}>
-      <BoardDrawingTools tool={tool} color={color} width={width} busy={drawing.busy} onToolChange={(value) => {
+      <BoardDrawingTools leadingControls={children} tool={tool} color={color} width={width} busy={drawing.busy} onToolChange={(value) => {
         drawing.cancel(); setTool(value); setSelected(null);
         if (value !== "select") onActivate();
       }} onColorChange={setColor} onWidthChange={setWidth} />

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { DragEvent, MouseEvent } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { activePanelAtom, activeDocumentAtom, selectedBoardIdAtom, workspaceGroupIdAtom } from "../store/layout-atoms";
+import { activeDocumentAtom, selectedBoardIdAtom } from "../store/layout-atoms";
 import { boardsAtom, boardsReadyAtom } from "../store/board-library-atoms";
 import { selectBoardAtom, createBoardAtom, renameBoardAtom, moveBoardAtom, deleteBoardAtom, boardErrorAtom } from "../store/board-atoms";
 import {
@@ -61,9 +61,6 @@ export function useExplorer() {
   const removeEmptyGroup = useSetAtom(removeEmptyGroupAtom);
   const moveGroup = useSetAtom(moveGroupAtom);
   const toggleGroup = useSetAtom(toggleGroupAtom);
-
-  const setWorkspaceGroupId = useSetAtom(workspaceGroupIdAtom);
-  const setActivePanel = useSetAtom(activePanelAtom);
 
   const [editingItem, setEditingItem] = useState<EditingItem | null>(null);
   const [draggedItem, setDraggedItem] = useState<ExplorerItem | null>(null);
@@ -131,11 +128,6 @@ export function useExplorer() {
     }
 
     setEditingItem(null);
-  };
-
-  const handleFocusWorkspace = (id: string) => {
-    setWorkspaceGroupId(id);
-    setActivePanel("workspace");
   };
 
   const handleOpenContextMenu = (
@@ -256,7 +248,6 @@ export function useExplorer() {
     saveName: handleSaveName,
     cancelName: handleCancelName,
     toggleGroup,
-    focusWorkspace: handleFocusWorkspace,
     openContextMenu: handleOpenContextMenu,
     dragStart: handleDragStart,
     dragEnd: handleDragEnd,

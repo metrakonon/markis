@@ -1,6 +1,6 @@
 import { atom } from "jotai";
 import type { Note } from "../features/notes/types";
-import { activeDocumentAtom } from "./layout-atoms";
+import { activeDocumentAtom, noteBoardOriginAtom } from "./layout-atoms";
 
 export const notesAtom = atom<Note[]>([]);
 
@@ -8,6 +8,7 @@ const currentNoteIdAtom = atom<string | null>(null);
 export const selectedNoteIdAtom = atom(
   (get) => get(currentNoteIdAtom),
   (_get, set, id: string | null) => {
+    set(noteBoardOriginAtom, null);
     set(currentNoteIdAtom, id);
     if (id !== null) set(activeDocumentAtom, "note");
   },

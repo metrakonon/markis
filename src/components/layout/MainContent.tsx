@@ -1,12 +1,15 @@
 import { useEffect } from "react";
 import { EditorContent, useCurrentEditor } from "@tiptap/react";
-import { useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
+import { noteOriginBoardAtom, returnToBoardAtom } from "../../store/board-atoms";
 import { NoteTitle } from "../editor/NoteTitle";
 import { NoteDrawing } from "../editor/NoteDrawing";
 import { useBlankLineClick } from "../../hooks/use-blank-line-click";
 import { notesAtom, selectedNoteIdAtom } from "../../store/note-atoms";
 
 export function MainContent() {
+  const originBoard = useAtomValue(noteOriginBoardAtom);
+  const returnToBoard = useSetAtom(returnToBoardAtom);
   const notes = useAtomValue(notesAtom);
   const selectedNoteId = useAtomValue(selectedNoteIdAtom);
   const { editor } = useCurrentEditor();
@@ -57,7 +60,12 @@ export function MainContent() {
 
   return (
     <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background">
-      <div className="note-workspace">
+      {originBoard && <div className="px-4 pt-3">
+        <button type="button" onClick={() => returnToBoard()} title={`Return to ${originBoard.title}`} className="max-w-full cursor-pointer truncate rounded-md px-2 py-1 text-sm text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
+          ← {originBoard.title}
+        </button>
+      </div>}
+      <div className="note-layout">
         <article aria-label="Note" className="note-card">
           <NoteTitle note={selectedNote} />
 

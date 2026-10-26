@@ -27,7 +27,6 @@ export type ExplorerActions = {
   saveName: (name: string) => void;
   cancelName: () => void;
   toggleGroup: (id: string) => void;
-  focusWorkspace: (id: string) => void;
   openContextMenu: (event: MouseEvent<HTMLElement>, item: ExplorerItem) => void;
   dragStart: (event: DragEvent<HTMLDivElement>, item: ExplorerItem) => void;
   dragEnd: () => void;

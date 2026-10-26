@@ -6,8 +6,7 @@ import type {
   ExplorerItem,
 } from "../../features/explorer/types";
 import { InlineNameInput } from "./InlineNameInput";
-import { NoteItem } from "./NoteItem";
-import { BoardItem } from "./BoardItem";
+import { ExplorerDocuments } from "./ExplorerDocuments";
 import type { Board } from "../../features/boards/types";
 
 type GroupItemProps = {
@@ -18,9 +17,7 @@ type GroupItemProps = {
   selectedBoardId: string | null;
   level: number;
   selectedNoteId: string | null;
-  workspaceGroupId: string | null;
   revealedGroupId: string | null;
-  showWorkspacePin: boolean;
   expandedIds: string[];
   editingItem: EditingItem | null;
   draggedItem: ExplorerItem | null;
@@ -36,9 +33,7 @@ export function GroupItem({
   selectedBoardId,
   level,
   selectedNoteId,
-  workspaceGroupId,
   revealedGroupId,
-  showWorkspacePin,
   expandedIds,
   editingItem,
   draggedItem,
@@ -49,11 +44,11 @@ export function GroupItem({
   const editing = editingItem?.type === "group" && editingItem.id === group.id;
   const dragging = draggedItem?.type === "group" && draggedItem.id === group.id;
   const isDropTarget = dropTargetId === group.id;
-  const isWorkspace = workspaceGroupId === group.id;
   const isRevealed = revealedGroupId === group.id;
 
   const childGroups = groups.filter((item) => item.parentGroupId === group.id);
 
+  const childBoards = boards.filter((board) => board.parentGroupId === group.id);
   const childNotes = notes.filter((note) => note.parentGroupId === group.id);
 
   return (
@@ -80,9 +75,7 @@ export function GroupItem({
               ? "bg-primary/20 ring-1 ring-inset ring-primary"
               : isRevealed
                 ? "bg-primary/15 ring-1 ring-inset ring-primary/40"
-                : isWorkspace
-                  ? "bg-primary/10"
-                  : "hover:bg-surface-hover"
+                : "hover:bg-surface-hover"
         } ${editing ? "" : "cursor-grab active:cursor-grabbing"}`}
       >
         <button
@@ -97,11 +90,7 @@ export function GroupItem({
           {expanded ? "⌄" : "›"}
         </button>
 
-        <span
-          className={`mr-2 shrink-0 ${
-            isWorkspace ? "text-primary" : "text-muted"
-          }`}
-        >
+        <span className="mr-2 shrink-0 text-muted">
           ▱
         </span>
 
@@ -114,62 +103,21 @@ export function GroupItem({
             />
           </div>
         ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => actions.toggleGroup(group.id)}
-              onDoubleClick={() => actions.rename(group.id, "group")}
-              onKeyDown={(event) => {
-                if (event.key === "F2") {
-                  event.preventDefault();
-                  actions.rename(group.id, "group");
-                }
-              }}
-              title={group.name}
-              className={`min-w-0 flex-1 cursor-grab truncate py-2 text-left text-sm text-foreground active:cursor-grabbing ${
-                isWorkspace ? "font-medium" : ""
-              }`}
-            >
-              {group.name}
-            </button>
-
-            {showWorkspacePin &&
-              (isWorkspace ? (
-                <span
-                  title="Current Workspace"
-                  className="mr-2 shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
-                >
-                  Current
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  title="Set as Workspace"
-                  aria-label={`Set ${group.name} as Workspace`}
-                  draggable={false}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    actions.focusWorkspace(group.id);
-                  }}
-                  className="mr-1 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded text-muted opacity-0 transition-opacity hover:bg-background hover:text-primary focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-4 w-4"
-                    aria-hidden="true"
-                  >
-                    <path d="M8 3h8" />
-                    <path d="M9 3v6l-3 4v2h12v-2l-3-4V3" />
-                    <path d="M12 15v6" />
-                  </svg>
-                </button>
-              ))}
-          </>
+          <button
+            type="button"
+            onClick={() => actions.toggleGroup(group.id)}
+            onDoubleClick={() => actions.rename(group.id, "group")}
+            onKeyDown={(event) => {
+              if (event.key === "F2") {
+                event.preventDefault();
+                actions.rename(group.id, "group");
+              }
+            }}
+            title={group.name}
+            className="min-w-0 flex-1 cursor-grab truncate py-2 text-left text-sm text-foreground active:cursor-grabbing"
+          >
+            {group.name}
+          </button>
         )}
       </div>
 
@@ -185,9 +133,7 @@ export function GroupItem({
               selectedBoardId={selectedBoardId}
               level={level + 1}
               selectedNoteId={selectedNoteId}
-              workspaceGroupId={workspaceGroupId}
               revealedGroupId={revealedGroupId}
-              showWorkspacePin={showWorkspacePin}
               expandedIds={expandedIds}
               editingItem={editingItem}
               draggedItem={draggedItem}
@@ -196,30 +142,16 @@ export function GroupItem({
             />
           ))}
 
-          {childNotes.map((note) => (
-            <NoteItem
-              key={note.id}
-              note={note}
-              level={level + 1}
-              selected={note.id === selectedNoteId}
-              editing={
-                editingItem?.type === "note" && editingItem.id === note.id
-              }
-              dragging={
-                draggedItem?.type === "note" && draggedItem.id === note.id
-              }
-              actions={actions}
-            />
-          ))}
-          {boards.filter((board) => board.parentGroupId === group.id).map((board) => <BoardItem
-            key={board.id}
-            board={board}
+          <ExplorerDocuments
+            boards={childBoards}
+            notes={childNotes}
             level={level + 1}
-            selected={board.id === selectedBoardId}
-            editing={editingItem?.type === "board" && editingItem.id === board.id}
-            dragging={draggedItem?.type === "board" && draggedItem.id === board.id}
+            selectedBoardId={selectedBoardId}
+            selectedNoteId={selectedNoteId}
+            editingItem={editingItem}
+            draggedItem={draggedItem}
             actions={actions}
-          />)}
+          />
         </div>
       )}
     </div>

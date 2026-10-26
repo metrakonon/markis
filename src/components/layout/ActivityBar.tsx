@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   activePanelAtom,
-  workspaceGroupIdAtom,
 } from "../../store/layout-atoms";
 import type { ActivePanel } from "../../store/layout-atoms";
 import { createNoteAtom, notesReadyAtom } from "../../store/note-atoms";
@@ -45,7 +44,6 @@ function ActivityButton({
 
 export function ActivityBar() {
   const [activePanel, setActivePanel] = useAtom(activePanelAtom);
-  const workspaceGroupId = useAtomValue(workspaceGroupIdAtom);
   const notesReady = useAtomValue(notesReadyAtom);
   const createNote = useSetAtom(createNoteAtom);
 
@@ -58,26 +56,6 @@ export function ActivityBar() {
       aria-label="Application navigation"
       className="flex w-12 shrink-0 flex-col items-center gap-1 border-r border-border bg-surface py-2"
     >
-      <ActivityButton
-        label={workspaceGroupId ? "Workspace" : "Workspace — not selected"}
-        active={activePanel === "workspace"}
-        onClick={() => togglePanel("workspace")}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-5 w-5"
-          aria-hidden="true"
-        >
-          <rect x="3" y="3" width="18" height="18" rx="2" />
-          <path d="M9 3v18M9 9h12" />
-        </svg>
-      </ActivityButton>
-
       <ActivityButton
         label="Vault"
         active={activePanel === "vault"}

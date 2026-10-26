@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removePlacementAtom } from "../../store/board-atoms";
-import { notesAtom, notesReadyAtom, selectedNoteIdAtom } from "../../store/note-atoms";
+import { openBoardNoteAtom, boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removePlacementAtom } from "../../store/board-atoms";
+import { notesAtom, notesReadyAtom } from "../../store/note-atoms";
 import { boardPoint, DEFAULT_MINIMAP_AREA, isPlacementVisible, zoomBoard } from "../../features/boards/board-utils";
 import { EXPLORER_DRAG_TYPE, NOTE_DRAG_TYPE } from "../../features/explorer/drag-data";
 import { useBoardWheel } from "../../hooks/use-board-wheel";
@@ -16,9 +16,8 @@ import { groupsAtom } from "../../store/group-atoms";
 import { BoardImage } from "./BoardImage";
 import { useBoardImagePicker } from "../../hooks/use-board-image-picker";
 import { boardsReadyAtom } from "../../store/board-library-atoms";
-import { BoardBreadcrumbs } from "./BoardBreadcrumbs";
+import { BoardNavigation } from "./BoardNavigation";
 import { BoardDrawing } from "./BoardDrawing";
-import { DeleteDocumentButton } from "../ui/DeleteDocumentButton";
 import { useBoardHistory } from "../../hooks/use-board-history";
 
 type AddPosition = { x: number; y: number; point: { x: number; y: number } };
@@ -32,7 +31,7 @@ export function BoardView() {
   const notes = useAtomValue(notesAtom);
   const groups = useAtomValue(groupsAtom);
   const notesReady = useAtomValue(notesReadyAtom);
-  const openNote = useSetAtom(selectedNoteIdAtom);
+  const openNote = useSetAtom(openBoardNoteAtom);
   const addPlacement = useSetAtom(addNotePlacementAtom);
   const createBoardNote = useSetAtom(createBoardNoteAtom);
   const updatePlacement = useSetAtom(updatePlacementAtom);
@@ -83,34 +82,6 @@ export function BoardView() {
       }}
     >
       <input ref={imageInput} type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose board image" className="hidden" onChange={handleImageChange} />
-      <div className="board-toolbar">
-        <BoardBreadcrumbs board={board} />
-        <button type="button" disabled={!notesReady} aria-haspopup="menu" aria-expanded={Boolean(addMenu && !addMenu.includeImage)} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => {
-          if (addMenu) {
-            closeAddMenu();
-            return;
-          }
-          const bounds = surface.current?.getBoundingClientRect();
-          if (!bounds) return;
-          const trigger = event.currentTarget.getBoundingClientRect();
-          closeNoteSearch();
-          setAddMenu({ x: trigger.left, y: trigger.bottom + 8, point: boardPoint(viewport, { x: bounds.width / 2, y: bounds.height / 2 }), includeImage: false });
-        }}>Add node</button>
-        <button type="button" disabled={imagePending} onClick={() => {
-          const bounds = surface.current?.getBoundingClientRect();
-          if (!bounds) return;
-          closeAddMenu();
-          closeNoteSearch();
-          openImagePicker(boardPoint(viewport, { x: bounds.width / 2, y: bounds.height / 2 }));
-        }}>{imagePending ? "Adding image…" : "Add image"}</button>
-        <div className="board-zoom" role="group" aria-label="Board zoom">
-          <button type="button" aria-label="Zoom out" disabled={viewport.zoom <= 0.25} onClick={() => changeZoom(viewport.zoom / 1.2)}>−</button>
-          <span>{Math.round(viewport.zoom * 100)}%</span>
-          <button type="button" aria-label="Zoom in" disabled={viewport.zoom >= 2} onClick={() => changeZoom(viewport.zoom * 1.2)}>+</button>
-          <button type="button" onClick={() => commitViewport({ x: 0, y: 0, zoom: 1 })}>Reset view</button>
-        </div>
-        <DeleteDocumentButton id={board.id} type="board" className="flex h-7 w-7 shrink-0 items-center justify-center" />
-      </div>
       {error && <p role="alert" className="board-error">{error}</p>}
       {imageError && <p role="alert" className="board-error">{imageError}</p>}
       <div
@@ -181,6 +152,13 @@ export function BoardView() {
           gesture.start(event);
         }}
       >
+        <BoardNavigation key={board.id} board={board} />
+        <div className="board-zoom board-floating-panel" data-board-overlay onPointerDown={(event) => event.stopPropagation()} role="group" aria-label="Board zoom">
+          <button type="button" aria-label="Zoom out" disabled={viewport.zoom <= 0.25} onClick={() => changeZoom(viewport.zoom / 1.2)}>−</button>
+          <span>{Math.round(viewport.zoom * 100)}%</span>
+          <button type="button" aria-label="Zoom in" disabled={viewport.zoom >= 2} onClick={() => changeZoom(viewport.zoom * 1.2)}>+</button>
+          <button type="button" onClick={() => commitViewport({ x: 0, y: 0, zoom: 1 })} aria-label="Reset view" title="Reset view"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7" /></svg></button>
+        </div>
         {!board.placements.length && !board.strokes?.length && <p className="board-empty">Add a note or image.</p>}
         <div className="board-world" style={{ transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})` }}>
           {placements.filter((placement) => placement.id === selected || placement.id === editing || placement.id === gesture.preview.placement?.id || isPlacementVisible(placement, viewport, size)).map((placement) => {
@@ -199,7 +177,7 @@ export function BoardView() {
             onSelect={select}
             onEdit={() => { setSelected(placement.id); setEditing(placement.id); }}
             onDone={() => setEditing(null)}
-            onOpen={() => openNote(placement.noteId)}
+            onOpen={() => openNote(placement.id)}
             onRemove={() => removePlacement(placement.id)}
             onStart={gesture.start}
             onChange={updatePlacement}
@@ -214,7 +192,31 @@ export function BoardView() {
           />;
           })}
         </div>
-        <BoardDrawing key={board.id} strokes={board.strokes ?? []} viewport={viewport} onActivate={() => { setSelected(null); setEditing(null); closeAddMenu(); closeNoteSearch(); }} />
+        <BoardDrawing key={board.id} strokes={board.strokes ?? []} viewport={viewport} onActivate={() => { setSelected(null); setEditing(null); closeAddMenu(); closeNoteSearch(); }}>
+        <button type="button" disabled={!notesReady} aria-haspopup="menu" aria-expanded={Boolean(addMenu && !addMenu.includeImage)} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => {
+          if (addMenu) {
+            closeAddMenu();
+            return;
+          }
+          const bounds = surface.current?.getBoundingClientRect();
+          if (!bounds) return;
+          const trigger = event.currentTarget.getBoundingClientRect();
+          closeNoteSearch();
+          setAddMenu({ x: trigger.left, y: trigger.bottom + 8, point: boardPoint(viewport, { x: bounds.width / 2, y: bounds.height / 2 }), includeImage: false });
+        }} aria-label="Add note" title="Add note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H5v18h14V8zM14 3v5h5M8 14h8M12 10v8" /></svg>
+        </button>
+        <button type="button" disabled={imagePending} onClick={() => {
+          const bounds = surface.current?.getBoundingClientRect();
+          if (!bounds) return;
+          closeAddMenu();
+          closeNoteSearch();
+          openImagePicker(boardPoint(viewport, { x: bounds.width / 2, y: bounds.height / 2 }));
+        }} aria-label={imagePending ? "Adding image…" : "Add image"} title="Add image">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8" cy="8" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
+        </button>
+          <span className="board-controls-divider" aria-hidden="true" />
+        </BoardDrawing>
         <BoardMinimap placements={placements} viewport={viewport} size={size} minimapArea={board.minimapArea ?? DEFAULT_MINIMAP_AREA} onNavigate={commitViewport} />
       </div>
       {addMenu && <ContextMenu

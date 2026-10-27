@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import type { ReactNode } from "react";
 import { EditorContext } from "@tiptap/react";
 import { useAtomValue } from "jotai";
 import { useNoteEditor } from "../../hooks/use-note-editor";
@@ -11,7 +12,7 @@ import { ActivityBar } from "./ActivityBar";
 import { SidePanel } from "./SidePanel";
 import { MainContent } from "./MainContent";
 
-export function AppLayout() {
+export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
   const editor = useNoteEditor();
   const editorContext = useMemo(() => ({ editor }), [editor]);
   const writer = useWriterMode();
@@ -24,6 +25,7 @@ export function AppLayout() {
   return (
     <EditorContext.Provider value={editorContext}>
       <div className={`app-shell flex h-dvh flex-col overflow-hidden bg-background text-foreground${writer.active ? " is-writer-mode" : ""}`}>
+        {storageNotice}
         <div className={`app-header-chrome${hidden ? " is-hidden" : ""}`} data-writer-chrome inert={hidden}>
           <AppHeader />
         </div>

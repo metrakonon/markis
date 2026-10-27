@@ -6,6 +6,7 @@ import { NoteTitle } from "../editor/NoteTitle";
 import { NoteDrawing } from "../editor/NoteDrawing";
 import { useBlankLineClick } from "../../hooks/use-blank-line-click";
 import { notesAtom, selectedNoteIdAtom } from "../../store/note-atoms";
+import { HomeScreen } from "./HomeScreen";
 
 export function MainContent() {
   const originBoard = useAtomValue(noteOriginBoardAtom);
@@ -45,17 +46,7 @@ export function MainContent() {
   }, [editor, noteId]);
 
   if (!selectedNote) {
-    return (
-      <main className="flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-auto bg-background p-8">
-        <div className="text-center">
-          <h1 className="text-3xl font-semibold text-foreground">Markis</h1>
-
-          <p className="mt-3 text-sm text-muted">
-            A cozy place for your thoughts.
-          </p>
-        </div>
-      </main>
-    );
+    return <HomeScreen />;
   }
 
   return (

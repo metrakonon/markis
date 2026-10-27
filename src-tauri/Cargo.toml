@@ -1,0 +1,15 @@
+[package]
+name = "markis"
+version = "0.0.0"
+description = "A local-first knowledge and creative workspace"
+edition = "2024"
+rust-version = "1.90"
+
+[lib]
+name = "markis_lib"
+
+[build-dependencies]
+tauri-build = { version = "2.7.4", features = [] }
+
+[dependencies]
+tauri = { version = "2.12.5", features = [] }

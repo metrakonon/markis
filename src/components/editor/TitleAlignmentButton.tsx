@@ -36,7 +36,7 @@ export function TitleAlignmentButton() {
 
   if (!note) return null;
 
-  const alignment = note.titleAlignment ?? "center";
+  const alignment = note.titleAlignment;
   const current = ALIGNMENTS[alignment];
   const next = ALIGNMENTS[current.next];
   const action = `Align title ${next.label}`;

@@ -20,7 +20,7 @@ export type ThemeColors = {
   border: string;
 };
 
-export type NoteAppearance = {
+type NoteAppearance = {
   background: string;
   border: string;
   radius: string;

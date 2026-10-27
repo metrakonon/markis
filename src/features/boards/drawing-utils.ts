@@ -22,7 +22,7 @@ export function drawingPath(stroke: BoardStroke) {
   return stroke.points.map((point, index) => `${index ? "L" : "M"} ${point.x} ${point.y}`).join(" ") + (stroke.kind === "rectangle" ? " Z" : "");
 }
 
-export function strokePath(points: DrawingPoint[]) {
+function strokePath(points: DrawingPoint[]) {
   if (!points.length) return "";
   const first = points[0];
   if (points.length === 1) return `M ${first.x} ${first.y} l 0.01 0`;

@@ -28,6 +28,7 @@ export const createNoteAtom = atom(
       title: "Untitled Note",
       titleAlignment: "center",
       content: "",
+      richContent: { type: "doc", content: [{ type: "paragraph" }] },
       parentGroupId,
       createdAt: now,
       updatedAt: now,
@@ -46,9 +47,10 @@ export const updateNoteAtom = atom(
     get,
     set,
     id: string,
-    changes: Partial<
-      Pick<Note, "title" | "titleAlignment" | "content" | "richContent">
-    >,
+    changes: Partial<Pick<Note, "title" | "titleAlignment">> & (
+      | { content: string; richContent: Note["richContent"] }
+      | { content?: never; richContent?: never }
+    ),
   ) => {
     set(
       notesAtom,
@@ -57,10 +59,6 @@ export const updateNoteAtom = atom(
           ? {
               ...note,
               ...changes,
-              richContent:
-                changes.content !== undefined
-                  ? changes.richContent
-                  : (changes.richContent ?? note.richContent),
               updatedAt: Date.now(),
             }
           : note,
@@ -75,7 +73,7 @@ export const moveNoteAtom = atom(
     set(
       notesAtom,
       get(notesAtom).map((note) =>
-        note.id === noteId && (note.parentGroupId ?? null) !== parentGroupId
+        note.id === noteId && note.parentGroupId !== parentGroupId
           ? { ...note, parentGroupId, updatedAt: Date.now() }
           : note,
       ),

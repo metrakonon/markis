@@ -12,7 +12,7 @@ export function NoteTitle({ note }: { note: Note }) {
       value={note.title}
       onChange={(event) => updateNote(note.id, { title: event.target.value })}
       placeholder="Untitled Note"
-      style={{ textAlign: note.titleAlignment ?? "center" }}
+      style={{ textAlign: note.titleAlignment }}
       className="w-full min-w-0 border-none bg-transparent text-3xl font-semibold text-foreground outline-none placeholder:text-muted"
     />
   );

@@ -76,7 +76,7 @@ export function searchVault(query: string, notes: Note[], groups: Group[], board
       id: note.id,
       kind: "note",
       title: note.title || "Untitled Note",
-      path: getPath(note.parentGroupId ?? null),
+      path: getPath(note.parentGroupId),
     };
 
     if (pattern.test(note.title)) {
@@ -94,7 +94,7 @@ export function searchVault(query: string, notes: Note[], groups: Group[], board
   }
 
   for (const board of boards) {
-    if (pattern.test(board.title)) names.push({ id: board.id, kind: "board", title: board.title || "Untitled Board", path: getPath(board.parentGroupId ?? null) });
+    if (pattern.test(board.title)) names.push({ id: board.id, kind: "board", title: board.title || "Untitled Board", path: getPath(board.parentGroupId) });
   }
 
   const compare = (a: SearchResult, b: SearchResult) =>

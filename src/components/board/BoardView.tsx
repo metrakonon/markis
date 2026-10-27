@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { openBoardNoteAtom, boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removePlacementAtom } from "../../store/board-atoms";
 import { notesAtom, notesReadyAtom } from "../../store/note-atoms";
-import { boardPoint, DEFAULT_MINIMAP_AREA, isPlacementVisible, zoomBoard } from "../../features/boards/board-utils";
+import { boardPoint, isPlacementVisible, zoomBoard } from "../../features/boards/board-utils";
 import { EXPLORER_DRAG_TYPE, NOTE_DRAG_TYPE } from "../../features/explorer/drag-data";
 import { useBoardWheel } from "../../hooks/use-board-wheel";
 import type { BoardViewport } from "../../features/boards/types";
@@ -159,7 +159,7 @@ export function BoardView() {
           <button type="button" aria-label="Zoom in" disabled={viewport.zoom >= 2} onClick={() => changeZoom(viewport.zoom * 1.2)}>+</button>
           <button type="button" onClick={() => commitViewport({ x: 0, y: 0, zoom: 1 })} aria-label="Reset view" title="Reset view"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7" /></svg></button>
         </div>
-        {!board.placements.length && !board.strokes?.length && <p className="board-empty">Add a note or image.</p>}
+        {!board.placements.length && !board.strokes.length && <p className="board-empty">Add a note or image.</p>}
         <div className="board-world" style={{ transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})` }}>
           {placements.filter((placement) => placement.id === selected || placement.id === editing || placement.id === gesture.preview.placement?.id || isPlacementVisible(placement, viewport, size)).map((placement) => {
             const select = () => {
@@ -192,7 +192,7 @@ export function BoardView() {
           />;
           })}
         </div>
-        <BoardDrawing key={board.id} strokes={board.strokes ?? []} viewport={viewport} onActivate={() => { setSelected(null); setEditing(null); closeAddMenu(); closeNoteSearch(); }}>
+        <BoardDrawing key={board.id} strokes={board.strokes} viewport={viewport} onActivate={() => { setSelected(null); setEditing(null); closeAddMenu(); closeNoteSearch(); }}>
         <button type="button" disabled={!notesReady} aria-haspopup="menu" aria-expanded={Boolean(addMenu && !addMenu.includeImage)} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => {
           if (addMenu) {
             closeAddMenu();
@@ -217,7 +217,7 @@ export function BoardView() {
         </button>
           <span className="board-controls-divider" aria-hidden="true" />
         </BoardDrawing>
-        <BoardMinimap placements={placements} viewport={viewport} size={size} minimapArea={board.minimapArea ?? DEFAULT_MINIMAP_AREA} onNavigate={commitViewport} />
+        <BoardMinimap placements={placements} viewport={viewport} size={size} minimapArea={board.minimapArea} onNavigate={commitViewport} />
       </div>
       {addMenu && <ContextMenu
         x={addMenu.x}

@@ -111,7 +111,7 @@ export const updatePlacementAtom = atom(null, (get, set, placement: BoardPlaceme
   const previous = board.placements.find((item) => item.id === placement.id);
   if (!previous || Object.entries(placement).every(([key, value]) => previous[key as keyof BoardPlacement] === value)) return;
   const placements = board.placements.map((item) => item.id === placement.id ? placement : item);
-  const automaticHeight = "noteId" in placement && "noteId" in previous && placement.autoHeight !== false && previous.autoHeight !== false &&
+  const automaticHeight = "noteId" in placement && "noteId" in previous && placement.autoHeight && previous.autoHeight &&
     Object.entries(placement).every(([key, value]) => key === "height" || previous[key as keyof BoardPlacement] === value);
   if (automaticHeight) set(boardAtom, { ...board, placements });
   else set(changeBoardContentAtom, { placements });

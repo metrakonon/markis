@@ -73,7 +73,7 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
           <div className="board-card-note">
             {!(editing && note) && <h2
               className="board-card-titlebar"
-              style={{ textAlign: note?.titleAlignment ?? "center" }}
+              style={{ textAlign: note?.titleAlignment }}
               onPointerDown={(event) => {
                 if (event.button !== 0) return;
                 onSelect();

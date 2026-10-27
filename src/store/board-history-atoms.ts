@@ -16,7 +16,7 @@ export const changeBoardContentAtom = atom(null, (get, set, changes: Partial<Boa
   const board = get(boardAtom);
   if (!board) return;
   const history = get(boardHistoryAtom);
-  const current = { placements: board.placements, strokes: board.strokes ?? [] };
+  const current = { placements: board.placements, strokes: board.strokes };
   if (Object.entries(changes).every(([key, value]) => current[key as keyof BoardContent] === value)) return;
   set(historiesAtom, { ...get(historiesAtom), [board.id]: { past: [...history.past, current].slice(-100), future: [] } });
   set(boardAtom, { ...board, ...changes });
@@ -29,7 +29,7 @@ export const travelBoardHistoryAtom = atom(null, (get, set, direction: "undo" | 
   const source = direction === "undo" ? history.past : history.future;
   const content = source.at(-1);
   if (!content) return;
-  const current = { placements: board.placements, strokes: board.strokes ?? [] };
+  const current = { placements: board.placements, strokes: board.strokes };
   const next = direction === "undo"
     ? { past: source.slice(0, -1), future: [...history.future, current] }
     : { past: [...history.past, current], future: source.slice(0, -1) };

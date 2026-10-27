@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 import { EditorContent, useCurrentEditor, useEditor } from "@tiptap/react";
 import type { Note } from "../../features/notes/types";
-import { createNoteExtensions, plainTextToDocument } from "../../features/notes/note-editor";
+import { createNoteExtensions } from "../../features/notes/note-editor";
 import { NoteTitle } from "../editor/NoteTitle";
 
 export function BoardNotePreview({ note }: { note: Note }) {
   const editor = useEditor({
     extensions: createNoteExtensions(),
-    content: note.richContent ?? plainTextToDocument(note.content),
+    content: note.richContent,
     editable: false,
     immediatelyRender: false,
     shouldRerenderOnTransaction: false,
@@ -16,8 +16,8 @@ export function BoardNotePreview({ note }: { note: Note }) {
 
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
-    editor.commands.setContent(note.richContent ?? plainTextToDocument(note.content), { emitUpdate: false });
-  }, [editor, note.richContent, note.content]);
+    editor.commands.setContent(note.richContent, { emitUpdate: false });
+  }, [editor, note.richContent]);
 
   return <EditorContent editor={editor} className="board-rich-preview" />;
 }

@@ -1,6 +1,6 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEditor } from "@tiptap/react";
-import { createNoteExtensions, plainTextToDocument, getNoteText } from "../features/notes/note-editor";
+import { createNoteExtensions, getNoteText } from "../features/notes/note-editor";
 import { activeEditorNoteIdAtom } from "../store/editor-atoms";
 import {
   notesAtom,
@@ -17,7 +17,7 @@ export function useNoteEditor() {
   return useEditor(
     {
       extensions: createNoteExtensions(),
-      content: note?.richContent ?? plainTextToDocument(note?.content ?? ""),
+      content: note?.richContent,
       editable: Boolean(note),
       immediatelyRender: false,
       shouldRerenderOnTransaction: false,

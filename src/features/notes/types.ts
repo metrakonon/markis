@@ -5,10 +5,10 @@ export type NoteTitleAlignment = "left" | "center" | "right";
 export type Note = {
   id: string;
   title: string;
-  titleAlignment?: NoteTitleAlignment;
+  titleAlignment: NoteTitleAlignment;
   content: string;
-  richContent?: JSONContent;
-  parentGroupId?: string | null;
+  richContent: JSONContent;
+  parentGroupId: string | null;
   createdAt: number;
   updatedAt: number;
 };

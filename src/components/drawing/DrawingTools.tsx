@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { DrawingTool } from "../../features/boards/types";
 import { DrawingToolIcon } from "./DrawingToolIcon";
 
-export type DrawingHistoryControls = {
+type DrawingHistoryControls = {
   canUndo: boolean;
   canRedo: boolean;
   travel: (direction: "undo" | "redo") => void;

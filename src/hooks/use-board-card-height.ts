@@ -10,7 +10,7 @@ export function useBoardCardHeight(placement: NotePlacement, editing: boolean, m
     const element = card.current;
     const document = content.current;
     const note = document?.querySelector<HTMLElement>(".board-card-note");
-    if (!element || !document || !note || placement.autoHeight === false || !measuring) return;
+    if (!element || !document || !note || !placement.autoHeight || !measuring) return;
     let frame = 0;
     const measure = () => {
       window.cancelAnimationFrame(frame);

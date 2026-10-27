@@ -17,7 +17,7 @@ type ResizeSession = {
   preview: number;
 };
 
-export function getResizedImageWidth(
+function getResizedImageWidth(
   width: number,
   ratio: number,
   deltaX: number,

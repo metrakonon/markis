@@ -58,8 +58,8 @@ export function isPlacementVisible(placement: BoardPlacement, viewport: BoardVie
 
 export const DEFAULT_MINIMAP_AREA: MinimapArea = { x: -1024, y: -1024, width: 4096, height: 3072 };
 
-export function expandMinimapArea(current: MinimapArea | undefined, placements: BoardPlacement[]): MinimapArea {
-  const area = current ?? DEFAULT_MINIMAP_AREA;
+export function expandMinimapArea(current: MinimapArea, placements: BoardPlacement[]): MinimapArea {
+  const area = current;
   let left = area.x;
   let top = area.y;
   let right = area.x + area.width;

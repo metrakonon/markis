@@ -68,7 +68,7 @@ export function BoardNoteSearch({ x, y, notes, groups, compact, onAdd, onClose }
         <div style={{ paddingTop: resultWindow.paddingTop, paddingBottom: resultWindow.paddingBottom }}>
         {rows.map((note) => <button type="button" key={note.id} onClick={() => onAdd(note.id)}>
           <span>{note.title || "Untitled"}</span>
-          <span className="board-note-path">{["Vault", ...getGroupPath(note.parentGroupId ?? null, groups).map((group) => group.name)].join(" / ")}</span>
+          <span className="board-note-path">{["Vault", ...getGroupPath(note.parentGroupId, groups).map((group) => group.name)].join(" / ")}</span>
         </button>)}
         </div>
         {!matches.notes.length && <p>{notes.length ? "No matches." : "No notes yet."}</p>}

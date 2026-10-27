@@ -12,7 +12,7 @@ export function BoardBreadcrumbs({ board }: { board: Board }) {
   const setPanel = useSetAtom(activePanelAtom);
   const setReveal = useSetAtom(vaultRevealGroupIdAtom);
   const setQuery = useSetAtom(searchQueryAtom);
-  const path = getGroupPath(board.parentGroupId ?? null, groups);
+  const path = getGroupPath(board.parentGroupId, groups);
 
   const reveal = (groupId: string | null) => {
     if (groupId) setExpanded((ids) => [...new Set([...ids, ...getGroupPath(groupId, groups).map((group) => group.id)])]);

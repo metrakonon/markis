@@ -1,4 +1,3 @@
-import type { JSONContent } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import StarterKit from "@tiptap/starter-kit";
 import { FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
@@ -25,16 +24,6 @@ export function createNoteExtensions() {
     NoteImageExtension,
     NoteDrawingExtension,
   ];
-}
-
-export function plainTextToDocument(text: string): JSONContent {
-  return {
-    type: "doc",
-    content: text.replace(/\r\n?/g, "\n").split("\n").map((line) => ({
-      type: "paragraph",
-      content: line ? [{ type: "text", text: line }] : [],
-    })),
-  };
 }
 
 export function getNoteText(node: ProseMirrorNode): string {

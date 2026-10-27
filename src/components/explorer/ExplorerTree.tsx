@@ -55,9 +55,9 @@ export function ExplorerTree() {
   const rootGroups = groups.filter((group) => group.parentGroupId === rootId);
 
   const rootNotes = notes.filter(
-    (note) => (note.parentGroupId ?? null) === rootId,
+    (note) => note.parentGroupId === rootId,
   );
-  const rootBoards = boards.filter((board) => (board.parentGroupId ?? null) === rootId);
+  const rootBoards = boards.filter((board) => board.parentGroupId === rootId);
 
   useEffect(() => {
     if (activePanel !== "vault" || !vaultRevealGroupId) return;

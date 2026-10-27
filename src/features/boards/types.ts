@@ -1,3 +1,5 @@
+import { DEFAULT_MINIMAP_AREA } from "./board-utils";
+
 export type BoardViewport = { x: number; y: number; zoom: number };
 export type MinimapArea = { x: number; y: number; width: number; height: number };
 
@@ -9,7 +11,7 @@ type PlacementFrame = {
   height: number;
 };
 
-export type NotePlacement = PlacementFrame & { noteId: string; autoHeight?: boolean };
+export type NotePlacement = PlacementFrame & { noteId: string; autoHeight: boolean };
 export type ImagePlacement = PlacementFrame & { imageId: string; alt: string };
 export type BoardPlacement = NotePlacement | ImagePlacement;
 
@@ -26,11 +28,11 @@ export type BoardStroke = {
 export type Board = {
   id: string;
   title: string;
-  parentGroupId?: string | null;
+  parentGroupId: string | null;
   viewport: BoardViewport;
   placements: BoardPlacement[];
-  strokes?: BoardStroke[];
-  minimapArea?: MinimapArea;
+  strokes: BoardStroke[];
+  minimapArea: MinimapArea;
 };
 
 export function createBoard(parentGroupId: string | null = null): Board {
@@ -40,5 +42,7 @@ export function createBoard(parentGroupId: string | null = null): Board {
     parentGroupId,
     viewport: { x: 0, y: 0, zoom: 1 },
     placements: [],
+    strokes: [],
+    minimapArea: { ...DEFAULT_MINIMAP_AREA },
   };
 }

@@ -3,18 +3,20 @@ import { atomWithStorage } from "jotai/utils";
 import { DEFAULT_THEME_ID, themes } from "../themes/presets";
 import type { CustomTheme, Theme, ThemeSelection } from "../themes/types";
 import { createCustomTheme, isCustomTheme, isThemeId, resolveCustomTheme } from "../themes/custom-theme";
+import { isDesktop } from "../features/storage/desktop-storage";
+import { desktopSettingsStorage } from "../features/storage/settings-storage";
 
 const savedThemeAtom = atomWithStorage<unknown>(
   "markis-theme",
   DEFAULT_THEME_ID,
-  undefined,
+  isDesktop ? desktopSettingsStorage : undefined,
   { getOnInit: true },
 );
 
 const savedCustomThemeAtom = atomWithStorage<unknown>(
   "markis-custom-theme",
   null,
-  undefined,
+  isDesktop ? desktopSettingsStorage : undefined,
   { getOnInit: true },
 );
 

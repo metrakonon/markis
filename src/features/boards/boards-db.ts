@@ -1,3 +1,4 @@
+import { isDesktop, loadDesktopDocuments, saveDesktopDocuments } from "../storage/desktop-storage";
 import { openDatabase } from "../notes/notes-db";
 import type { Board } from "./types";
 
@@ -5,6 +6,7 @@ let writeQueue = Promise.resolve();
 
 export async function loadBoards(): Promise<Board[]> {
   await writeQueue;
+  if (isDesktop) return loadDesktopDocuments<Board>("boards");
   const database = await openDatabase();
   return new Promise((resolve, reject) => {
     const transaction = database.transaction("boards", "readonly");
@@ -16,6 +18,7 @@ export async function loadBoards(): Promise<Board[]> {
 
 export function saveBoards(boards: Board[]): Promise<void> {
   const operation = writeQueue.then(async () => {
+    if (isDesktop) return saveDesktopDocuments("boards", boards);
     const database = await openDatabase();
     return new Promise<void>((resolve, reject) => {
       const transaction = database.transaction("boards", "readwrite");

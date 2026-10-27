@@ -1,3 +1,4 @@
+import { isDesktop, loadDesktopDocuments, saveDesktopDocuments } from "../storage/desktop-storage";
 import type { Group } from "./types";
 import { openDatabase } from "../notes/notes-db";
 
@@ -7,6 +8,7 @@ let writeQueue = Promise.resolve();
 
 export async function loadGroups(): Promise<Group[]> {
   await writeQueue;
+  if (isDesktop) return loadDesktopDocuments<Group>("groups");
 
   const database = await openDatabase();
 
@@ -20,6 +22,7 @@ export async function loadGroups(): Promise<Group[]> {
 }
 
 async function writeGroups(groups: Group[]): Promise<void> {
+  if (isDesktop) return saveDesktopDocuments("groups", groups);
   const database = await openDatabase();
 
   return new Promise((resolve, reject) => {

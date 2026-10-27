@@ -1,3 +1,4 @@
+import { isDesktop, loadDesktopDocuments, saveDesktopDocuments } from "../storage/desktop-storage";
 import type { Note } from "./types";
 
 const DATABASE_NAME = "markis";
@@ -52,6 +53,7 @@ export function openDatabase(): Promise<IDBDatabase> {
 
 export async function loadNotes(): Promise<Note[]> {
   await writeQueue;
+  if (isDesktop) return loadDesktopDocuments<Note>("notes");
 
   const database = await openDatabase();
 
@@ -65,6 +67,7 @@ export async function loadNotes(): Promise<Note[]> {
 }
 
 async function writeNotes(notes: Note[]): Promise<void> {
+  if (isDesktop) return saveDesktopDocuments("notes", notes);
   const database = await openDatabase();
 
   return new Promise((resolve, reject) => {

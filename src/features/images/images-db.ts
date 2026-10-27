@@ -1,3 +1,4 @@
+import { isDesktop, loadDesktopImage, saveDesktopImage } from "../storage/desktop-storage";
 import { openDatabase } from "../notes/notes-db";
 
 type StoredImage = {
@@ -7,6 +8,7 @@ type StoredImage = {
 };
 
 export async function saveImage(file: File): Promise<string> {
+  if (isDesktop) return saveDesktopImage(file);
   const database = await openDatabase();
   const image: StoredImage = {
     id: crypto.randomUUID(),
@@ -24,6 +26,7 @@ export async function saveImage(file: File): Promise<string> {
 }
 
 export async function loadImage(id: string): Promise<Blob> {
+  if (isDesktop) return loadDesktopImage(id);
   const database = await openDatabase();
 
   return new Promise((resolve, reject) => {

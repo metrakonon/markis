@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useAtom, useSetAtom } from "jotai";
 import { notesAtom, notesReadyAtom } from "../store/note-atoms";
 import { expandedGroupIdsAtom, groupsAtom, groupsReadyAtom } from "../store/group-atoms";
 import { loadNotes, saveNotes } from "../features/notes/notes-db";
 import { loadGroups, saveGroups } from "../features/groups/groups-db";
+import { getSettingsStatus, retrySettings, subscribeSettingsStatus } from "../features/storage/settings-storage";
 
 function useAutosave<T>(value: T, ready: boolean, save: (value: T) => Promise<void>) {
   const [failed, setFailed] = useState(false);
@@ -34,6 +35,7 @@ function useAutosave<T>(value: T, ready: boolean, save: (value: T) => Promise<vo
 }
 
 export function useLibraryPersistence() {
+  const settingsStatus = useSyncExternalStore(subscribeSettingsStatus, getSettingsStatus);
   const [notes, setNotes] = useAtom(notesAtom);
   const [notesReady, setNotesReady] = useAtom(notesReadyAtom);
   const [groups, setGroups] = useAtom(groupsAtom);
@@ -67,6 +69,7 @@ export function useLibraryPersistence() {
   const groupSave = useAutosave(groups, groupsReady, saveGroups);
 
   return [
+    ...(settingsStatus.failed ? [{ message: "Could not save settings.", busy: settingsStatus.busy, retry: retrySettings }] : []),
     ...(loadFailed ? [{ message: "Could not load notes and groups.", busy: loading, retry: () => { setLoading(true); setLoadAttempt((current) => current + 1); } }] : []),
     ...(noteSave.failed ? [{ message: "Could not save notes.", busy: noteSave.busy, retry: noteSave.retry }] : []),
     ...(groupSave.failed ? [{ message: "Could not save groups.", busy: groupSave.busy, retry: groupSave.retry }] : []),

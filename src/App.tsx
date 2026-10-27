@@ -1,4 +1,6 @@
-import { useEffect } from "react";
+import { desktopClose } from "./features/storage/desktop-close";
+import { DesktopCloseNotice } from "./components/layout/DesktopCloseNotice";
+import { useEffect, useSyncExternalStore } from "react";
 import { useAtomValue } from "jotai";
 import { resolvedThemeAtom } from "./store/theme-atoms";
 import { applyTheme } from "./themes/apply-theme";
@@ -8,6 +10,7 @@ import { useLibraryPersistence } from "./hooks/use-library-persistence";
 import { StorageErrors } from "./components/layout/StorageErrors";
 
 function App() {
+  const closeStatus = useSyncExternalStore(desktopClose.subscribe, desktopClose.getSnapshot);
   useBoardPersistence();
   const theme = useAtomValue(resolvedThemeAtom);
   const storageIssues = useLibraryPersistence();
@@ -16,7 +19,14 @@ function App() {
     applyTheme(theme);
   }, [theme]);
 
-  return <AppLayout storageNotice={<StorageErrors issues={storageIssues} />} />;
+  return (
+    <>
+      <div className="contents" inert={closeStatus.phase !== "idle"}>
+        <AppLayout storageNotice={<StorageErrors issues={storageIssues} />} />
+      </div>
+      <DesktopCloseNotice />
+    </>
+  );
 }
 
 export default App;

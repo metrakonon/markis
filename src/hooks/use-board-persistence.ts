@@ -1,10 +1,12 @@
-import { useEffect } from "react";
+import { desktopClose, isDesktopClosing } from "../features/storage/desktop-close";
+import { useEffect, useSyncExternalStore } from "react";
 import { useAtom, useSetAtom } from "jotai";
 import { boardErrorAtom } from "../store/board-atoms";
 import { boardsAtom, boardsReadyAtom } from "../store/board-library-atoms";
 import { loadBoards, saveBoards } from "../features/boards/boards-db";
 
 export function useBoardPersistence() {
+  const closing = useSyncExternalStore(desktopClose.subscribe, desktopClose.getSnapshot).phase !== "idle";
   const [boards, setBoards] = useAtom(boardsAtom);
   const [ready, setReady] = useAtom(boardsReadyAtom);
   const setError = useSetAtom(boardErrorAtom);
@@ -23,10 +25,11 @@ export function useBoardPersistence() {
   }, [setBoards, setReady, setError]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || closing) return;
     const timeout = window.setTimeout(() => {
+      if (isDesktopClosing()) return;
       saveBoards(boards).then(() => setError("")).catch(() => setError("Could not save boards."));
     }, 400);
     return () => window.clearTimeout(timeout);
-  }, [boards, ready, setError]);
+  }, [boards, ready, setError, closing]);
 }

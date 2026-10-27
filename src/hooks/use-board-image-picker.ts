@@ -1,3 +1,4 @@
+import { trackImageImport } from "../features/storage/image-imports";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useSetAtom, useStore } from "jotai";
@@ -37,15 +38,17 @@ export function useBoardImagePicker() {
     let failureMessage = "Could not read image.";
 
     try {
-      const dimensions = await validateImage(file).catch((cause) => {
-        if (cause instanceof Error) failureMessage = cause.message;
-        throw cause;
+      await trackImageImport(async () => {
+        const dimensions = await validateImage(file).catch((cause) => {
+          if (cause instanceof Error) failureMessage = cause.message;
+          throw cause;
+        });
+        if (!isCurrent()) return;
+        failureMessage = "Could not save image.";
+        const imageId = await saveImage(file);
+        if (!isCurrent()) return;
+        addImage({ imageId, alt: file.name, ...dimensions }, target.point);
       });
-      if (!isCurrent()) return;
-      failureMessage = "Could not save image.";
-      const imageId = await saveImage(file);
-      if (!isCurrent()) return;
-      addImage({ imageId, alt: file.name, ...dimensions }, target.point);
     } catch {
       if (isCurrent()) setError(failureMessage);
     } finally {

@@ -1,3 +1,5 @@
+import { trackImageImport } from "../../features/storage/image-imports";
+import { isDesktopClosing } from "../../features/storage/desktop-close";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Editor } from "@tiptap/core";
 import type { SelectionBookmark, Transaction } from "@tiptap/pm/state";
@@ -37,42 +39,44 @@ export function InsertImageButton({ editor, onPrepare }: { editor: Editor | null
     setError("");
 
     try {
-      await validateImage(file);
-      if (editor.isDestroyed || currentEditor.current !== editor || !bookmark.current) return;
+      await trackImageImport(async () => {
+        await validateImage(file);
+        if (editor.isDestroyed || currentEditor.current !== editor || !bookmark.current) return;
 
-      const imageId = await saveImage(file);
-      if (editor.isDestroyed || currentEditor.current !== editor || !bookmark.current) return;
+        const imageId = await saveImage(file);
+        if (editor.isDestroyed || currentEditor.current !== editor || !bookmark.current) return;
 
-      const selection = bookmark.current.resolve(editor.state.doc);
-      const marks = editor.state.storedMarks ?? selection.$from.marks();
+        const selection = bookmark.current.resolve(editor.state.doc);
+        const marks = editor.state.storedMarks ?? selection.$from.marks();
 
-      const inserted = editor
-        .chain()
-        .command(({ tr }) => {
-          closeHistory(tr);
-          tr.setSelection(selection);
-          return true;
-        })
-        .insertContent([
-          { type: "noteImage", attrs: { imageId, alt: file.name } },
-          { type: "paragraph" },
-        ])
-        .command(({ tr }) => {
-          tr.setStoredMarks(marks);
-          return true;
-        })
-        .focus()
-        .run();
+        const inserted = editor
+          .chain()
+          .command(({ tr }) => {
+            closeHistory(tr);
+            tr.setSelection(selection);
+            return true;
+          })
+          .insertContent([
+            { type: "noteImage", attrs: { imageId, alt: file.name } },
+            { type: "paragraph" },
+          ])
+          .command(({ tr }) => {
+            tr.setStoredMarks(marks);
+            return true;
+          })
+          .focus()
+          .run();
 
-      if (!inserted) throw new Error("Could not insert image.");
+        if (!inserted) throw new Error("Could not insert image.");
 
-      editor.view.dispatch(closeHistory(editor.state.tr));
+        editor.view.dispatch(closeHistory(editor.state.tr));
+      });
     } catch (cause) {
       if (!editor.isDestroyed) {
         setError(cause instanceof Error ? cause.message : "Could not save image.");
       }
     } finally {
-      bookmark.current = null;
+      if (!isDesktopClosing()) bookmark.current = null;
       if (!editor.isDestroyed) setPending(false);
     }
   };

@@ -1,3 +1,4 @@
+mod lifecycle;
 mod storage;
 mod storage_commands;
 
@@ -5,6 +6,7 @@ use tauri::Manager;
 
 pub fn run() {
     tauri::Builder::default()
+        .manage(lifecycle::CloseGuard::default())
         .setup(|app| {
             let name = if cfg!(target_os = "windows") {
                 "Markis"
@@ -16,6 +18,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            lifecycle::enable_close_guard,
+            lifecycle::finish_close,
             storage_commands::load_documents,
             storage_commands::save_documents,
             storage_commands::load_settings,
@@ -23,6 +27,7 @@ pub fn run() {
             storage_commands::save_image,
             storage_commands::load_image,
         ])
-        .run(tauri::generate_context!())
-        .expect("failed to run Markis");
+        .build(tauri::generate_context!())
+        .expect("failed to build Markis")
+        .run(lifecycle::handle_event);
 }

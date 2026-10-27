@@ -4,6 +4,7 @@ import { isDesktop } from "./desktop-storage";
 let settings: Record<string, unknown> = {};
 let writeQueue = Promise.resolve();
 let revision = 0;
+let initialized = false;
 let status = { failed: false, busy: false };
 const listeners = new Set<() => void>();
 
@@ -13,10 +14,13 @@ function updateStatus(failed: boolean, busy: boolean) {
 }
 
 export async function initializeSettings(): Promise<void> {
-  if (isDesktop) settings = await invoke("load_settings");
+  if (isDesktop) {
+    settings = await invoke("load_settings");
+    initialized = true;
+  }
 }
 
-export function retrySettings(): void {
+function saveSettings(): Promise<void> {
   const currentRevision = ++revision;
   const snapshot = settings;
   updateStatus(status.failed, true);
@@ -27,6 +31,15 @@ export function retrySettings(): void {
   }, () => {
     if (revision === currentRevision) updateStatus(true, false);
   });
+  return operation;
+}
+
+export function retrySettings(): void {
+  void saveSettings().catch(() => {});
+}
+
+export function flushSettings(): Promise<void> {
+  return isDesktop && initialized ? saveSettings() : Promise.resolve();
 }
 
 export const desktopSettingsStorage = {

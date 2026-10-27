@@ -1,3 +1,4 @@
+import { initializeDesktopClose } from "./features/storage/desktop-close";
 import { createRoot } from "react-dom/client";
 import { initializeSettings } from "./features/storage/settings-storage";
 import "./styles/globals.css";
@@ -7,6 +8,7 @@ const root = createRoot(document.getElementById("root")!);
 async function start() {
   root.render(<p role="status" className="p-6 text-sm text-muted">Loading…</p>);
   try {
+    await initializeDesktopClose();
     await initializeSettings();
     const { mountApp } = await import("./bootstrap");
     mountApp(root);

@@ -1,3 +1,4 @@
+import { desktopClose, isDesktopClosing } from "../features/storage/desktop-close";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useAtom, useSetAtom } from "jotai";
 import { notesAtom, notesReadyAtom } from "../store/note-atoms";
@@ -7,14 +8,16 @@ import { loadGroups, saveGroups } from "../features/groups/groups-db";
 import { getSettingsStatus, retrySettings, subscribeSettingsStatus } from "../features/storage/settings-storage";
 
 function useAutosave<T>(value: T, ready: boolean, save: (value: T) => Promise<void>) {
+  const closing = useSyncExternalStore(desktopClose.subscribe, desktopClose.getSnapshot).phase !== "idle";
   const [failed, setFailed] = useState(false);
   const [settled, setSettled] = useState<{ value: T; attempt: number } | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || closing) return;
     let cancelled = false;
     const timeout = window.setTimeout(() => {
+      if (isDesktopClosing()) return;
       save(value).then(() => {
         if (!cancelled) setFailed(false);
       }).catch(() => {
@@ -28,7 +31,7 @@ function useAutosave<T>(value: T, ready: boolean, save: (value: T) => Promise<vo
       cancelled = true;
       window.clearTimeout(timeout);
     };
-  }, [value, ready, save, attempt]);
+  }, [value, ready, save, attempt, closing]);
 
   const busy = ready && (settled?.value !== value || settled.attempt !== attempt);
   return { failed, busy, retry: () => setAttempt((current) => current + 1) };

@@ -1,6 +1,6 @@
 [package]
 name = "markis"
-version = "0.0.0"
+version = "0.1.0"
 description = "A local-first knowledge and creative workspace"
 edition = "2024"
 rust-version = "1.90"

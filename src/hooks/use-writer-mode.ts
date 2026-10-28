@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useAtom, useAtomValue } from "jotai";
-import { activeDocumentAtom, writerChromeVisibleAtom, writerModeAtom } from "../store/layout-atoms";
+import { activeDocumentAtom, selectedBoardIdAtom, writerChromeVisibleAtom, writerModeAtom } from "../store/layout-atoms";
+import { boardsAtom } from "../store/board-library-atoms";
 import { notesAtom, selectedNoteIdAtom } from "../store/note-atoms";
 
 const IDLE_DELAY = 2000;
@@ -12,8 +13,12 @@ export function useWriterMode() {
   const documentType = useAtomValue(activeDocumentAtom);
   const noteId = useAtomValue(selectedNoteIdAtom);
   const notes = useAtomValue(notesAtom);
+  const boardId = useAtomValue(selectedBoardIdAtom);
+  const boards = useAtomValue(boardsAtom);
   const [visible, setVisible] = useAtom(writerChromeVisibleAtom);
-  const eligible = documentType === "note" && notes.some((note) => note.id === noteId);
+  const eligible = documentType === "note"
+    ? notes.some((note) => note.id === noteId)
+    : boards.some((board) => board.id === boardId);
   const active = enabled && eligible;
 
   useEffect(() => {

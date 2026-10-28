@@ -1,10 +1,12 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import type { Board } from "../../features/boards/types";
 import { getGroupPath } from "../../features/search/search-utils";
 import { groupsAtom, expandedGroupIdsAtom } from "../../store/group-atoms";
 import { activePanelAtom, vaultRevealGroupIdAtom } from "../../store/layout-atoms";
 import { searchQueryAtom } from "../../store/search-atoms";
+import { renameBoardAtom } from "../../store/board-atoms";
+import { InlineNameInput } from "../explorer/InlineNameInput";
 
 export function BoardBreadcrumbs({ board }: { board: Board }) {
   const groups = useAtomValue(groupsAtom);
@@ -12,6 +14,8 @@ export function BoardBreadcrumbs({ board }: { board: Board }) {
   const setPanel = useSetAtom(activePanelAtom);
   const setReveal = useSetAtom(vaultRevealGroupIdAtom);
   const setQuery = useSetAtom(searchQueryAtom);
+  const renameBoard = useSetAtom(renameBoardAtom);
+  const [renaming, setRenaming] = useState(false);
   const path = getGroupPath(board.parentGroupId, groups);
 
   const reveal = (groupId: string | null) => {
@@ -29,7 +33,16 @@ export function BoardBreadcrumbs({ board }: { board: Board }) {
         <button type="button" onClick={() => reveal(group.id)}>{group.name}</button>
       </Fragment>)}
       <span aria-hidden="true">/</span>
-      <h1 aria-current="page">{board.title || "Untitled Board"}</h1>
+      <h1 aria-current="page" data-writer-overlay={renaming ? "" : undefined} onDoubleClick={() => setRenaming(true)}>
+        {renaming ? <InlineNameInput
+          initialValue={board.title}
+          onSave={(title) => {
+            renameBoard(board.id, title);
+            setRenaming(false);
+          }}
+          onCancel={() => setRenaming(false)}
+        /> : board.title || "Untitled Board"}
+      </h1>
     </nav>
   );
 }

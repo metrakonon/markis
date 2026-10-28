@@ -6,6 +6,7 @@ import type {
   ExplorerItem,
 } from "../../features/explorer/types";
 import { InlineNameInput } from "./InlineNameInput";
+import { DocumentIcon } from "../ui/DocumentIcon";
 import { ExplorerDocuments } from "./ExplorerDocuments";
 import type { Board } from "../../features/boards/types";
 
@@ -87,12 +88,12 @@ export function GroupItem({
           }
           className="flex h-8 w-4 shrink-0 cursor-pointer items-center justify-center text-xs text-muted"
         >
-          {expanded ? "⌄" : "›"}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`h-3 w-3${expanded ? " rotate-90" : ""}`} aria-hidden="true">
+            <path d="m9 5 7 7-7 7" />
+          </svg>
         </button>
 
-        <span className="mr-2 shrink-0 text-muted">
-          ▱
-        </span>
+        <DocumentIcon type="group" expanded={expanded} className="mr-2 h-4 w-4 shrink-0 text-muted" />
 
         {editing ? (
           <div className="flex min-w-0 flex-1 py-1 pr-2">

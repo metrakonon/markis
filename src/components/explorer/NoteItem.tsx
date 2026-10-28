@@ -1,6 +1,7 @@
 import type { Note } from "../../features/notes/types";
 import type { ExplorerActions } from "../../features/explorer/types";
 import { InlineNameInput } from "./InlineNameInput";
+import { DocumentIcon } from "../ui/DocumentIcon";
 
 type NoteItemProps = {
   note: Note;
@@ -39,7 +40,7 @@ export function NoteItem({
             : "hover:bg-surface-hover"
       } ${editing ? "" : "cursor-grab active:cursor-grabbing"}`}
     >
-      <span className="w-4 shrink-0 text-center text-xs text-muted">▤</span>
+      <DocumentIcon type="note" />
 
       {editing ? (
         <div className="flex min-w-0 flex-1 py-1 pr-2">

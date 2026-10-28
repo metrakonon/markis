@@ -11,6 +11,7 @@ import { ContextMenu } from "../ui/ContextMenu";
 import type { ContextMenuAction } from "../ui/ContextMenu";
 import { GroupItem } from "./GroupItem";
 import { ExplorerDocuments } from "./ExplorerDocuments";
+import { DocumentIcon } from "../ui/DocumentIcon";
 
 type BackgroundMenu = {
   x: number;
@@ -217,11 +218,7 @@ export function ExplorerTree() {
             onClick={() => actions.createBoard(rootId)}
             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground disabled:cursor-default disabled:opacity-40"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
-              <rect x="3" y="3" width="7" height="10" rx="1" />
-              <rect x="14" y="5" width="7" height="6" rx="1" />
-              <rect x="12" y="15" width="8" height="6" rx="1" />
-            </svg>
+            <DocumentIcon type="board" create className="h-4 w-4" />
           </button>
 
           <button

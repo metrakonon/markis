@@ -1,6 +1,7 @@
 import type { Board } from "../../features/boards/types";
 import type { ExplorerActions } from "../../features/explorer/types";
 import { InlineNameInput } from "./InlineNameInput";
+import { DocumentIcon } from "../ui/DocumentIcon";
 
 export function BoardItem({ board, level, selected, editing, dragging, actions }: {
   board: Board;
@@ -22,11 +23,7 @@ export function BoardItem({ board, level, selected, editing, dragging, actions }
       style={{ paddingLeft: level * 14 + 8 }}
       className={`flex min-w-0 items-center rounded-md ${dragging ? "opacity-40" : selected ? "bg-surface-hover" : "hover:bg-surface-hover"} ${editing ? "" : "cursor-grab active:cursor-grabbing"}`}
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-muted" aria-hidden="true">
-        <rect x="3" y="3" width="7" height="10" rx="1" />
-        <rect x="14" y="5" width="7" height="6" rx="1" />
-        <rect x="12" y="15" width="8" height="6" rx="1" />
-      </svg>
+      <DocumentIcon type="board" />
       {editing ? <div className="flex min-w-0 flex-1 py-1 pr-2">
         <InlineNameInput initialValue={board.title} onSave={actions.saveName} onCancel={actions.cancelName} />
       </div> : <button

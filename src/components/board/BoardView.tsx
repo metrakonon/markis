@@ -152,7 +152,7 @@ export function BoardView() {
           gesture.start(event);
         }}
       >
-        <BoardNavigation key={board.id} board={board} />
+        <BoardNavigation key={`navigation:${board.id}`} board={board} />
         <div className="board-zoom board-floating-panel" data-board-overlay onPointerDown={(event) => event.stopPropagation()} role="group" aria-label="Board zoom">
           <button type="button" aria-label="Zoom out" disabled={viewport.zoom <= 0.25} onClick={() => changeZoom(viewport.zoom / 1.2)}>−</button>
           <span>{Math.round(viewport.zoom * 100)}%</span>
@@ -192,7 +192,7 @@ export function BoardView() {
           />;
           })}
         </div>
-        <BoardDrawing key={board.id} strokes={board.strokes} viewport={viewport} onActivate={() => { setSelected(null); setEditing(null); closeAddMenu(); closeNoteSearch(); }}>
+        <BoardDrawing key={`drawing:${board.id}`} strokes={board.strokes} viewport={viewport} onActivate={() => { setSelected(null); setEditing(null); closeAddMenu(); closeNoteSearch(); }}>
         <button type="button" disabled={!notesReady} aria-haspopup="menu" aria-expanded={Boolean(addMenu && !addMenu.includeImage)} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => {
           if (addMenu) {
             closeAddMenu();

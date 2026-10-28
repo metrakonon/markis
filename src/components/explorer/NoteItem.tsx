@@ -22,6 +22,8 @@ export function NoteItem({
 }: NoteItemProps) {
   return (
     <div
+      data-delete-type="note"
+      data-delete-id={note.id}
       draggable={!editing}
       onDragStart={(event) => {
         event.stopPropagation();

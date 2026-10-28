@@ -1,3 +1,4 @@
+mod file_drop;
 mod lifecycle;
 mod storage;
 mod storage_commands;
@@ -7,6 +8,8 @@ use tauri::Manager;
 pub fn run() {
     tauri::Builder::default()
         .manage(lifecycle::CloseGuard::default())
+        .manage(file_drop::DroppedFiles::default())
+        .on_window_event(file_drop::handle_event)
         .setup(|app| {
             let name = if cfg!(target_os = "windows") {
                 "Markis"
@@ -26,6 +29,8 @@ pub fn run() {
             storage_commands::save_settings,
             storage_commands::save_image,
             storage_commands::load_image,
+            file_drop::native_file_drop_enabled,
+            file_drop::read_dropped_image,
         ])
         .build(tauri::generate_context!())
         .expect("failed to build Markis")

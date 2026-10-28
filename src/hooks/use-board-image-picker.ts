@@ -26,11 +26,9 @@ export function useBoardImagePicker() {
     input.current?.click();
   };
 
-  const onChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    const target = destination.current;
-    if (!file || !target || busy.current) return;
+  const importImages = async (loadFiles: () => Promise<File[]>, target: { boardId: string; point: { x: number; y: number } }) => {
+    if (busy.current) return;
+    setError("");
     const currentGeneration = generation.current;
     const isCurrent = () => currentGeneration === generation.current && store.get(activeDocumentAtom) === "board" && store.get(boardAtom)?.id === target.boardId;
     busy.current = true;
@@ -39,15 +37,20 @@ export function useBoardImagePicker() {
 
     try {
       await trackImageImport(async () => {
-        const dimensions = await validateImage(file).catch((cause) => {
-          if (cause instanceof Error) failureMessage = cause.message;
-          throw cause;
-        });
-        if (!isCurrent()) return;
-        failureMessage = "Could not save image.";
-        const imageId = await saveImage(file);
-        if (!isCurrent()) return;
-        addImage({ imageId, alt: file.name, ...dimensions }, target.point);
+        const files = await loadFiles();
+        for (const [index, file] of files.entries()) {
+          if (!isCurrent()) return;
+          failureMessage = "Could not read image.";
+          const dimensions = await validateImage(file).catch((cause) => {
+            if (cause instanceof Error) failureMessage = cause.message;
+            throw cause;
+          });
+          if (!isCurrent()) return;
+          failureMessage = "Could not save image.";
+          const imageId = await saveImage(file);
+          if (!isCurrent()) return;
+          addImage({ imageId, alt: file.name, ...dimensions }, { x: target.point.x + index * 24, y: target.point.y + index * 24 });
+        }
       });
     } catch {
       if (isCurrent()) setError(failureMessage);
@@ -58,5 +61,18 @@ export function useBoardImagePicker() {
     }
   };
 
-  return { input, open, onChange, pending, error };
+  const importFiles = async (files: File[] | (() => Promise<File[]>), point: { x: number; y: number }) => {
+    const board = store.get(boardAtom);
+    if (!board || busy.current) return;
+    await importImages(typeof files === "function" ? files : () => Promise.resolve(files), { boardId: board.id, point });
+  };
+
+  const onChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    const target = destination.current;
+    if (file && target) await importImages(() => Promise.resolve([file]), target);
+  };
+
+  return { input, open, onChange, importFiles, pending, error };
 }

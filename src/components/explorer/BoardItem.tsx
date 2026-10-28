@@ -13,6 +13,8 @@ export function BoardItem({ board, level, selected, editing, dragging, actions }
 }) {
   return (
     <div
+      data-delete-type="board"
+      data-delete-id={board.id}
       draggable={!editing}
       onDragStart={(event) => {
         event.stopPropagation();

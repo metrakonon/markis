@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { EditorContent, useCurrentEditor, useEditor } from "@tiptap/react";
 import type { Note } from "../../features/notes/types";
 import { createNoteExtensions } from "../../features/notes/note-editor";
 import { NoteTitle } from "../editor/NoteTitle";
+import { useNoteImageDrop } from "../../hooks/use-note-image-drop";
 
 export function BoardNotePreview({ note }: { note: Note }) {
   const editor = useEditor({
@@ -24,6 +25,8 @@ export function BoardNotePreview({ note }: { note: Note }) {
 
 export function BoardNoteEditor({ note }: { note: Note }) {
   const { editor } = useCurrentEditor();
+  const dropTarget = useRef<HTMLDivElement>(null);
+  const imageDrop = useNoteImageDrop(editor, dropTarget);
 
   useEffect(() => {
     if (!editor) return;
@@ -34,9 +37,10 @@ export function BoardNoteEditor({ note }: { note: Note }) {
   }, [editor]);
 
   return (
-    <>
+    <div ref={dropTarget} {...imageDrop.handlers}>
+      {imageDrop.error && <p role="alert">{imageDrop.error}</p>}
       <NoteTitle note={note} />
       <EditorContent editor={editor} />
-    </>
+    </div>
   );
 }

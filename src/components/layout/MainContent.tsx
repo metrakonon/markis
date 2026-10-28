@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { EditorContent, useCurrentEditor } from "@tiptap/react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { noteOriginBoardAtom, returnToBoardAtom } from "../../store/board-atoms";
@@ -7,6 +7,7 @@ import { NoteDrawing } from "../editor/NoteDrawing";
 import { useBlankLineClick } from "../../hooks/use-blank-line-click";
 import { notesAtom, selectedNoteIdAtom } from "../../store/note-atoms";
 import { HomeScreen } from "./HomeScreen";
+import { useNoteImageDrop } from "../../hooks/use-note-image-drop";
 
 export function MainContent() {
   const originBoard = useAtomValue(noteOriginBoardAtom);
@@ -14,6 +15,8 @@ export function MainContent() {
   const notes = useAtomValue(notesAtom);
   const selectedNoteId = useAtomValue(selectedNoteIdAtom);
   const { editor } = useCurrentEditor();
+  const dropTarget = useRef<HTMLElement>(null);
+  const imageDrop = useNoteImageDrop(editor, dropTarget);
 
   const blankLineHandlers = useBlankLineClick(editor);
 
@@ -50,7 +53,8 @@ export function MainContent() {
   }
 
   return (
-    <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background">
+    <main ref={dropTarget} className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background" {...imageDrop.handlers}>
+      {imageDrop.error && <p role="alert" className="px-4 py-2 text-sm">{imageDrop.error}</p>}
       {originBoard && <div className="px-4 pt-3">
         <button type="button" onClick={() => returnToBoard()} title={`Return to ${originBoard.title}`} className="max-w-full cursor-pointer truncate rounded-md px-2 py-1 text-sm text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
           ← {originBoard.title}

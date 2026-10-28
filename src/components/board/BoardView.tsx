@@ -19,6 +19,8 @@ import { boardsReadyAtom } from "../../store/board-library-atoms";
 import { BoardNavigation } from "./BoardNavigation";
 import { BoardDrawing } from "./BoardDrawing";
 import { useBoardHistory } from "../../hooks/use-board-history";
+import { isFileDrop } from "../../features/images/file-drop";
+import { useNativeImageDrop } from "../../hooks/use-native-image-drop";
 
 type AddPosition = { x: number; y: number; point: { x: number; y: number } };
 
@@ -43,7 +45,7 @@ export function BoardView() {
   const closeAddMenu = useCallback(() => setAddMenu(null), []);
   const closeNoteSearch = useCallback(() => setNoteSearch(null), []);
   const surface = useRef<HTMLDivElement>(null);
-  const { input: imageInput, open: openImagePicker, onChange: handleImageChange, pending: imagePending, error: imageError } = useBoardImagePicker();
+  const { input: imageInput, open: openImagePicker, onChange: handleImageChange, importFiles, pending: imagePending, error: imageError } = useBoardImagePicker();
   const commitViewport = (viewport: BoardViewport) => setBoard((current) => current ? { ...current, viewport } : current);
   const gesture = useBoardGesture(board?.viewport ?? { x: 0, y: 0, zoom: 1 }, commitViewport, updatePlacement);
   const viewport = gesture.preview.viewport ?? board?.viewport;
@@ -51,6 +53,11 @@ export function BoardView() {
   const placements = useMemo(() => board?.placements.map((placement) => gesture.preview.placement?.id === placement.id ? gesture.preview.placement : placement) ?? [], [board?.placements, gesture.preview.placement]);
   const size = useBoardSurfaceSize(surface, Boolean(board));
   useBoardWheel(surface, Boolean(board));
+  useNativeImageDrop(surface, (drop) => {
+    const bounds = surface.current?.getBoundingClientRect();
+    if (!bounds || !viewport) return;
+    void importFiles(drop.loadFiles, boardPoint(viewport, { x: drop.x - bounds.left, y: drop.y - bounds.top }));
+  }, Boolean(board));
 
   useEffect(() => () => setEditing(null), [setEditing]);
 
@@ -66,6 +73,12 @@ export function BoardView() {
   return (
     <main className="board-view" aria-label="Board"
       onKeyDown={(event) => {
+        if (!event.defaultPrevented && event.key === "Delete" && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && selected && !editing && !(event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]"))) {
+          event.preventDefault();
+          gesture.handlers.onPointerCancel();
+          removePlacement(selected);
+          return;
+        }
         if (!event.defaultPrevented && !(event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable=true]")) && (event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())) {
           event.preventDefault();
           gesture.handlers.onPointerCancel();
@@ -113,6 +126,14 @@ export function BoardView() {
           });
         }}
         onDragOverCapture={(event) => {
+          if (isFileDrop(event.dataTransfer)) {
+            if (event.target instanceof Element && event.target.closest('[data-board-editor="true"]')) return;
+            event.preventDefault();
+            event.stopPropagation();
+            event.dataTransfer.dropEffect = imagePending ? "none" : "copy";
+            setDragOver(!imagePending);
+            return;
+          }
           if (!event.dataTransfer.types.includes(NOTE_DRAG_TYPE)) {
             if (event.dataTransfer.types.includes(EXPLORER_DRAG_TYPE)) {
               event.stopPropagation();
@@ -130,6 +151,14 @@ export function BoardView() {
         }}
         onDropCapture={(event) => {
           setDragOver(false);
+          if (isFileDrop(event.dataTransfer)) {
+            if (event.target instanceof Element && event.target.closest('[data-board-editor="true"]')) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const bounds = event.currentTarget.getBoundingClientRect();
+            void importFiles(Array.from(event.dataTransfer.files), boardPoint(viewport, { x: event.clientX - bounds.left, y: event.clientY - bounds.top }));
+            return;
+          }
           if (!event.dataTransfer.types.includes(NOTE_DRAG_TYPE)) {
             if (event.dataTransfer.types.includes(EXPLORER_DRAG_TYPE)) {
               event.preventDefault();

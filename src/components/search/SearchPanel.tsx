@@ -72,7 +72,7 @@ function ResultSection({
               (result.kind === "board" && activeDocument === "board" && result.id === selectedBoardId);
 
             return (
-              <li key={`${result.kind}:${result.id}`}>
+              <li key={`${result.kind}:${result.id}`} data-delete-type={result.kind} data-delete-id={result.id}>
                 <button
                   type="button"
                   onClick={() => openResult(result)}

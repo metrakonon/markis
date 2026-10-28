@@ -56,6 +56,8 @@ export function GroupItem({
     <div>
       <div
         data-explorer-group-id={group.id}
+        data-delete-type="group"
+        data-delete-id={group.id}
         draggable={!editing}
         onDragStart={(event) => {
           event.stopPropagation();

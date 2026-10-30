@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import type { DrawingTool } from "../../features/boards/types";
 import { DrawingToolIcon } from "./DrawingToolIcon";
+import { drawingShortcuts, useDrawingShortcuts } from "../../hooks/use-drawing-shortcuts";
 
 type DrawingHistoryControls = {
   canUndo: boolean;
@@ -25,8 +26,8 @@ const tools = [
   { value: "select", label: "Select" },
   { value: "pen", label: "Pen" },
   { value: "eraser", label: "Eraser" },
-  { value: "rectangle", label: "Rectangle", hint: "Rectangle (Shift for square)" },
-  { value: "line", label: "Line", hint: "Line (Shift to constrain angle)" },
+  { value: "rectangle", label: "Rectangle", hint: "Shift for square" },
+  { value: "line", label: "Line", hint: "Shift to constrain angle" },
 ] as const;
 
 const colors = [
@@ -38,13 +39,15 @@ const colors = [
 ];
 
 export function DrawingTools({ leadingControls, history, tool, color, width, busy, showSelect = true, onToolChange, onColorChange, onWidthChange }: Props) {
+  const toolbar = useRef<HTMLDivElement>(null);
+  useDrawingShortcuts(toolbar, onToolChange);
   const showStyle = tool === "pen" || tool === "rectangle" || tool === "line";
 
   return (
     <>
-      <div className="board-drawing-tools" data-board-overlay role="group" aria-label="Drawing tools" onPointerDown={(event) => event.stopPropagation()}>
+      <div ref={toolbar} className="board-drawing-tools" data-board-overlay role="group" aria-label="Drawing tools" onPointerDown={(event) => event.stopPropagation()}>
         {leadingControls}
-        {tools.filter((item) => showSelect || item.value !== "select").map((item) => <button key={item.value} type="button" aria-label={item.label} title={"hint" in item ? item.hint : item.label} aria-pressed={tool === item.value} onClick={() => onToolChange(item.value)}>
+        {tools.filter((item) => showSelect || item.value !== "select").map((item) => <button key={item.value} type="button" aria-label={item.label} aria-keyshortcuts={drawingShortcuts[item.value]} title={`${item.label} (${drawingShortcuts[item.value].toUpperCase()})${"hint" in item ? ` · ${item.hint}` : ""}`} aria-pressed={tool === item.value} onClick={() => onToolChange(item.value)}>
           <DrawingToolIcon tool={item.value} />
         </button>)}
         {(["undo", "redo"] as const).map((direction) => <button key={direction} type="button" aria-label={direction === "undo" ? "Undo" : "Redo"} title={direction === "undo" ? "Undo (Ctrl+Z)" : "Redo (Ctrl+Shift+Z)"}

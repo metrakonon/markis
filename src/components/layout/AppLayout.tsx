@@ -30,9 +30,18 @@ export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
   return (
     <EditorContext.Provider value={editorContext}>
       <div className={`app-shell flex h-dvh flex-col overflow-hidden bg-background text-foreground${writer.active ? " is-writer-mode" : ""}`}
+        onKeyDownCapture={(event) => {
+          if (event.defaultPrevented || event.nativeEvent.isComposing || event.repeat || event.key !== "Delete" || !event.ctrlKey || !event.shiftKey || event.metaKey || event.altKey) return;
+          if (activeDocument !== "note" || !selectedNoteId || !(event.target instanceof Element)) return;
+          if (!event.target.closest("main, .app-header-chrome") || event.target.closest('[role="dialog"], [role="alertdialog"], [role="menu"]')) return;
+          if (document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]')) return;
+          event.preventDefault();
+          event.stopPropagation();
+          deletion.requestDelete({ id: selectedNoteId, type: "note" });
+        }}
         onKeyDown={(event) => {
           if (event.defaultPrevented || event.key !== "Delete" || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !(event.target instanceof Element)) return;
-          if (event.target.closest("input, textarea, select, [contenteditable], [role=dialog], [role=menu], .board-view")) return;
+          if (event.target.closest("input, textarea, select, [contenteditable], [role=dialog], [role=alertdialog], [role=menu], .board-view")) return;
           const row = event.target.closest<HTMLElement>("[data-delete-id]");
           const type = row?.dataset.deleteType;
           const id = row?.dataset.deleteId;

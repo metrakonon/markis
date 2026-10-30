@@ -37,7 +37,7 @@ export function BoardNoteEditor({ note }: { note: Note }) {
   }, [editor]);
 
   return (
-    <div ref={dropTarget} {...imageDrop.handlers}>
+    <div ref={dropTarget} className="board-note-editor" {...imageDrop.handlers}>
       {imageDrop.error && <p role="alert">{imageDrop.error}</p>}
       <NoteTitle note={note} />
       <EditorContent editor={editor} />

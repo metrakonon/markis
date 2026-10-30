@@ -368,12 +368,16 @@
   z-index: 1;
 }
 
-.board-card h2 {
+.board-card h2,
+.board-note-editor > input {
   flex-shrink: 0;
+  height: 1.5rem;
+  padding: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 1rem;
+  line-height: 1.5rem;
   font-weight: 600;
 }
 
@@ -413,15 +417,11 @@
   padding: 1.25rem;
 }
 
-.board-card-note {
+.board-card-note,
+.board-note-editor {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-}
-
-.board-card-note > input {
-  font-size: 1rem;
-  line-height: 1.5rem;
 }
 
 .board-rich-preview {

@@ -20,13 +20,18 @@
   box-shadow: var(--note-shadow);
 }
 
+.note-title:focus {
+  outline: none;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--primary) 60%, transparent);
+}
+
 .markis-editor {
   flex: 1;
   min-height: 20rem;
   width: 100%;
   font-family: "Inter", sans-serif;
   font-size: 16px;
-  line-height: 1.75rem;
+  line-height: 1.75;
   color: var(--foreground);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -90,7 +95,7 @@
 .markis-editor ul,
 .markis-editor ol {
   margin: 0;
-  padding-inline-start: 1.75rem;
+  padding-inline-start: var(--list-indent, 1.75rem);
   list-style-position: outside;
 }
 
@@ -103,7 +108,11 @@
 }
 
 .markis-editor li {
-  padding-inline-start: 0.25rem;
+  padding-inline-start: calc(var(--list-marker-size, 16px) * 0.25);
+}
+
+.markis-editor li::marker {
+  font-size: var(--list-marker-size, 16px);
 }
 
 .note-image {

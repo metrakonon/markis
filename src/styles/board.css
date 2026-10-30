@@ -190,7 +190,7 @@
 }
 
 .board-view button:focus-visible,
-.board-view input:focus-visible {
+.board-view input:not(.note-title):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
@@ -371,13 +371,14 @@
 .board-card h2,
 .board-note-editor > input {
   flex-shrink: 0;
-  height: 1.5rem;
-  padding: 0;
+  height: calc(var(--board-note-title-size) * 1.5 + 0.5rem + 1px);
+  padding: 0 0 0.5rem;
+  border-bottom: 1px solid var(--border);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 1rem;
-  line-height: 1.5rem;
+  font-size: var(--board-note-title-size);
+  line-height: 1.5;
   font-weight: 600;
 }
 

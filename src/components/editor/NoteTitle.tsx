@@ -8,12 +8,13 @@ export function NoteTitle({ note }: { note: Note }) {
   return (
     <input
       aria-label="Note title"
+      data-note-title-id={note.id}
       type="text"
       value={note.title}
       onChange={(event) => updateNote(note.id, { title: event.target.value })}
       placeholder="Untitled Note"
-      style={{ textAlign: note.titleAlignment }}
-      className="w-full min-w-0 border-none bg-transparent text-3xl font-semibold text-foreground outline-none placeholder:text-muted"
+      style={{ textAlign: note.titleAlignment, fontSize: note.titleFontSize, lineHeight: note.titleFontSize ? 1.5 : undefined }}
+      className="note-title w-full min-w-0 border-none bg-transparent text-3xl font-semibold text-foreground outline-none placeholder:text-muted"
     />
   );
 }

@@ -47,7 +47,7 @@ export const updateNoteAtom = atom(
     get,
     set,
     id: string,
-    changes: Partial<Pick<Note, "title" | "titleAlignment">> & (
+    changes: Partial<Pick<Note, "title" | "titleAlignment" | "titleFontSize">> & (
       | { content: string; richContent: Note["richContent"] }
       | { content?: never; richContent?: never }
     ),

@@ -4,6 +4,7 @@ import type { Note } from "../../features/notes/types";
 import { createNoteExtensions } from "../../features/notes/note-editor";
 import { NoteTitle } from "../editor/NoteTitle";
 import { useNoteImageDrop } from "../../hooks/use-note-image-drop";
+import { focusBoardNote, type BoardNoteFocus } from "../../features/boards/note-focus";
 
 export function BoardNotePreview({ note }: { note: Note }) {
   const editor = useEditor({
@@ -23,21 +24,28 @@ export function BoardNotePreview({ note }: { note: Note }) {
   return <EditorContent editor={editor} className="board-rich-preview" />;
 }
 
-export function BoardNoteEditor({ note }: { note: Note }) {
+export function BoardNoteEditor({ note, initialFocus }: { note: Note; initialFocus: BoardNoteFocus | null }) {
   const { editor } = useCurrentEditor();
   const dropTarget = useRef<HTMLDivElement>(null);
   const imageDrop = useNoteImageDrop(editor, dropTarget);
+  const pendingFocus = useRef(false);
 
   useEffect(() => {
     if (!editor) return;
+    pendingFocus.current = true;
     const frame = window.requestAnimationFrame(() => {
-      if (!editor.isDestroyed && editor.isEditable) editor.commands.focus("end");
+      if (!pendingFocus.current) return;
+      pendingFocus.current = false;
+      focusBoardNote(editor, dropTarget.current?.querySelector<HTMLInputElement>('input[aria-label="Note title"]') ?? null, initialFocus);
     });
-    return () => window.cancelAnimationFrame(frame);
-  }, [editor]);
+    return () => {
+      pendingFocus.current = false;
+      window.cancelAnimationFrame(frame);
+    };
+  }, [editor, initialFocus]);
 
   return (
-    <div ref={dropTarget} className="board-note-editor" {...imageDrop.handlers}>
+    <div ref={dropTarget} className="board-note-editor" {...imageDrop.handlers} onPointerDownCapture={() => { pendingFocus.current = false; }}>
       {imageDrop.error && <p role="alert">{imageDrop.error}</p>}
       <NoteTitle note={note} />
       <EditorContent editor={editor} />

@@ -1,4 +1,5 @@
-import type { CSSProperties, PointerEvent } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useCurrentEditor } from "@tiptap/react";
 import type { Note } from "../../features/notes/types";
 import type { NotePlacement } from "../../features/boards/types";
 import { BoardNoteEditor, BoardNotePreview } from "./BoardNoteContent";
@@ -7,6 +8,7 @@ import { noteDrawingHeight, noteDrawingStrokes } from "../../features/drawings/n
 import { useBoardCardHeight } from "../../hooks/use-board-card-height";
 import { changePlacement, type ResizeDirection } from "../../features/boards/board-utils";
 import { BoardNoteActions } from "./BoardNoteActions";
+import type { BoardNoteFocus } from "../../features/boards/note-focus";
 
 type BoardCardProps = {
   placement: NotePlacement;
@@ -25,13 +27,20 @@ type BoardCardProps = {
 };
 
 export function BoardCard({ placement, note, selected, editing, measuring, zoom, onEdit, onDone, onSelect, onOpen, onRemove, onStart, onChange }: BoardCardProps) {
+  const { editor } = useCurrentEditor();
+  const bodyClick = useRef<{ x: number; y: number } | null>(null);
+  const [initialFocus, setInitialFocus] = useState<BoardNoteFocus | null>(null);
+  const startEditing = (target: BoardNoteFocus | null = null) => {
+    setInitialFocus(target);
+    onEdit();
+  };
   const drawingExtent = noteDrawingHeight(noteDrawingStrokes(note?.richContent));
   const { card, content } = useBoardCardHeight(placement, editing, measuring, onChange, drawingExtent);
   return (
     <article
       ref={card}
       className={`board-card${selected ? " is-selected" : ""}${editing ? " is-editing" : ""}`}
-      style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, "--board-control-scale": 1 / zoom } as CSSProperties}
+      style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, "--board-control-scale": 1 / zoom, "--board-note-title-size": `${note?.titleFontSize ?? 16}px` } as CSSProperties}
       tabIndex={0}
       aria-label={note?.title || (note ? "Untitled" : "Note unavailable")}
       onFocus={onSelect}
@@ -45,13 +54,18 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
       }}
       onDoubleClick={(event) => {
         if (!note || editing || (event.target instanceof Element && event.target.closest("button"))) return;
-        onEdit();
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        event.stopPropagation();
+        startEditing(event.target instanceof Element && event.target.closest(".board-card-titlebar")
+          ? { type: "title" }
+          : { type: "body", x: event.clientX, y: event.clientY });
       }}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) return;
         if (event.key === "Enter" && note) {
           event.preventDefault();
-          onEdit();
+          startEditing();
         } else if (event.key === "Delete" || event.key === "Backspace") {
           event.preventDefault();
           onRemove();
@@ -68,6 +82,26 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
       <div
         className="board-card-content"
         data-board-editor={editing ? "true" : undefined}
+        onPointerDown={(event) => {
+          bodyClick.current = null;
+          if (!editing || !editor || editor.isDestroyed || !editor.isEditable || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+          if (!(event.target instanceof Element) || event.target.closest("input, textarea, select, button, a, [contenteditable], svg")) return;
+          if (editor.view.dom.contains(event.target)) return;
+          bodyClick.current = { x: event.clientX, y: event.clientY };
+        }}
+        onPointerMove={(event) => {
+          if (bodyClick.current && Math.hypot(event.clientX - bodyClick.current.x, event.clientY - bodyClick.current.y) > 5) bodyClick.current = null;
+        }}
+        onPointerCancel={() => { bodyClick.current = null; }}
+        onClick={(event) => {
+          const start = bodyClick.current;
+          bodyClick.current = null;
+          if (!start || !editing || !editor || editor.isDestroyed || !editor.isEditable || event.defaultPrevented || event.detail !== 1 || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+          if (!(event.target instanceof Element) || event.target.closest("input, textarea, select, button, a, [contenteditable], svg")) return;
+          if (editor.view.dom.contains(event.target) || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 5) return;
+          event.preventDefault();
+          editor.commands.focus("end", { scrollIntoView: false });
+        }}
       >
         <div ref={content} className="board-card-document">
           <div className="board-card-note">
@@ -81,9 +115,8 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
                 event.currentTarget.closest<HTMLElement>(".board-card")?.focus({ preventScroll: true });
                 onStart(event, placement);
               }}
-              onDoubleClick={() => { if (note) onEdit(); }}
             >{note?.title || (note ? "Untitled" : "Note unavailable")}</h2>}
-            {note ? (editing ? <BoardNoteEditor note={note} /> : <BoardNotePreview note={note} />) : <p>The original note was deleted.</p>}
+            {note ? (editing ? <BoardNoteEditor note={note} initialFocus={initialFocus} /> : <BoardNotePreview note={note} />) : <p>The original note was deleted.</p>}
           </div>
           {note && <NoteDrawing key={note.id} note={note} editable={editing} />}
         </div>
@@ -92,7 +125,7 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
         available={!!note}
         editing={editing}
         onOpen={onOpen}
-        onEdit={editing ? onDone : onEdit}
+        onEdit={editing ? onDone : () => startEditing()}
         onRemove={onRemove}
       />}
       {selected && (["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const).map((direction) => (

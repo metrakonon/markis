@@ -3,6 +3,7 @@ import { useCurrentEditor, useEditorState } from "@tiptap/react";
 import { TitleAlignmentButton } from "./TitleAlignmentButton";
 import { InsertImageButton } from "./InsertImageButton";
 import { NoteDrawingButton } from "./NoteDrawingButton";
+import { FontSizeControl } from "./FontSizeControl";
 
 const FONTS = [
   {
@@ -56,8 +57,6 @@ const FONTS = [
     family: '"IBM Plex Mono", monospace',
   },
 ];
-
-const FONT_SIZES = ["12", "14", "16", "18", "20", "24", "28", "32", "40", "48"];
 
 type FormattingButtonProps = {
   label: string;
@@ -123,8 +122,6 @@ export function EditorToolbar() {
   const selectedFont = FONTS.find((font) => font.value === fontFamily);
   const customFont = !selectedFont;
 
-  const customSize = !FONT_SIZES.some((size) => `${size}px` === state.fontSize);
-
   const toggleList = (type: "bullet" | "numbered") => {
     const marks =
       editor.state.storedMarks ?? editor.state.selection.$from.marks();
@@ -187,23 +184,7 @@ export function EditorToolbar() {
         )}
       </select>
 
-      <select
-        aria-label="Font size"
-        title="Font size"
-        value={state.fontSize}
-        onChange={(event) => {
-          editor.chain().focus().setFontSize(event.target.value).run();
-        }}
-        className="h-8 w-20 cursor-pointer rounded-md border border-border bg-background px-2 text-xs text-foreground outline-none focus-visible:border-primary"
-      >
-        {FONT_SIZES.map((size) => (
-          <option key={size} value={`${size}px`}>
-            {size}
-          </option>
-        ))}
-
-        {customSize && <option value={state.fontSize}>{state.fontSize}</option>}
-      </select>
+      <FontSizeControl key={editor.instanceId} editor={editor} bodySize={state.fontSize} />
 
       <span aria-hidden="true" className="mx-2 h-5 w-px shrink-0 bg-border" />
 

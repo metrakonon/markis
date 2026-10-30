@@ -1,5 +1,16 @@
 import type { BoardViewport, BoardPlacement, MinimapArea } from "./types";
 
+export const DEFAULT_BOARD_ZOOM = 0.5;
+export const MIN_BOARD_ZOOM = 0.15;
+export const MAX_BOARD_ZOOM = 2;
+const BOARD_ZOOM_STEPS = [MIN_BOARD_ZOOM, 0.2, 0.25, 0.35, DEFAULT_BOARD_ZOOM, 0.75, 1, 1.5, MAX_BOARD_ZOOM];
+
+export function nextBoardZoom(zoom: number, direction: "in" | "out"): number {
+  return direction === "in"
+    ? BOARD_ZOOM_STEPS.find((step) => step > zoom + 0.000001) ?? MAX_BOARD_ZOOM
+    : BOARD_ZOOM_STEPS.findLast((step) => step < zoom - 0.000001) ?? MIN_BOARD_ZOOM;
+}
+
 export function boardPoint(viewport: BoardViewport, point: { x: number; y: number }) {
   return { x: (point.x - viewport.x) / viewport.zoom, y: (point.y - viewport.y) / viewport.zoom };
 }
@@ -9,7 +20,7 @@ export function wheelZoom(viewport: BoardViewport, delta: number, anchor: { x: n
 }
 
 export function zoomBoard(viewport: BoardViewport, zoom: number, anchor: { x: number; y: number }): BoardViewport {
-  const nextZoom = Math.min(2, Math.max(0.25, zoom));
+  const nextZoom = Math.min(MAX_BOARD_ZOOM, Math.max(MIN_BOARD_ZOOM, zoom));
   const scale = nextZoom / viewport.zoom;
   return {
     x: anchor.x - (anchor.x - viewport.x) * scale,

@@ -1,4 +1,4 @@
-import { DEFAULT_MINIMAP_AREA } from "./board-utils";
+import { DEFAULT_BOARD_ZOOM, DEFAULT_MINIMAP_AREA } from "./board-utils";
 
 export type BoardViewport = { x: number; y: number; zoom: number };
 export type MinimapArea = { x: number; y: number; width: number; height: number };
@@ -40,7 +40,7 @@ export function createBoard(parentGroupId: string | null = null): Board {
     id: crypto.randomUUID(),
     title: "Untitled Board",
     parentGroupId,
-    viewport: { x: 0, y: 0, zoom: 1 },
+    viewport: { x: 0, y: 0, zoom: DEFAULT_BOARD_ZOOM },
     placements: [],
     strokes: [],
     minimapArea: { ...DEFAULT_MINIMAP_AREA },

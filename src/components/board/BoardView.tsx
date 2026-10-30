@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { openBoardNoteAtom, boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removePlacementAtom } from "../../store/board-atoms";
 import { notesAtom, notesReadyAtom } from "../../store/note-atoms";
-import { boardPoint, isPlacementVisible, zoomBoard } from "../../features/boards/board-utils";
+import { boardPoint, DEFAULT_BOARD_ZOOM, isPlacementVisible, MAX_BOARD_ZOOM, MIN_BOARD_ZOOM, nextBoardZoom, zoomBoard } from "../../features/boards/board-utils";
 import { EXPLORER_DRAG_TYPE, NOTE_DRAG_TYPE } from "../../features/explorer/drag-data";
 import { useBoardWheel } from "../../hooks/use-board-wheel";
 import type { BoardViewport } from "../../features/boards/types";
@@ -47,7 +47,7 @@ export function BoardView() {
   const surface = useRef<HTMLDivElement>(null);
   const { input: imageInput, open: openImagePicker, onChange: handleImageChange, importFiles, pending: imagePending, error: imageError } = useBoardImagePicker();
   const commitViewport = (viewport: BoardViewport) => setBoard((current) => current ? { ...current, viewport } : current);
-  const gesture = useBoardGesture(board?.viewport ?? { x: 0, y: 0, zoom: 1 }, commitViewport, updatePlacement);
+  const gesture = useBoardGesture(board?.viewport ?? { x: 0, y: 0, zoom: DEFAULT_BOARD_ZOOM }, commitViewport, updatePlacement);
   const viewport = gesture.preview.viewport ?? board?.viewport;
   const notesById = useMemo(() => new Map(notes.map((note) => [note.id, note])), [notes]);
   const placements = useMemo(() => board?.placements.map((placement) => gesture.preview.placement?.id === placement.id ? gesture.preview.placement : placement) ?? [], [board?.placements, gesture.preview.placement]);
@@ -187,10 +187,10 @@ export function BoardView() {
       >
         <BoardNavigation key={`navigation:${board.id}`} board={board} />
         <div className="board-zoom board-floating-panel" data-board-overlay onPointerDown={(event) => event.stopPropagation()} role="group" aria-label="Board zoom">
-          <button type="button" aria-label="Zoom out" disabled={viewport.zoom <= 0.25} onClick={() => changeZoom(viewport.zoom / 1.2)}>−</button>
+          <button type="button" aria-label="Zoom out" disabled={viewport.zoom <= MIN_BOARD_ZOOM} onClick={() => changeZoom(nextBoardZoom(viewport.zoom, "out"))}>−</button>
           <span>{Math.round(viewport.zoom * 100)}%</span>
-          <button type="button" aria-label="Zoom in" disabled={viewport.zoom >= 2} onClick={() => changeZoom(viewport.zoom * 1.2)}>+</button>
-          <button type="button" onClick={() => commitViewport({ x: 0, y: 0, zoom: 1 })} aria-label="Reset view" title="Reset view"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7" /></svg></button>
+          <button type="button" aria-label="Zoom in" disabled={viewport.zoom >= MAX_BOARD_ZOOM} onClick={() => changeZoom(nextBoardZoom(viewport.zoom, "in"))}>+</button>
+          <button type="button" onClick={() => commitViewport({ x: 0, y: 0, zoom: DEFAULT_BOARD_ZOOM })} aria-label="Reset view" title="Reset view (50%)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7" /></svg></button>
         </div>
         {!board.placements.length && !board.strokes.length && <p className="board-empty">Add a note or image.</p>}
         <div className="board-world" style={{ transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})` }}>

@@ -102,7 +102,11 @@ export function BoardView() {
         className={`board-surface${dragOver ? " is-drop-target" : ""}${gesture.panning ? " is-panning" : ""}`}
         tabIndex={0}
         aria-label="Board surface"
-        style={{ backgroundSize: `${24 * viewport.zoom}px ${24 * viewport.zoom}px`, backgroundPosition: `${viewport.x}px ${viewport.y}px` }}
+        style={{
+          backgroundImage: "radial-gradient(circle, var(--border) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+          backgroundPosition: `${viewport.x}px ${viewport.y}px`,
+        }}
         {...gesture.handlers}
         onPointerDownCapture={(event) => {
           if (event.button !== 1 || (event.target instanceof Element && event.target.closest("[data-board-overlay]"))) return;

@@ -5,6 +5,7 @@ import type { Editor } from "@tiptap/core";
 import type { SelectionBookmark, Transaction } from "@tiptap/pm/state";
 import { closeHistory } from "@tiptap/pm/history";
 import { saveImage, validateImage } from "../../features/images/images-db";
+import { insertNoteImages } from "../../features/images/image-row-utils";
 
 export function InsertImageButton({ editor, onPrepare }: { editor: Editor | null; onPrepare?: () => boolean }) {
   const currentEditor = useRef(editor);
@@ -56,10 +57,7 @@ export function InsertImageButton({ editor, onPrepare }: { editor: Editor | null
             tr.setSelection(selection);
             return true;
           })
-          .insertContent([
-            { type: "noteImage", attrs: { imageId, alt: file.name } },
-            { type: "paragraph" },
-          ])
+          .command(({ tr }) => insertNoteImages(tr, [editor.schema.nodes.noteImage.create({ imageId, alt: file.name })]))
           .command(({ tr }) => {
             tr.setStoredMarks(marks);
             return true;

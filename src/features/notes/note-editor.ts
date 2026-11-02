@@ -4,6 +4,7 @@ import { Color, FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-s
 import { NoteImageExtension } from "../images/note-image-extension";
 import { NoteDrawingExtension } from "../drawings/note-drawing-extension";
 import { ListMarkers } from "./list-markers";
+import { ImageRowExtension } from "../images/image-row-extension";
 
 export function createNoteExtensions() {
   return [
@@ -25,6 +26,7 @@ export function createNoteExtensions() {
     Color,
     ListMarkers,
     NoteImageExtension,
+    ImageRowExtension,
     NoteDrawingExtension,
   ];
 }

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import type { DragEvent, RefObject } from "react";
 import type { Editor } from "@tiptap/core";
+import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Selection, type Transaction } from "@tiptap/pm/state";
 import { closeHistory } from "@tiptap/pm/history";
 import { isFileDrop } from "../features/images/file-drop";
@@ -8,6 +9,7 @@ import { saveImage, validateImage } from "../features/images/images-db";
 import { trackImageImport } from "../features/storage/image-imports";
 import { useNativeImageDrop } from "./use-native-image-drop";
 import type { ImageDrop } from "../features/images/native-file-drop";
+import { findImageRowTarget, insertNoteImages } from "../features/images/image-row-utils";
 
 export function useNoteImageDrop(editor: Editor | null, target: RefObject<HTMLElement | null>) {
   const busy = useRef(false);
@@ -23,28 +25,33 @@ export function useNoteImageDrop(editor: Editor | null, target: RefObject<HTMLEl
   const importImages = ({ loadFiles, x, y }: ImageDrop) => {
     if (!editor || editor.isDestroyed || !editor.isEditable || busy.current) return;
     const position = editor.view.posAtCoords({ left: x, top: y })?.pos ?? editor.state.doc.content.size;
+    let imageTarget = findImageRowTarget(editor.view, x, y);
     let bookmark = Selection.near(editor.state.doc.resolve(position)).getBookmark();
     const mapPosition = ({ transaction }: { transaction: Transaction }) => {
       bookmark = bookmark.map(transaction.mapping);
+      if (imageTarget) {
+        const mapped = transaction.mapping.mapResult(imageTarget.position);
+        imageTarget = mapped.deleted ? undefined : { ...imageTarget, position: mapped.pos };
+      }
     };
     editor.on("transaction", mapPosition);
     busy.current = true;
     setError("");
     void trackImageImport(async () => {
       const files = await loadFiles();
-      const content = [];
+      const content: ProseMirrorNode[] = [];
       for (const file of files) {
         await validateImage(file);
         if (editor.isDestroyed || !editor.isEditable) return;
         const imageId = await saveImage(file);
         if (editor.isDestroyed || !editor.isEditable) return;
-        content.push({ type: "noteImage", attrs: { imageId, alt: file.name } }, { type: "paragraph" });
+        content.push(editor.schema.nodes.noteImage.create({ imageId, alt: file.name }));
       }
       const inserted = editor.chain().command(({ tr }) => {
         closeHistory(tr);
         tr.setSelection(bookmark.resolve(tr.doc));
         return true;
-      }).insertContent(content).focus().run();
+      }).command(({ tr }) => insertNoteImages(tr, content, imageTarget)).focus().run();
       if (!inserted) throw new Error("Could not insert image.");
       editor.view.dispatch(closeHistory(editor.state.tr));
     }).catch((cause: unknown) => {

@@ -122,6 +122,28 @@
   font-size: var(--list-marker-size, 16px);
 }
 
+.note-image-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+  white-space: normal;
+}
+
+.node-noteImage {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.note-image-row > .node-noteImage {
+  flex: 0 0 auto;
+}
+
+.note-image-row .note-image {
+  margin-block: 0;
+}
+
 .note-image {
   position: relative;
   width: fit-content;
@@ -141,7 +163,12 @@
   top: 0.5rem;
   right: 0.5rem;
   z-index: 1;
-  padding: 0.25rem 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: 0.25rem;
   background: var(--surface);
@@ -151,6 +178,11 @@
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
+}
+
+.note-image-remove:hover {
+  background: var(--surface-hover);
+  color: var(--color-red-500);
 }
 
 .note-image:hover .note-image-remove,

@@ -47,7 +47,7 @@ export function useImageResize(
     if (event.button !== 0 || !editor.isEditable || session.current) return;
 
     const image = event.currentTarget.closest(".note-image");
-    const parent = image?.parentElement;
+    const parent = image?.closest(".note-image-row") ?? editor.view.dom;
     if (!(image instanceof HTMLElement) || !parent) return;
 
     const bounds = image.getBoundingClientRect();

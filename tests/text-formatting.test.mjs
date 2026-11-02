@@ -16,6 +16,7 @@ runInNewContext(ts.transpileModule(source, {
   exports,
   require(name) {
     if (name.startsWith("@tiptap/")) return require(name);
+    if (name.includes("image-row-extension")) return { ImageRowExtension: Extension.create({ name: "rowFixture" }) };
     if (name.includes("note-image-extension")) return { NoteImageExtension: Extension.create({ name: "imageFixture" }) };
     if (name.includes("note-drawing-extension")) return { NoteDrawingExtension: Extension.create({ name: "drawingFixture" }) };
     if (name.includes("list-markers")) return { ListMarkers: Extension.create({ name: "markersFixture" }) };

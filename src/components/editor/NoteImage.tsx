@@ -2,6 +2,7 @@ import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
 import { closeHistory } from "@tiptap/pm/history";
 import { useStoredImage } from "../../hooks/use-stored-image";
 import { useImageResize, type ImageCorner } from "../../hooks/use-image-resize";
+import { TrashIcon } from "../ui/TrashIcon";
 
 const CORNERS: ImageCorner[] = ["top-left", "top-right", "bottom-left", "bottom-right"];
 
@@ -23,6 +24,8 @@ export function NoteImage({ node, selected, editor, deleteNode, updateAttributes
         <button
           type="button"
           className="note-image-remove"
+          aria-label="Remove image"
+          title="Remove image"
           draggable={false}
           onMouseDown={(event) => {
             event.preventDefault();
@@ -35,7 +38,7 @@ export function NoteImage({ node, selected, editor, deleteNode, updateAttributes
             editor.commands.focus();
           }}
         >
-          Remove image
+          <TrashIcon />
         </button>
       )}
       {editor.isEditable && selected && source && !failed && CORNERS.map((corner) => (

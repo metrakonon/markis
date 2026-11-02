@@ -2,6 +2,7 @@ mod file_drop;
 mod lifecycle;
 mod storage;
 mod storage_commands;
+mod web_links;
 
 use tauri::Manager;
 
@@ -21,6 +22,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            web_links::open_web_link,
             lifecycle::enable_close_guard,
             lifecycle::finish_close,
             storage_commands::load_documents,

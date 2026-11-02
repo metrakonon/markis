@@ -50,6 +50,44 @@
   margin: 0;
 }
 
+.markis-editor a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.note-youtube {
+  position: relative;
+  margin: 1rem 0;
+}
+
+.note-youtube.is-selected {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.note-youtube-player {
+  display: block;
+  width: 100%;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+.note-youtube-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0 0 0.25rem auto;
+  border-radius: 0.375rem;
+  background: var(--muted);
+  color: var(--foreground);
+  cursor: pointer;
+}
+
 .note-drawing-layer {
   position: absolute;
   inset: 0;

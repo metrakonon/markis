@@ -4,12 +4,14 @@ import { createNoteExtensions, getNoteText } from "../features/notes/note-editor
 import { activeEditorNoteIdAtom } from "../store/editor-atoms";
 import { writingStyleAtom } from "../store/writing-style-atoms";
 import { PersistentWritingStyle } from "../features/notes/writing-style";
+import { useTranslation } from "./use-translation";
 import {
   notesAtom,
   updateNoteAtom,
 } from "../store/note-atoms";
 
 export function useNoteEditor() {
+  const t = useTranslation();
   const store = useStore();
   const notes = useAtomValue(notesAtom);
   const noteId = useAtomValue(activeEditorNoteIdAtom);
@@ -30,7 +32,7 @@ export function useNoteEditor() {
       editorProps: {
         attributes: {
           role: "textbox",
-          "aria-label": "Note content",
+          "aria-label": t("Note content"),
           "aria-multiline": "true",
           class: "markis-editor",
         },

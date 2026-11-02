@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useRef } from "react";
 import { EditorContent, useCurrentEditor } from "@tiptap/react";
 import { useAtomValue, useSetAtom } from "jotai";
@@ -10,6 +11,7 @@ import { HomeScreen } from "./HomeScreen";
 import { useNoteImageDrop } from "../../hooks/use-note-image-drop";
 
 export function MainContent() {
+  const t = useTranslation();
   const originBoard = useAtomValue(noteOriginBoardAtom);
   const returnToBoard = useSetAtom(returnToBoardAtom);
   const notes = useAtomValue(notesAtom);
@@ -54,14 +56,14 @@ export function MainContent() {
 
   return (
     <main ref={dropTarget} className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background" {...imageDrop.handlers}>
-      {imageDrop.error && <p role="alert" className="px-4 py-2 text-sm">{imageDrop.error}</p>}
+      {imageDrop.error && <p role="alert" className="px-4 py-2 text-sm">{t(imageDrop.error)}</p>}
       {originBoard && <div className="px-4 pt-3">
-        <button type="button" onClick={() => returnToBoard()} title={`Return to ${originBoard.title}`} className="max-w-full cursor-pointer truncate rounded-md px-2 py-1 text-sm text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
+        <button type="button" onClick={() => returnToBoard()} title={`${t("Return to")} ${originBoard.title}`} className="max-w-full cursor-pointer truncate rounded-md px-2 py-1 text-sm text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
           ← {originBoard.title}
         </button>
       </div>}
       <div className="note-layout">
-        <article aria-label="Note" className="note-card">
+        <article aria-label={t("Note")} className="note-card">
           <div className="note-title-section">
             <NoteTitle note={selectedNote} />
           </div>

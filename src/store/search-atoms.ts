@@ -9,6 +9,8 @@ import { activePanelAtom, vaultRevealGroupIdAtom } from "./layout-atoms";
 import { notesAtom, notesReadyAtom, selectedNoteIdAtom } from "./note-atoms";
 import { boardsAtom, boardsReadyAtom } from "./board-library-atoms";
 import { selectBoardAtom } from "./board-atoms";
+import { languageAtom } from "./language-atoms";
+import { translate } from "../features/language/translations";
 
 export const searchQueryAtom = atom("");
 
@@ -16,9 +18,14 @@ export const searchReadyAtom = atom(
   (get) => get(notesReadyAtom) && get(groupsReadyAtom) && get(boardsReadyAtom),
 );
 
-export const searchResultsAtom = atom((get) =>
-  searchVault(get(searchQueryAtom), get(notesAtom), get(groupsAtom), get(boardsAtom)),
-);
+export const searchResultsAtom = atom((get) => {
+  const language = get(languageAtom);
+  return searchVault(get(searchQueryAtom), get(notesAtom), get(groupsAtom), get(boardsAtom), {
+    vault: translate("Vault", language),
+    untitledNote: translate("Untitled Note", language),
+    untitledBoard: translate("Untitled Board", language),
+  });
+});
 
 export const openSearchResultAtom = atom(
   null,

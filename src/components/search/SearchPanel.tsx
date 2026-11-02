@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { Fragment, useRef } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { createSearchPattern } from "../../features/search/search-utils";
@@ -53,19 +54,20 @@ function ResultSection({
   results: SearchResult[];
   query: string;
 }) {
+  const t = useTranslation();
   const openResult = useSetAtom(openSearchResultAtom);
   const selectedNoteId = useAtomValue(selectedNoteIdAtom);
   const selectedBoardId = useAtomValue(selectedBoardIdAtom);
   const activeDocument = useAtomValue(activeDocumentAtom);
 
   return (
-    <section aria-label={`${title} results`} className="py-2">
+    <section aria-label={t("{title} results", { title: t(title) })} className="py-2">
       <h3 className="px-3 py-2 text-xs font-semibold text-muted">
-        {title} ({results.length})
+        {t(title)} ({results.length})
       </h3>
 
       {results.length === 0 ? (
-        <p className="px-3 pb-2 text-xs text-muted">No matches.</p>
+        <p className="px-3 pb-2 text-xs text-muted">{t("No matches.")}</p>
       ) : (
         <ul className="space-y-1 px-2">
           {results.map((result) => {
@@ -79,14 +81,14 @@ function ResultSection({
                   type="button"
                   onClick={() => openResult(result)}
                   title={`${
-                    result.kind === "group" ? "Reveal group" : result.kind === "board" ? "Open board" : "Open note"
+                    t(result.kind === "group" ? "Reveal group" : result.kind === "board" ? "Open board" : "Open note")
                   }: ${result.path} / ${result.title}`}
                   className={`w-full cursor-pointer rounded-md px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-primary ${
                     selected ? "bg-primary/10" : "hover:bg-surface-hover"
                   }`}
                 >
                   <span className="block text-xs text-muted">
-                    {result.kind === "group" ? "Group" : result.kind === "board" ? "Board" : "Note"}
+                    {result.kind === "group" ? t("Group") : result.kind === "board" ? t("Board") : t("Note")}
                   </span>
 
                   <span className="block truncate text-sm font-medium text-foreground">
@@ -113,6 +115,7 @@ function ResultSection({
 }
 
 export function SearchPanel() {
+  const t = useTranslation();
   const [query, setQuery] = useAtom(searchQueryAtom);
   const ready = useAtomValue(searchReadyAtom);
   const { names, content } = useAtomValue(searchResultsAtom);
@@ -147,8 +150,8 @@ export function SearchPanel() {
             <input
               ref={inputRef}
               type="text"
-              aria-label="Search note, board, and group names, and note content"
-              placeholder="Search Vault..."
+              aria-label={t("Search note, board, and group names, and note content")}
+              placeholder={t("Search Vault...")}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
@@ -162,7 +165,7 @@ export function SearchPanel() {
             {query && (
               <button
                 type="button"
-                aria-label="Clear search"
+                aria-label={t("Clear search")}
                 onClick={clearSearch}
                 className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
               >
@@ -176,8 +179,8 @@ export function SearchPanel() {
         {searching && (
           <p role="status" className="mt-2 text-xs text-muted">
             {!ready
-              ? "Loading your Vault..."
-              : `${names.length} name matches · ${content.length} notes with matching text`}
+              ? t("Loading your Vault...")
+              : t("{names} name matches · {notes} notes with matching text", { names: names.length, notes: content.length })}
           </p>
         )}
       </div>
@@ -185,9 +188,9 @@ export function SearchPanel() {
       {searching ? (
         ready && (
           <div className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
-            <ResultSection title="Names" results={names} query={trimmed} />
+            <ResultSection title={t("Names")} results={names} query={trimmed} />
 
-            <ResultSection title="Content" results={content} query={trimmed} />
+            <ResultSection title={t("Content")} results={content} query={trimmed} />
           </div>
         )
       ) : (

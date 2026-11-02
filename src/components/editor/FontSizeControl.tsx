@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useRef, useState } from "react";
 import type { Editor } from "@tiptap/core";
 import { useAtomValue, useSetAtom } from "jotai";
@@ -7,6 +8,7 @@ import { FONT_SIZE_PRESETS, parseFontSize } from "../../features/notes/font-size
 import { writingStyleAtom } from "../../store/writing-style-atoms";
 
 export function FontSizeControl({ editor, bodySize }: { editor: Editor; bodySize: string }) {
+  const t = useTranslation();
   const noteId = useAtomValue(activeEditorNoteIdAtom);
   const notes = useAtomValue(notesAtom);
   const updateNote = useSetAtom(updateNoteAtom);
@@ -51,16 +53,16 @@ export function FontSizeControl({ editor, bodySize }: { editor: Editor; bodySize
 
   return (
     <select
-      aria-label="Font size"
-      title={target === "title" ? "Title size" : "Font size"}
+      aria-label={t("Font size")}
+      title={t(target === "title" ? "Title size" : "Font size")}
       value={size}
       onChange={(event) => {
         if (commit(event.currentTarget.value)) restoreFocus();
       }}
       className="h-8 w-20 cursor-pointer rounded-md border border-border bg-background px-2 text-xs text-foreground outline-none focus-visible:border-primary"
     >
-      {FONT_SIZE_PRESETS.map((size) => <option key={size} value={size}>{size} px</option>)}
-      {!FONT_SIZE_PRESETS.includes(size) && <option value={size}>{size} px</option>}
+      {FONT_SIZE_PRESETS.map((size) => <option key={size} value={size}>{size} {t("px")}</option>)}
+      {!FONT_SIZE_PRESETS.includes(size) && <option value={size}>{size} {t("px")}</option>}
     </select>
   );
 }

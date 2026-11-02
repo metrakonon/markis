@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import type { Board } from "../../features/boards/types";
 import type { Note } from "../../features/notes/types";
 import type { EditingItem, ExplorerActions, ExplorerItem } from "../../features/explorer/types";
@@ -16,11 +17,12 @@ type ExplorerDocumentsProps = {
 };
 
 export function ExplorerDocuments({ boards, notes, level, selectedBoardId, selectedNoteId, editingItem, draggedItem, actions }: ExplorerDocumentsProps) {
+  const t = useTranslation();
   const showLabels = boards.length > 0 && notes.length > 0;
   const labelStyle = { paddingLeft: level * 14 + 12 };
 
   return <>
-    {showLabels && <div style={labelStyle} className="pt-3 pb-1 text-xs font-medium text-muted">Boards</div>}
+    {showLabels && <div style={labelStyle} className="pt-3 pb-1 text-xs font-medium text-muted">{t("Boards")}</div>}
     {boards.map((board) => <BoardItem
       key={board.id}
       board={board}
@@ -30,7 +32,7 @@ export function ExplorerDocuments({ boards, notes, level, selectedBoardId, selec
       dragging={draggedItem?.type === "board" && draggedItem.id === board.id}
       actions={actions}
     />)}
-    {showLabels && <div style={labelStyle} className="pt-3 pb-1 text-xs font-medium text-muted">Notes</div>}
+    {showLabels && <div style={labelStyle} className="pt-3 pb-1 text-xs font-medium text-muted">{t("Notes")}</div>}
     {notes.map((note) => <NoteItem
       key={note.id}
       note={note}

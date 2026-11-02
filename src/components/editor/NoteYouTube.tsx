@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useState } from "react";
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
 import { getYouTubeVideo } from "../../features/notes/youtube-utils";
@@ -6,6 +7,7 @@ import { TrashIcon } from "../ui/TrashIcon";
 import { isDesktop } from "../../features/storage/desktop-storage";
 
 export function NoteYouTube({ node, editor, selected, deleteNode }: ReactNodeViewProps) {
+  const t = useTranslation();
   const [online, setOnline] = useState(() => navigator.onLine);
   const video = getYouTubeVideo(node.attrs.url);
 
@@ -26,14 +28,14 @@ export function NoteYouTube({ node, editor, selected, deleteNode }: ReactNodeVie
       {editor.isEditable && <button
         type="button"
         className="note-youtube-remove"
-        aria-label={isDesktop ? "Remove link" : "Remove video"}
-        title={isDesktop ? "Remove link" : "Remove video"}
+        aria-label={t(isDesktop ? "Remove link" : "Remove video")}
+        title={t(isDesktop ? "Remove link" : "Remove video")}
         onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); }}
         onClick={(event) => { event.stopPropagation(); deleteNode(); editor.commands.focus(); }}
       ><TrashIcon /></button>}
       {!isDesktop && online && video ? <iframe
         src={video.embed}
-        title="YouTube video"
+        title={t("YouTube video")}
         className="note-youtube-player"
         loading="lazy"
         referrerPolicy="strict-origin-when-cross-origin"

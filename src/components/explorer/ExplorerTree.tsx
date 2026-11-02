@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { useAtomValue } from "jotai";
@@ -19,6 +20,7 @@ type BackgroundMenu = {
 };
 
 export function ExplorerTree() {
+  const t = useTranslation();
   const activePanel = useAtomValue(activePanelAtom);
   const vaultRevealGroupId = useAtomValue(vaultRevealGroupIdAtom);
 
@@ -184,14 +186,13 @@ export function ExplorerTree() {
         }`}
       >
         <span className="min-w-0 flex-1 px-1 text-xs font-semibold tracking-wide text-foreground">
-          MY VAULT
-        </span>
+          {t("MY VAULT")}</span>
 
         <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
-            title="New Note"
-            aria-label="New Note"
+            title={t("New Note")}
+            aria-label={t("New Note")}
             onClick={() => actions.createNote(rootId)}
             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground"
           >
@@ -212,8 +213,8 @@ export function ExplorerTree() {
 
           <button
             type="button"
-            title="New Board"
-            aria-label="New Board"
+            title={t("New Board")}
+            aria-label={t("New Board")}
             disabled={!boardsReady}
             onClick={() => actions.createBoard(rootId)}
             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground disabled:cursor-default disabled:opacity-40"
@@ -223,8 +224,8 @@ export function ExplorerTree() {
 
           <button
             type="button"
-            title="New Group"
-            aria-label="New Group"
+            title={t("New Group")}
+            aria-label={t("New Group")}
             onClick={() => actions.createGroup(rootId)}
             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground"
           >
@@ -280,7 +281,7 @@ export function ExplorerTree() {
           actions={actions}
         />
 
-        {boardError && <p role="alert" className="px-3 py-2 text-xs text-muted">{boardError}</p>}
+        {boardError && <p role="alert" className="px-3 py-2 text-xs text-muted">{t(boardError)}</p>}
 
         {rootGroups.length === 0 && rootNotes.length === 0 && rootBoards.length === 0 && (
           <div className="px-3 py-3 text-xs text-muted">#notehere</div>

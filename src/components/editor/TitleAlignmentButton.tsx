@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useAtomValue, useSetAtom } from "jotai";
 import type { NoteTitleAlignment } from "../../features/notes/types";
 import {
@@ -28,6 +29,7 @@ const ALIGNMENTS: Record<
 };
 
 export function TitleAlignmentButton() {
+  const t = useTranslation();
   const notes = useAtomValue(notesAtom);
   const noteId = useAtomValue(activeEditorNoteIdAtom);
   const updateNote = useSetAtom(updateNoteAtom);
@@ -44,8 +46,8 @@ export function TitleAlignmentButton() {
   return (
     <button
       type="button"
-      aria-label={`Title alignment: ${current.label}. ${action}`}
-      title={action}
+      aria-label={`${t("Title alignment")}: ${t(current.label)}. ${t(action)}`}
+      title={t(action)}
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => updateNote(note.id, { titleAlignment: current.next })}
       className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"

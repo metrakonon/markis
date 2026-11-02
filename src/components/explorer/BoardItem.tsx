@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import type { Board } from "../../features/boards/types";
 import type { ExplorerActions } from "../../features/explorer/types";
 import { InlineNameInput } from "./InlineNameInput";
@@ -11,6 +12,7 @@ export function BoardItem({ board, level, selected, editing, dragging, actions }
   dragging: boolean;
   actions: ExplorerActions;
 }) {
+  const t = useTranslation();
   return (
     <div
       data-delete-type="board"
@@ -38,9 +40,9 @@ export function BoardItem({ board, level, selected, editing, dragging, actions }
             actions.rename(board.id, "board");
           }
         }}
-        title={board.title || "Untitled Board"}
+        title={board.title || t("Untitled Board")}
         className={`min-w-0 flex-1 cursor-grab truncate px-2 py-2 text-left text-sm active:cursor-grabbing ${selected ? "text-foreground" : "text-muted hover:text-foreground"}`}
-      >{board.title || "Untitled Board"}</button>}
+      >{board.title || t("Untitled Board")}</button>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export function ToolbarPopover({ label, trigger, className, width, role = "dialog", children }: Props) {
+  const t = useTranslation();
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ left: 0, top: 0 });
   const button = useRef<HTMLButtonElement>(null);
@@ -59,8 +61,8 @@ export function ToolbarPopover({ label, trigger, className, width, role = "dialo
       <button
         ref={button}
         type="button"
-        aria-label={label}
-        title={label}
+        aria-label={t(label)}
+        title={t(label)}
         aria-haspopup={role}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -84,7 +86,7 @@ export function ToolbarPopover({ label, trigger, className, width, role = "dialo
           ref={panel}
           id={id}
           role={role}
-          aria-label={label}
+          aria-label={t(label)}
           style={{ ...position, position: "fixed", width, maxWidth: "calc(100vw - 16px)", maxHeight: "calc(100dvh - 16px)" }}
           className="z-50 overflow-y-auto rounded-lg border border-border bg-surface p-1 text-foreground shadow-xl"
           onKeyDown={(event) => {

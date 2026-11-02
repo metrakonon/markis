@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import type { CSSProperties, PointerEvent } from "react";
 import type { BoardPlacement, ImagePlacement } from "../../features/boards/types";
 import { changePlacement } from "../../features/boards/board-utils";
@@ -15,6 +16,7 @@ type BoardImageProps = {
 };
 
 export function BoardImage({ placement, selected, zoom, onSelect, onRemove, onStart, onChange }: BoardImageProps) {
+  const t = useTranslation();
   const { source, failed, markFailed } = useStoredImage(placement.imageId);
 
   return (
@@ -22,7 +24,7 @@ export function BoardImage({ placement, selected, zoom, onSelect, onRemove, onSt
       className={`board-image${selected ? " is-selected" : ""}`}
       style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, "--board-control-scale": 1 / zoom } as CSSProperties}
       tabIndex={0}
-      aria-label={placement.alt || "Image"}
+      aria-label={placement.alt || t("Image")}
       onFocus={onSelect}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
@@ -45,14 +47,14 @@ export function BoardImage({ placement, selected, zoom, onSelect, onRemove, onSt
         onChange(changePlacement(placement, direction[0] * step, direction[1] * step, 1, false));
       }}
     >
-      {source && !failed ? <img src={source} alt={placement.alt} draggable={false} onError={markFailed} /> : <span role="status">{failed ? "Image unavailable" : "Loading image…"}</span>}
+      {source && !failed ? <img src={source} alt={placement.alt} draggable={false} onError={markFailed} /> : <span role="status">{failed ? t("Image unavailable") : t("Loading image…")}</span>}
       {selected && <>
-        <button type="button" className="board-image-remove" aria-label="Remove from board" title="Remove from board" onPointerDown={(event) => event.stopPropagation()} onClick={onRemove}><TrashIcon /></button>
+        <button type="button" className="board-image-remove" aria-label={t("Remove from board")} title={t("Remove from board")} onPointerDown={(event) => event.stopPropagation()} onClick={onRemove}><TrashIcon /></button>
         <button
           type="button"
           className="board-note-resize board-note-resize-se"
-          aria-label="Resize image"
-          title="Resize image"
+          aria-label={t("Resize image")}
+          title={t("Resize image")}
           onPointerDown={(event) => onStart(event, placement, true)}
           onKeyDown={(event) => {
             const directions: Record<string, [number, number]> = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] };

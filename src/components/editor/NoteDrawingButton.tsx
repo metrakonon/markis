@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Editor } from "@tiptap/core";
@@ -8,6 +9,7 @@ import { DrawingToolIcon } from "../drawing/DrawingToolIcon";
 import { DrawingTools } from "../drawing/DrawingTools";
 
 export function NoteDrawingButton({ editor }: { editor: Editor }) {
+  const t = useTranslation();
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const [tool, setTool] = useAtom(noteDrawingToolAtom);
@@ -31,7 +33,7 @@ export function NoteDrawingButton({ editor }: { editor: Editor }) {
 
   return (
     <>
-      <button ref={button} type="button" aria-label="Draw on note" title="Draw on note" aria-pressed={open} aria-expanded={open} aria-controls={open ? "note-drawing-tools" : undefined}
+      <button ref={button} type="button" aria-label={t("Draw on note")} title={t("Draw on note")} aria-pressed={open} aria-expanded={open} aria-controls={open ? "note-drawing-tools" : undefined}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
           const bounds = button.current?.getBoundingClientRect();

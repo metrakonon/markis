@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Note } from "../../features/notes/types";
@@ -16,6 +17,7 @@ type BoardNoteSearchProps = {
 };
 
 export function BoardNoteSearch({ x, y, notes, groups, compact, onAdd, onClose }: BoardNoteSearchProps) {
+  const t = useTranslation();
   const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
@@ -51,27 +53,27 @@ export function BoardNoteSearch({ x, y, notes, groups, compact, onAdd, onClose }
     <div
       ref={panel}
       role="dialog"
-      aria-label="Existing note"
+      aria-label={t("Existing note")}
       className="board-note-search"
       style={{ width: `min(${width}px, calc(100vw - 1rem))`, left: Math.max(8, Math.min(x, window.innerWidth - width - 8)), top: Math.max(8, Math.min(y, window.innerHeight - height - 8)) }}
       onContextMenu={(event) => event.preventDefault()}
     >
       <div className="board-note-search-input">
-        <input ref={input} aria-label="Search existing notes" placeholder="Search..." value={query} onChange={(event) => {
+        <input ref={input} aria-label={t("Search existing notes")} placeholder={t("Search...")} value={query} onChange={(event) => {
           setQuery(event.target.value);
           setScrollTop(0);
           if (results.current) results.current.scrollTop = 0;
         }} />
-        <button type="button" aria-label="Close note search" onClick={onClose}>×</button>
+        <button type="button" aria-label={t("Close note search")} onClick={onClose}>×</button>
       </div>
       <div ref={results} className="board-note-results" style={{ height: resultsHeight || undefined }} onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}>
         <div style={{ paddingTop: resultWindow.paddingTop, paddingBottom: resultWindow.paddingBottom }}>
         {rows.map((note) => <button type="button" key={note.id} onClick={() => onAdd(note.id)}>
-          <span>{note.title || "Untitled"}</span>
-          <span className="board-note-path">{["Vault", ...getGroupPath(note.parentGroupId, groups).map((group) => group.name)].join(" / ")}</span>
+          <span>{note.title || t("Untitled")}</span>
+          <span className="board-note-path">{[t("Vault"), ...getGroupPath(note.parentGroupId, groups).map((group) => group.name)].join(" / ")}</span>
         </button>)}
         </div>
-        {!matches.notes.length && <p>{notes.length ? "No matches." : "No notes yet."}</p>}
+        {!matches.notes.length && <p>{notes.length ? t("No matches.") : t("No notes yet.")}</p>}
       </div>
     </div>, document.body,
   );

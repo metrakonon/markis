@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useState, type ReactNode } from "react";
 import { useSetAtom } from "jotai";
 import type { BoardStroke, BoardViewport, DrawingTool } from "../../features/boards/types";
@@ -9,6 +10,7 @@ import { BoardDrawingTools } from "./BoardDrawingTools";
 type Props = { children?: ReactNode; strokes: BoardStroke[]; viewport: BoardViewport; onActivate: () => void };
 
 export function BoardDrawing({ strokes, viewport, onActivate, children }: Props) {
+  const t = useTranslation();
   const [tool, setTool] = useState<DrawingTool>("select");
   const [color, setColor] = useState("#8b5cf6");
   const [width, setWidth] = useState(3);
@@ -34,7 +36,7 @@ export function BoardDrawing({ strokes, viewport, onActivate, children }: Props)
         drawing.cancel(); setTool(value); setSelected(null);
         if (value !== "select") onActivate();
       }} onColorChange={setColor} onWidthChange={setWidth} />
-      <svg className={`board-drawing-layer${tool !== "select" ? " is-drawing" : ""}`} aria-label="Board drawings" tabIndex={0}
+      <svg className={`board-drawing-layer${tool !== "select" ? " is-drawing" : ""}`} aria-label={t("Board drawings")} tabIndex={0}
         data-board-overlay={drawing.busy ? "true" : undefined}
         onPointerDown={(event) => {
           if (tool === "select" || event.button !== 0) return;
@@ -49,7 +51,7 @@ export function BoardDrawing({ strokes, viewport, onActivate, children }: Props)
             {activeSelection === stroke.id && <path d={drawingPath(stroke)} stroke="var(--primary)" strokeWidth={stroke.width + 6 / viewport.zoom} opacity={0.3} />}
             <path d={drawingPath(stroke)} stroke={drawing.erased.has(stroke.id) ? "var(--muted)" : stroke.color} strokeWidth={stroke.width} />
             <path className={tool === "select" ? "board-stroke-hit" : undefined} d={drawingPath(stroke)} stroke="transparent"
-              strokeWidth={Math.max(stroke.width, 14 / viewport.zoom)} tabIndex={tool === "select" ? 0 : -1} role="button" aria-label="Select stroke"
+              strokeWidth={Math.max(stroke.width, 14 / viewport.zoom)} tabIndex={tool === "select" ? 0 : -1} role="button" aria-label={t("Select stroke")}
               onFocus={() => { onActivate(); setSelected(stroke.id); }}
               onPointerDown={(event) => {
                 if (tool !== "select" || event.button !== 0) return;

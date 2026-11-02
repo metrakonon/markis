@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import type { Note } from "../../features/notes/types";
 import type { ExplorerActions } from "../../features/explorer/types";
 import { InlineNameInput } from "./InlineNameInput";
@@ -20,6 +21,7 @@ export function NoteItem({
   dragging,
   actions,
 }: NoteItemProps) {
+  const t = useTranslation();
   return (
     <div
       data-delete-type="note"
@@ -63,12 +65,12 @@ export function NoteItem({
               actions.rename(note.id, "note");
             }
           }}
-          title={note.title || "Untitled Note"}
+          title={note.title || t("Untitled Note")}
           className={`min-w-0 flex-1 cursor-grab truncate px-2 py-2 text-left text-sm active:cursor-grabbing ${
             selected ? "text-foreground" : "text-muted hover:text-foreground"
           }`}
         >
-          {note.title.trim() || "Untitled Note"}
+          {note.title.trim() || t("Untitled Note")}
         </button>
       )}
     </div>

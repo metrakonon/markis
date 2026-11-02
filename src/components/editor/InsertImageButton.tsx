@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { trackImageImport } from "../../features/storage/image-imports";
 import { isDesktopClosing } from "../../features/storage/desktop-close";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -8,6 +9,7 @@ import { saveImage, validateImage } from "../../features/images/images-db";
 import { insertNoteImages } from "../../features/images/image-row-utils";
 
 export function InsertImageButton({ editor, onPrepare }: { editor: Editor | null; onPrepare?: () => boolean }) {
+  const t = useTranslation();
   const currentEditor = useRef(editor);
   const insertionEditor = useRef<Editor | null>(null);
 
@@ -86,7 +88,7 @@ export function InsertImageButton({ editor, onPrepare }: { editor: Editor | null
         type="file"
         accept="image/png,image/jpeg,image/webp"
         className="hidden"
-        aria-label="Choose image"
+        aria-label={t("Choose image")}
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = "";
@@ -95,8 +97,8 @@ export function InsertImageButton({ editor, onPrepare }: { editor: Editor | null
       />
       <button
         type="button"
-        aria-label="Insert image"
-        title="Insert image"
+        aria-label={t("Insert image")}
+        title={t("Insert image")}
         disabled={pending}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
@@ -131,7 +133,7 @@ export function InsertImageButton({ editor, onPrepare }: { editor: Editor | null
           role="alert"
           className="absolute top-full right-0 z-50 mt-2 w-64 rounded-md border border-border bg-surface p-3 text-sm text-foreground shadow-md"
         >
-          {error}
+          {t(error)}
         </div>
       )}
     </div>

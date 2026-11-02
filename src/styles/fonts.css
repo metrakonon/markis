@@ -38,6 +38,6 @@
 @import "@fontsource/ibm-plex-mono/400-italic.css";
 @import "@fontsource/ibm-plex-mono/700-italic.css";
 
-.tiptap[aria-label="Note content"] {
+.tiptap.markis-editor {
   font-family: "Inter", sans-serif;
 }

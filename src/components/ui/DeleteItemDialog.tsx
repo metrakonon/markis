@@ -1,5 +1,6 @@
 import type { ExplorerItem } from "../../features/explorer/types";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { useTranslation } from "../../hooks/use-translation";
 
 type Props = {
   item: ExplorerItem | null;
@@ -9,13 +10,15 @@ type Props = {
 };
 
 export function DeleteItemDialog({ item, name, onConfirm, onCancel }: Props) {
+  const t = useTranslation();
   if (!item) return null;
-  const label = item.type === "group" ? "group" : item.type === "board" ? "board" : "note";
+  const title = t(item.type === "group" ? "Delete group?" : item.type === "board" ? "Delete board?" : "Delete note?");
+  const confirmLabel = t(item.type === "group" ? "Delete group" : item.type === "board" ? "Delete board" : "Delete note");
   const description = item.type === "group"
-    ? `Delete "${name ?? "this group"}" and its nested groups, notes, and boards? This cannot be undone.`
+    ? t('Delete "{name}" and its nested groups, notes, and boards? This cannot be undone.', { name: name ?? t("this group") })
     : item.type === "board"
-      ? `Delete "${name || "Untitled Board"}" and its placements? Original notes are kept. This cannot be undone.`
-      : `Delete "${name || "Untitled Note"}"? This cannot be undone.`;
+      ? t('Delete "{name}" and its placements? Original notes are kept. This cannot be undone.', { name: name || t("Untitled Board") })
+      : t('Delete "{name}"? This cannot be undone.', { name: name || t("Untitled Note") });
 
-  return <ConfirmDialog title={`Delete ${label}?`} description={description} confirmLabel={`Delete ${label}`} onConfirm={onConfirm} onCancel={onCancel} />;
+  return <ConfirmDialog title={title} description={description} confirmLabel={confirmLabel} onConfirm={onConfirm} onCancel={onCancel} />;
 }

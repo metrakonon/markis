@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import type { Group } from "../../features/groups/types";
 import type { Note } from "../../features/notes/types";
 import type {
@@ -41,6 +42,7 @@ export function GroupItem({
   dropTargetId,
   actions,
 }: GroupItemProps) {
+  const t = useTranslation();
   const expanded = expandedIds.includes(group.id);
   const editing = editingItem?.type === "group" && editingItem.id === group.id;
   const dragging = draggedItem?.type === "group" && draggedItem.id === group.id;
@@ -86,7 +88,7 @@ export function GroupItem({
           onClick={() => actions.toggleGroup(group.id)}
           aria-expanded={expanded}
           aria-label={
-            expanded ? `Collapse ${group.name}` : `Expand ${group.name}`
+            t(expanded ? "Collapse {name}" : "Expand {name}", { name: group.name })
           }
           className="flex h-8 w-4 shrink-0 cursor-pointer items-center justify-center text-xs text-muted"
         >

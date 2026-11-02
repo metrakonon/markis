@@ -1,6 +1,8 @@
+import { useTranslation } from "../../hooks/use-translation";
 import type { Theme } from "../../themes/types";
 
 export function ThemeOption({ theme, selected, onSelect }: { theme: Theme; selected: boolean; onSelect: () => void }) {
+  const t = useTranslation();
   const colors = theme.colors;
   const noteBackground = theme.note.background === "var(--surface)" ? colors.surface : theme.note.background;
 
@@ -19,7 +21,7 @@ export function ThemeOption({ theme, selected, onSelect }: { theme: Theme; selec
           <span className="h-1 w-1/2 rounded" style={{ background: colors.muted }} />
         </span>
       </span>
-      <span className="block text-xs font-medium text-foreground">{theme.name}</span>
+      <span className="block text-xs font-medium text-foreground">{t(theme.name)}</span>
     </button>
   );
 }

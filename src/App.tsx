@@ -8,8 +8,10 @@ import { AppLayout } from "./components/layout/AppLayout";
 import { useBoardPersistence } from "./hooks/use-board-persistence";
 import { useLibraryPersistence } from "./hooks/use-library-persistence";
 import { StorageErrors } from "./components/layout/StorageErrors";
+import { languageAtom } from "./store/language-atoms";
 
 function App() {
+  const language = useAtomValue(languageAtom);
   const closeStatus = useSyncExternalStore(desktopClose.subscribe, desktopClose.getSnapshot);
   useBoardPersistence();
   const theme = useAtomValue(resolvedThemeAtom);
@@ -18,6 +20,10 @@ function App() {
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   return (
     <>

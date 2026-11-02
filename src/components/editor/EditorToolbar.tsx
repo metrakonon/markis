@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import type { ReactNode } from "react";
 import { useAtomValue } from "jotai";
 import { useCurrentEditor, useEditorState } from "@tiptap/react";
@@ -22,11 +23,12 @@ function FormattingButton({
   onClick,
   children,
 }: FormattingButtonProps) {
+  const t = useTranslation();
   return (
     <button
       type="button"
-      aria-label={label}
-      title={label}
+      aria-label={t(label)}
+      title={t(label)}
       aria-pressed={active}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
@@ -42,6 +44,7 @@ function FormattingButton({
 }
 
 export function EditorToolbar() {
+  const t = useTranslation();
   const { editor } = useCurrentEditor();
   const writingStyle = useAtomValue(writingStyleAtom);
 
@@ -86,7 +89,7 @@ export function EditorToolbar() {
   return (
     <div
       role="group"
-      aria-label="Text formatting"
+      aria-label={t("Text formatting")}
       className="flex shrink-0 items-center gap-1"
     >
       <FontFamilyControl key={`font:${editor.instanceId}`} editor={editor} fontFamily={writingStyle.fontFamily || "Inter"} />

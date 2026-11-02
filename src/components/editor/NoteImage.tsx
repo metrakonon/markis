@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
 import { closeHistory } from "@tiptap/pm/history";
 import { useStoredImage } from "../../hooks/use-stored-image";
@@ -7,6 +8,7 @@ import { TrashIcon } from "../ui/TrashIcon";
 const CORNERS: ImageCorner[] = ["top-left", "top-right", "bottom-left", "bottom-right"];
 
 export function NoteImage({ node, selected, editor, deleteNode, updateAttributes }: ReactNodeViewProps) {
+  const t = useTranslation();
   const resize = useImageResize(editor, updateAttributes);
   const imageId = node.attrs.imageId as string;
   const alt = node.attrs.alt as string;
@@ -24,8 +26,8 @@ export function NoteImage({ node, selected, editor, deleteNode, updateAttributes
         <button
           type="button"
           className="note-image-remove"
-          aria-label="Remove image"
-          title="Remove image"
+          aria-label={t("Remove image")}
+          title={t("Remove image")}
           draggable={false}
           onMouseDown={(event) => {
             event.preventDefault();
@@ -46,7 +48,7 @@ export function NoteImage({ node, selected, editor, deleteNode, updateAttributes
           key={corner}
           type="button"
           tabIndex={-1}
-          aria-label={`Resize image from ${corner.replace("-", " ")}`}
+          aria-label={t("Resize image from {corner}", { corner: t(corner.replace("-", " ")) })}
           className={`note-image-resize ${corner}`}
           draggable={false}
           onPointerDown={(event) => resize.start(event, corner)}
@@ -72,7 +74,7 @@ export function NoteImage({ node, selected, editor, deleteNode, updateAttributes
           onError={markFailed}
         />
       ) : (
-        <span role="status">{failed ? "Image unavailable" : "Loading image…"}</span>
+        <span role="status">{failed ? t("Image unavailable") : t("Loading image…")}</span>
       )}
     </NodeViewWrapper>
   );

@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useRef, type KeyboardEvent } from "react";
 import type { Editor } from "@tiptap/core";
 import { useSetAtom } from "jotai";
@@ -12,6 +13,7 @@ const groups = [
 ];
 
 export function FontFamilyControl({ editor, fontFamily }: { editor: Editor; fontFamily: string }) {
+  const t = useTranslation();
   const search = useRef({ value: "", time: 0 });
   const setWritingStyle = useSetAtom(writingStyleAtom);
 
@@ -47,8 +49,8 @@ export function FontFamilyControl({ editor, fontFamily }: { editor: Editor; font
       {(close) => (
         <div onKeyDown={navigate} className="max-h-96 overflow-y-auto">
           {groups.map((group) => (
-            <div key={group.name} role="group" aria-label={group.name}>
-              <div aria-hidden="true" className="px-3 pt-3 pb-1 text-xs font-medium text-muted">{group.name}</div>
+            <div key={group.name} role="group" aria-label={t(group.name)}>
+              <div aria-hidden="true" className="px-3 pt-3 pb-1 text-xs font-medium text-muted">{t(group.name)}</div>
               {group.fonts.map((font) => (
                 <button
                   key={font}

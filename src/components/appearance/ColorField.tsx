@@ -1,17 +1,19 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useState } from "react";
 import { normalizeHexColor } from "../../themes/custom-theme";
 
 export function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (color: string) => void }) {
+  const t = useTranslation();
   const [draft, setDraft] = useState<string | null>(null);
   const color = normalizeHexColor(value)!;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 py-1">
-      <span className="text-xs text-foreground">{label}</span>
+      <span className="text-xs text-foreground">{t(label)}</span>
       <div className="flex items-center gap-2">
         <input
           type="color"
-          aria-label={`${label} color`}
+          aria-label={t("{label} color", { label: t(label) })}
           value={color}
           onChange={(event) => {
             setDraft(null);
@@ -21,7 +23,7 @@ export function ColorField({ label, value, onChange }: { label: string; value: s
         />
         <input
           type="text"
-          aria-label={`${label} hex`}
+          aria-label={t("{label} hex", { label: t(label) })}
           aria-invalid={draft !== null && normalizeHexColor(draft) === null}
           value={draft ?? color}
           spellCheck={false}

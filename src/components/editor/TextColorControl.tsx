@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import type { Editor } from "@tiptap/core";
 import { useSetAtom } from "jotai";
 import { writingStyleAtom } from "../../store/writing-style-atoms";
@@ -19,6 +20,7 @@ const colors = [
 ];
 
 export function TextColorControl({ editor, color }: { editor: Editor; color: string }) {
+  const t = useTranslation();
   const setWritingStyle = useSetAtom(writingStyleAtom);
 
   const applyColor = (color: string | null, focus: boolean) => {
@@ -49,13 +51,13 @@ export function TextColorControl({ editor, color }: { editor: Editor; color: str
     >
       {(close) => (
         <div className="p-2">
-          <div role="group" aria-label="Text color presets" className="grid grid-cols-6 gap-1">
+          <div role="group" aria-label={t("Text color presets")} className="grid grid-cols-6 gap-1">
             {colors.map((preset) => (
               <button
                 key={preset.value}
                 type="button"
-                aria-label={preset.name}
-                title={preset.name}
+                aria-label={t(preset.name)}
+                title={t(preset.name)}
                 aria-pressed={color.toLowerCase() === preset.value}
                 className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-md hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary ${color.toLowerCase() === preset.value ? "ring-2 ring-primary" : ""}`}
                 onMouseDown={(event) => event.preventDefault()}
@@ -69,10 +71,9 @@ export function TextColorControl({ editor, color }: { editor: Editor; color: str
             ))}
           </div>
           <label className="mt-3 flex items-center justify-between gap-3 text-xs text-foreground">
-            Custom
-            <input
+            {t("Custom")}<input
               type="color"
-              aria-label="Custom text color"
+              aria-label={t("Custom text color")}
               value={/^#[\da-f]{6}$/i.test(color) ? color : "#3b82f6"}
               onChange={(event) => {
                 applyColor(event.currentTarget.value, false);
@@ -89,8 +90,7 @@ export function TextColorControl({ editor, color }: { editor: Editor; color: str
               close();
             }}
           >
-            Reset
-          </button>
+            {t("Reset")}</button>
         </div>
       )}
     </ToolbarPopover>

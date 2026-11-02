@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useMemo, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import type { BoardPlacement, BoardViewport, MinimapArea } from "../../features/boards/types";
@@ -12,6 +13,7 @@ export function BoardMinimap({ placements, viewport, size, minimapArea, onNaviga
   minimapArea: MinimapArea;
   onNavigate: (viewport: BoardViewport) => void;
 }) {
+  const t = useTranslation();
   const projection = useMemo(() => minimapProjection(minimapArea), [minimapArea]);
   const [frozen, setFrozen] = useState<Projection | null>(null);
   const session = useRef<{ pointerId: number; projection: Projection } | null>(null);
@@ -41,7 +43,7 @@ export function BoardMinimap({ placements, viewport, size, minimapArea, onNaviga
         viewBox="0 0 180 120"
         role="button"
         tabIndex={0}
-        aria-label="Navigate board minimap"
+        aria-label={t("Navigate board minimap")}
         onPointerDown={(event) => {
           event.stopPropagation();
           if (event.button !== 0) return;

@@ -45,7 +45,7 @@ function createPreview(content: string, index: number, matchLength: number) {
   return `${start > 0 ? "…" : ""}${text}${end < content.length ? "…" : ""}`;
 }
 
-export function searchVault(query: string, notes: Note[], groups: Group[], boards: Board[]) {
+export function searchVault(query: string, notes: Note[], groups: Group[], boards: Board[], labels: { vault: string; untitledNote: string; untitledBoard: string }) {
   const names: SearchResult[] = [];
   const content: SearchResult[] = [];
   const trimmed = query.trim();
@@ -56,7 +56,7 @@ export function searchVault(query: string, notes: Note[], groups: Group[], board
 
   const getPath = (parentId: string | null) =>
     [
-      "Vault",
+      labels.vault,
       ...getGroupPath(parentId, groups).map((group) => group.name),
     ].join(" / ");
 
@@ -75,7 +75,7 @@ export function searchVault(query: string, notes: Note[], groups: Group[], board
     const result: SearchResult = {
       id: note.id,
       kind: "note",
-      title: note.title || "Untitled Note",
+      title: note.title || labels.untitledNote,
       path: getPath(note.parentGroupId),
     };
 
@@ -94,7 +94,7 @@ export function searchVault(query: string, notes: Note[], groups: Group[], board
   }
 
   for (const board of boards) {
-    if (pattern.test(board.title)) names.push({ id: board.id, kind: "board", title: board.title || "Untitled Board", path: getPath(board.parentGroupId) });
+    if (pattern.test(board.title)) names.push({ id: board.id, kind: "board", title: board.title || labels.untitledBoard, path: getPath(board.parentGroupId) });
   }
 
   const compare = (a: SearchResult, b: SearchResult) =>

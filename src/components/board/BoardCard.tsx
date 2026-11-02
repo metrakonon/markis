@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { useCurrentEditor } from "@tiptap/react";
 import type { Note } from "../../features/notes/types";
@@ -27,6 +28,7 @@ type BoardCardProps = {
 };
 
 export function BoardCard({ placement, note, selected, editing, measuring, zoom, onEdit, onDone, onSelect, onOpen, onRemove, onStart, onChange }: BoardCardProps) {
+  const t = useTranslation();
   const { editor } = useCurrentEditor();
   const bodyClick = useRef<{ x: number; y: number } | null>(null);
   const [initialFocus, setInitialFocus] = useState<BoardNoteFocus | null>(null);
@@ -42,7 +44,7 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
       className={`board-card${selected ? " is-selected" : ""}${editing ? " is-editing" : ""}`}
       style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, "--board-control-scale": 1 / zoom, "--board-note-title-size": `${note?.titleFontSize ?? 16}px` } as CSSProperties}
       tabIndex={0}
-      aria-label={note?.title || (note ? "Untitled" : "Note unavailable")}
+      aria-label={note?.title || t(note ? "Untitled" : "Note unavailable")}
       onFocus={onSelect}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
@@ -115,8 +117,8 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
                 event.currentTarget.closest<HTMLElement>(".board-card")?.focus({ preventScroll: true });
                 onStart(event, placement);
               }}
-            >{note?.title || (note ? "Untitled" : "Note unavailable")}</h2>}
-            {note ? (editing ? <BoardNoteEditor note={note} initialFocus={initialFocus} /> : <BoardNotePreview note={note} />) : <p>The original note was deleted.</p>}
+            >{note?.title || t(note ? "Untitled" : "Note unavailable")}</h2>}
+            {note ? (editing ? <BoardNoteEditor note={note} initialFocus={initialFocus} /> : <BoardNotePreview note={note} />) : <p>{t("The original note was deleted.")}</p>}
           </div>
           {note && <NoteDrawing key={note.id} note={note} editable={editing} />}
         </div>
@@ -133,7 +135,7 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
           key={direction}
           type="button"
           className={`board-note-resize board-note-resize-${direction}`}
-          aria-label={`Resize note ${ { n: "top", ne: "top right", e: "right", se: "bottom right", s: "bottom", sw: "bottom left", w: "left", nw: "top left" }[direction]}`}
+          aria-label={t("Resize note {direction}", { direction: t({ n: "top", ne: "top right", e: "right", se: "bottom right", s: "bottom", sw: "bottom left", w: "left", nw: "top left" }[direction]) })}
           onPointerDown={(event) => onStart(event, placement, direction)}
           onDoubleClick={(event) => event.stopPropagation()}
           onKeyDown={(event) => {

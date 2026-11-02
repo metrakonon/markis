@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
@@ -18,6 +19,7 @@ type ContextMenuProps = {
 };
 
 export function ContextMenu({ x, y, items, onClose, compact = false }: ContextMenuProps) {
+  const t = useTranslation();
   const menuRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ x, y });
 
@@ -89,7 +91,7 @@ export function ContextMenu({ x, y, items, onClose, compact = false }: ContextMe
     <div
       ref={menuRef}
       role="menu"
-      aria-label="Item actions"
+      aria-label={t("Item actions")}
       style={{
         position: "fixed",
         left: position.x,
@@ -99,7 +101,7 @@ export function ContextMenu({ x, y, items, onClose, compact = false }: ContextMe
       className={`z-50 rounded-lg border border-border bg-surface p-1 shadow-xl ${compact ? "min-w-36" : "min-w-48"}`}
     >
       {items.map((item, index) => (
-        <div key={`${item.label}-${index}`}>
+        <div key={`${t(item.label)}-${index}`}>
           {item.separator && <div className="my-1 h-px bg-border" />}
 
           <button
@@ -114,7 +116,7 @@ export function ContextMenu({ x, y, items, onClose, compact = false }: ContextMe
             }`}
           >
             {item.icon && <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center text-muted">{item.icon}</span>}
-            {item.label}
+            {t(item.label)}
           </button>
         </div>
       ))}

@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { Fragment, useState } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import type { Board } from "../../features/boards/types";
@@ -9,6 +10,7 @@ import { renameBoardAtom } from "../../store/board-atoms";
 import { InlineNameInput } from "../explorer/InlineNameInput";
 
 export function BoardBreadcrumbs({ board }: { board: Board }) {
+  const t = useTranslation();
   const groups = useAtomValue(groupsAtom);
   const setExpanded = useSetAtom(expandedGroupIdsAtom);
   const setPanel = useSetAtom(activePanelAtom);
@@ -26,8 +28,8 @@ export function BoardBreadcrumbs({ board }: { board: Board }) {
   };
 
   return (
-    <nav className="board-breadcrumbs" aria-label="Board path">
-      <button type="button" onClick={() => reveal(null)}>Vault</button>
+    <nav className="board-breadcrumbs" aria-label={t("Board path")}>
+      <button type="button" onClick={() => reveal(null)}>{t("Vault")}</button>
       {path.map((group) => <Fragment key={group.id}>
         <span aria-hidden="true">/</span>
         <button type="button" onClick={() => reveal(group.id)}>{group.name}</button>
@@ -41,7 +43,7 @@ export function BoardBreadcrumbs({ board }: { board: Board }) {
             setRenaming(false);
           }}
           onCancel={() => setRenaming(false)}
-        /> : board.title || "Untitled Board"}
+        /> : board.title || t("Untitled Board")}
       </h1>
     </nav>
   );

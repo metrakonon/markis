@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { openBoardNoteAtom, boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removePlacementAtom } from "../../store/board-atoms";
@@ -25,6 +26,7 @@ import { useNativeImageDrop } from "../../hooks/use-native-image-drop";
 type AddPosition = { x: number; y: number; point: { x: number; y: number } };
 
 export function BoardView() {
+  const t = useTranslation();
   const [board, setBoard] = useAtom(boardAtom);
   const error = useAtomValue(boardErrorAtom);
   const ready = useAtomValue(boardsReadyAtom);
@@ -71,7 +73,7 @@ export function BoardView() {
   };
 
   return (
-    <main className="board-view" aria-label="Board"
+    <main className="board-view" aria-label={t("Board")}
       onKeyDown={(event) => {
         if (!event.defaultPrevented && event.key === "Delete" && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && selected && !editing && !(event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]"))) {
           event.preventDefault();
@@ -94,14 +96,14 @@ export function BoardView() {
         }
       }}
     >
-      <input ref={imageInput} type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose board image" className="hidden" onChange={handleImageChange} />
-      {error && <p role="alert" className="board-error">{error}</p>}
-      {imageError && <p role="alert" className="board-error">{imageError}</p>}
+      <input ref={imageInput} type="file" accept="image/png,image/jpeg,image/webp" aria-label={t("Choose board image")} className="hidden" onChange={handleImageChange} />
+      {error && <p role="alert" className="board-error">{t(error)}</p>}
+      {imageError && <p role="alert" className="board-error">{t(imageError)}</p>}
       <div
         ref={surface}
         className={`board-surface${dragOver ? " is-drop-target" : ""}${gesture.panning ? " is-panning" : ""}`}
         tabIndex={0}
-        aria-label="Board surface"
+        aria-label={t("Board surface")}
         data-pattern={board.background?.pattern ?? "dots"}
         style={{
           backgroundColor: board.background?.color ?? "var(--background)",
@@ -186,13 +188,13 @@ export function BoardView() {
         }}
       >
         <BoardNavigation key={`navigation:${board.id}`} board={board} />
-        <div className="board-zoom board-floating-panel" data-board-overlay onPointerDown={(event) => event.stopPropagation()} role="group" aria-label="Board zoom">
-          <button type="button" aria-label="Zoom out" disabled={viewport.zoom <= MIN_BOARD_ZOOM} onClick={() => changeZoom(nextBoardZoom(viewport.zoom, "out"))}>−</button>
+        <div className="board-zoom board-floating-panel" data-board-overlay onPointerDown={(event) => event.stopPropagation()} role="group" aria-label={t("Board zoom")}>
+          <button type="button" aria-label={t("Zoom out")} disabled={viewport.zoom <= MIN_BOARD_ZOOM} onClick={() => changeZoom(nextBoardZoom(viewport.zoom, "out"))}>−</button>
           <span>{Math.round(viewport.zoom * 100)}%</span>
-          <button type="button" aria-label="Zoom in" disabled={viewport.zoom >= MAX_BOARD_ZOOM} onClick={() => changeZoom(nextBoardZoom(viewport.zoom, "in"))}>+</button>
-          <button type="button" onClick={() => commitViewport({ x: 0, y: 0, zoom: DEFAULT_BOARD_ZOOM })} aria-label="Reset view" title="Reset view (50%)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7" /></svg></button>
+          <button type="button" aria-label={t("Zoom in")} disabled={viewport.zoom >= MAX_BOARD_ZOOM} onClick={() => changeZoom(nextBoardZoom(viewport.zoom, "in"))}>+</button>
+          <button type="button" onClick={() => commitViewport({ x: 0, y: 0, zoom: DEFAULT_BOARD_ZOOM })} aria-label={t("Reset view")} title={t("Reset view (50%)")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7" /></svg></button>
         </div>
-        {!board.placements.length && !board.strokes.length && <p className="board-empty">Add a note or image.</p>}
+        {!board.placements.length && !board.strokes.length && <p className="board-empty">{t("Add a note or image.")}</p>}
         <div className="board-world" style={{ transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})` }}>
           {placements.filter((placement) => placement.id === selected || placement.id === editing || placement.id === gesture.preview.placement?.id || isPlacementVisible(placement, viewport, size)).map((placement) => {
             const select = () => {
@@ -237,7 +239,7 @@ export function BoardView() {
           const trigger = event.currentTarget.getBoundingClientRect();
           closeNoteSearch();
           setAddMenu({ x: trigger.left, y: trigger.bottom + 8, point: boardPoint(viewport, { x: bounds.width / 2, y: bounds.height / 2 }), includeImage: false });
-        }} aria-label="Add note" title="Add note">
+        }} aria-label={t("Add note")} title={t("Add note")}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H5v18h14V8zM14 3v5h5M8 14h8M12 10v8" /></svg>
         </button>
         <button type="button" disabled={imagePending} onClick={() => {
@@ -246,7 +248,7 @@ export function BoardView() {
           closeAddMenu();
           closeNoteSearch();
           openImagePicker(boardPoint(viewport, { x: bounds.width / 2, y: bounds.height / 2 }));
-        }} aria-label={imagePending ? "Adding image…" : "Add image"} title="Add image">
+        }} aria-label={t(imagePending ? "Adding image…" : "Add image")} title={t("Add image")}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8" cy="8" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
         </button>
           <span className="board-controls-divider" aria-hidden="true" />

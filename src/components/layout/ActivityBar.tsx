@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import type { ReactNode } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
@@ -21,11 +22,12 @@ function ActivityButton({
   onClick,
   children,
 }: ActivityButtonProps) {
+  const t = useTranslation();
   return (
     <button
       type="button"
-      aria-label={label}
-      title={label}
+      aria-label={t(label)}
+      title={t(label)}
       aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
@@ -43,6 +45,7 @@ function ActivityButton({
 }
 
 export function ActivityBar() {
+  const t = useTranslation();
   const [activePanel, setActivePanel] = useAtom(activePanelAtom);
   const notesReady = useAtomValue(notesReadyAtom);
   const createNote = useSetAtom(createNoteAtom);
@@ -53,7 +56,7 @@ export function ActivityBar() {
 
   return (
     <nav
-      aria-label="Application navigation"
+      aria-label={t("Application navigation")}
       className="flex w-12 shrink-0 flex-col items-center gap-1 border-r border-border bg-surface py-2"
     >
       <ActivityButton

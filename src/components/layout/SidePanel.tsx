@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { useAtom } from "jotai";
@@ -18,6 +19,7 @@ type DragState = {
 };
 
 export function SidePanel() {
+  const t = useTranslation();
   const [activePanel, setActivePanel] = useAtom(activePanelAtom);
   const [width, setWidth] = useState(DEFAULT_WIDTH);
   const dragState = useRef<DragState | null>(null);
@@ -82,7 +84,7 @@ export function SidePanel() {
 
   return (
     <aside
-      aria-label={`${activePanel} panel`}
+      aria-label={t(activePanel === "appearance" ? "Appearance panel" : "Vault panel")}
       style={{ width }}
       className="relative flex h-full shrink-0 flex-col overflow-hidden border-r border-border bg-surface"
     >
@@ -90,7 +92,7 @@ export function SidePanel() {
 
       <div
         role="separator"
-        aria-label="Resize side panel"
+        aria-label={t("Resize side panel")}
         aria-orientation="vertical"
         aria-valuemin={0}
         aria-valuemax={getMaxWidth()}

@@ -1,3 +1,4 @@
+import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useRef, useState } from "react";
 import { useCurrentEditor } from "@tiptap/react";
 import { useAtom, useAtomValue } from "jotai";
@@ -9,6 +10,7 @@ import { useDrawing } from "../../hooks/use-drawing";
 import { useEditorHistory } from "../../hooks/use-editor-history";
 
 export function NoteDrawing({ note, editable = false }: { note: Note; editable?: boolean }) {
+  const t = useTranslation();
   const { editor } = useCurrentEditor();
   const [tool, setTool] = useAtom(noteDrawingToolAtom);
   const color = useAtomValue(noteDrawingColorAtom);
@@ -46,7 +48,7 @@ export function NoteDrawing({ note, editable = false }: { note: Note; editable?:
 
   return (
     <svg ref={surface} className={`note-drawing-layer${active && tool !== "select" ? " is-drawing" : ""}`}
-      viewBox={`0 0 ${NOTE_DRAWING_WIDTH} ${height}`} preserveAspectRatio="none" role="img" aria-label="Note drawings"
+      viewBox={`0 0 ${NOTE_DRAWING_WIDTH} ${height}`} preserveAspectRatio="none" role="img" aria-label={t("Note drawings")}
       tabIndex={active && tool !== "select" ? 0 : undefined} data-board-overlay={drawing.busy ? "true" : undefined}
       onPointerDown={(event) => {
         if (active && tool !== "select" && event.button === 0) drawing.start(event, tool, color, width);

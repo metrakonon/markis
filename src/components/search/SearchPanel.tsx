@@ -11,6 +11,8 @@ import {
 import { selectedNoteIdAtom } from "../../store/note-atoms";
 import { ExplorerTree } from "../explorer/ExplorerTree";
 import { activeDocumentAtom, selectedBoardIdAtom } from "../../store/layout-atoms";
+import { isDesktop } from "../../features/storage/desktop-storage";
+import { OpenVaultFolderButton } from "../layout/OpenVaultFolderButton";
 
 function Highlight({ text, query }: { text: string; query: string }) {
   if (!query) return <>{text}</>;
@@ -127,45 +129,48 @@ export function SearchPanel() {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="shrink-0 border-b border-border p-3">
-        <div className="flex items-center gap-2 rounded-md border border-border bg-background px-2 focus-within:border-primary">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            className="h-4 w-4 shrink-0 text-muted"
-            aria-hidden="true"
-          >
-            <circle cx="10.8" cy="10.8" r="6.8" />
-            <path d="m16 16 5 5" />
-          </svg>
-
-          <input
-            ref={inputRef}
-            type="text"
-            aria-label="Search note, board, and group names, and note content"
-            placeholder="Search Vault..."
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") {
-                clearSearch();
-              }
-            }}
-            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-foreground outline-none placeholder:text-muted"
-          />
-
-          {query && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={clearSearch}
-              className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
+        <div className="flex items-center gap-1">
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-background px-2 focus-within:border-primary">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              className="h-4 w-4 shrink-0 text-muted"
+              aria-hidden="true"
             >
-              ×
-            </button>
-          )}
+              <circle cx="10.8" cy="10.8" r="6.8" />
+              <path d="m16 16 5 5" />
+            </svg>
+
+            <input
+              ref={inputRef}
+              type="text"
+              aria-label="Search note, board, and group names, and note content"
+              placeholder="Search Vault..."
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  clearSearch();
+                }
+              }}
+              className="min-w-0 flex-1 bg-transparent py-2 text-sm text-foreground outline-none placeholder:text-muted"
+            />
+
+            {query && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={clearSearch}
+                className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                ×
+              </button>
+            )}
+          </div>
+          {isDesktop && <OpenVaultFolderButton />}
         </div>
 
         {searching && (

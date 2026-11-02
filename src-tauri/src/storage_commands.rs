@@ -16,6 +16,41 @@ async fn with_database<T: Send + 'static>(
 }
 
 #[tauri::command]
+pub async fn open_vault_folder(directory: State<'_, StorageDirectory>) -> Result<(), String> {
+    let directory = directory.0.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        std::fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
+        #[cfg(target_os = "windows")]
+        {
+            std::process::Command::new("explorer.exe")
+                .arg(&directory)
+                .spawn()
+                .map_err(|error| error.to_string())?;
+            Ok(())
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            let program = if cfg!(target_os = "macos") {
+                "open"
+            } else {
+                "xdg-open"
+            };
+            let status = std::process::Command::new(program)
+                .arg(&directory)
+                .status()
+                .map_err(|error| error.to_string())?;
+            if status.success() {
+                Ok(())
+            } else {
+                Err("Could not open vault folder".into())
+            }
+        }
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
 pub async fn load_documents(
     directory: State<'_, StorageDirectory>,
     collection: String,

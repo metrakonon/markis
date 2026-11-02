@@ -4,6 +4,10 @@ export const isDesktop = isTauri();
 
 type Collection = "notes" | "groups" | "boards";
 
+export function openVaultFolder(): Promise<void> {
+  return invoke("open_vault_folder");
+}
+
 export function loadDesktopDocuments<T>(collection: Collection): Promise<T[]> {
   return invoke("load_documents", { collection });
 }

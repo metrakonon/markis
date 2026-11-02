@@ -24,6 +24,7 @@ pub fn run() {
             lifecycle::enable_close_guard,
             lifecycle::finish_close,
             storage_commands::load_documents,
+            storage_commands::open_vault_folder,
             storage_commands::save_documents,
             storage_commands::load_settings,
             storage_commands::save_settings,

@@ -465,7 +465,9 @@
   border: var(--note-border);
   border-radius: var(--note-radius);
   background: var(--note-background);
-  box-shadow: var(--note-shadow);
+  box-shadow:
+    0 2px 5px rgb(0 0 0 / 36%),
+    0 1px 2px rgb(0 0 0 / 24%);
   color: var(--foreground);
   cursor: grab;
   outline: none;
@@ -476,8 +478,9 @@
 }
 
 .board-card.is-selected {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  box-shadow:
+    0 3px 7px rgb(0 0 0 / 48%),
+    0 1px 3px rgb(0 0 0 / 32%);
   z-index: 1;
 }
 
@@ -759,13 +762,19 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: calc(7px * var(--board-control-scale));
-  height: calc(7px * var(--board-control-scale));
-  border: calc(1px * var(--board-control-scale)) solid var(--primary);
+  width: calc(8px * var(--board-control-scale));
+  height: calc(8px * var(--board-control-scale));
+  border: calc(1px * var(--board-control-scale)) solid var(--muted);
   border-radius: calc(2px * var(--board-control-scale));
   background: var(--surface);
   transform: translate(-50%, -50%);
   pointer-events: none;
+}
+
+.board-note-resize:hover::after,
+.board-note-resize:focus-visible::after {
+  border-color: var(--primary);
+  background: var(--primary);
 }
 
 .board-surface > .board-drawing .board-drawing-tools {

@@ -11,6 +11,7 @@ type DrawingHistoryControls = {
 
 type Props = {
   leadingControls?: ReactNode;
+  trailingControls?: ReactNode;
   history: DrawingHistoryControls;
   tool: DrawingTool;
   color: string;
@@ -38,7 +39,7 @@ const colors = [
   { label: "Violet", value: "#8b5cf6" },
 ];
 
-export function DrawingTools({ leadingControls, history, tool, color, width, busy, showSelect = true, onToolChange, onColorChange, onWidthChange }: Props) {
+export function DrawingTools({ leadingControls, trailingControls, history, tool, color, width, busy, showSelect = true, onToolChange, onColorChange, onWidthChange }: Props) {
   const toolbar = useRef<HTMLDivElement>(null);
   useDrawingShortcuts(toolbar, onToolChange);
   const showStyle = tool === "pen" || tool === "rectangle" || tool === "line";
@@ -50,6 +51,7 @@ export function DrawingTools({ leadingControls, history, tool, color, width, bus
         {tools.filter((item) => showSelect || item.value !== "select").map((item) => <button key={item.value} type="button" aria-label={item.label} aria-keyshortcuts={drawingShortcuts[item.value]} title={`${item.label} (${drawingShortcuts[item.value].toUpperCase()})${"hint" in item ? ` · ${item.hint}` : ""}`} aria-pressed={tool === item.value} onClick={() => onToolChange(item.value)}>
           <DrawingToolIcon tool={item.value} />
         </button>)}
+        {trailingControls}
         {(["undo", "redo"] as const).map((direction) => <button key={direction} type="button" aria-label={direction === "undo" ? "Undo" : "Redo"} title={direction === "undo" ? "Undo (Ctrl+Z)" : "Redo (Ctrl+Shift+Z)"}
           disabled={busy || !(direction === "undo" ? history.canUndo : history.canRedo)} onMouseDown={(event) => event.preventDefault()} onClick={() => history.travel(direction)}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: direction === "redo" ? "scaleX(-1)" : undefined }}>

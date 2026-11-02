@@ -1,6 +1,7 @@
 import { DEFAULT_BOARD_ZOOM, DEFAULT_MINIMAP_AREA } from "./board-utils";
 
 export type BoardViewport = { x: number; y: number; zoom: number };
+export type BoardBackground = { pattern: "none" | "dots" | "grid"; color: string | null };
 export type MinimapArea = { x: number; y: number; width: number; height: number };
 
 type PlacementFrame = {
@@ -33,6 +34,7 @@ export type Board = {
   placements: BoardPlacement[];
   strokes: BoardStroke[];
   minimapArea: MinimapArea;
+  background?: BoardBackground;
 };
 
 export function createBoard(parentGroupId: string | null = null): Board {

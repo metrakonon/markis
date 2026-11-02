@@ -102,9 +102,9 @@ export function BoardView() {
         className={`board-surface${dragOver ? " is-drop-target" : ""}${gesture.panning ? " is-panning" : ""}`}
         tabIndex={0}
         aria-label="Board surface"
+        data-pattern={board.background?.pattern ?? "dots"}
         style={{
-          backgroundImage: "radial-gradient(circle, var(--border) 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
+          backgroundColor: board.background?.color ?? "var(--background)",
           backgroundPosition: `${viewport.x}px ${viewport.y}px`,
         }}
         {...gesture.handlers}

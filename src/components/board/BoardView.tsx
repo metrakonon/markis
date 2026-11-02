@@ -218,6 +218,7 @@ export function BoardView() {
             key={placement.id}
             placement={placement}
             selected={selected === placement.id}
+            zoom={viewport.zoom}
             onSelect={select}
             onRemove={() => removePlacement(placement.id)}
             onStart={gesture.start}

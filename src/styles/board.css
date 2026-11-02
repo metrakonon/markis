@@ -279,7 +279,9 @@
 }
 
 .board-background-preview[data-pattern="grid"] {
-  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
 }
 
 .board-background-presets {
@@ -426,7 +428,9 @@
 }
 
 .board-surface[data-pattern="grid"] {
-  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
@@ -719,8 +723,12 @@
   cursor: ns-resize;
 }
 
-.board-note-resize-n { top: calc(-6px * var(--board-control-scale)); }
-.board-note-resize-s { bottom: calc(-6px * var(--board-control-scale)); }
+.board-note-resize-n {
+  top: calc(-6px * var(--board-control-scale));
+}
+.board-note-resize-s {
+  bottom: calc(-6px * var(--board-control-scale));
+}
 
 .board-note-resize-e,
 .board-note-resize-w {
@@ -730,8 +738,12 @@
   cursor: ew-resize;
 }
 
-.board-note-resize-e { right: calc(-6px * var(--board-control-scale)); }
-.board-note-resize-w { left: calc(-6px * var(--board-control-scale)); }
+.board-note-resize-e {
+  right: calc(-6px * var(--board-control-scale));
+}
+.board-note-resize-w {
+  left: calc(-6px * var(--board-control-scale));
+}
 
 .board-note-resize-ne,
 .board-note-resize-se,
@@ -742,17 +754,29 @@
 }
 
 .board-note-resize-ne,
-.board-note-resize-nw { top: calc(-9px * var(--board-control-scale)); }
+.board-note-resize-nw {
+  top: calc(-9px * var(--board-control-scale));
+}
 .board-note-resize-se,
-.board-note-resize-sw { bottom: calc(-9px * var(--board-control-scale)); }
+.board-note-resize-sw {
+  bottom: calc(-9px * var(--board-control-scale));
+}
 .board-note-resize-ne,
-.board-note-resize-se { right: calc(-9px * var(--board-control-scale)); }
+.board-note-resize-se {
+  right: calc(-9px * var(--board-control-scale));
+}
 .board-note-resize-nw,
-.board-note-resize-sw { left: calc(-9px * var(--board-control-scale)); }
+.board-note-resize-sw {
+  left: calc(-9px * var(--board-control-scale));
+}
 .board-note-resize-ne,
-.board-note-resize-sw { cursor: nesw-resize; }
+.board-note-resize-sw {
+  cursor: nesw-resize;
+}
 .board-note-resize-nw,
-.board-note-resize-se { cursor: nwse-resize; }
+.board-note-resize-se {
+  cursor: nwse-resize;
+}
 
 .board-note-resize::after {
   content: "";
@@ -789,7 +813,10 @@
 }
 
 .board-surface > .board-drawing .board-drawing-tools button:hover,
-.board-surface > .board-drawing .board-drawing-tools button[aria-pressed="true"] {
+.board-surface
+  > .board-drawing
+  .board-drawing-tools
+  button[aria-pressed="true"] {
   background: var(--surface-hover);
   color: var(--primary);
 }

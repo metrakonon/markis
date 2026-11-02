@@ -77,8 +77,9 @@ export const addNotePlacementAtom = atom(null, (get, set, noteId: string, center
 });
 
 export const createBoardNoteAtom = atom(null, (get, set, center: { x: number; y: number }) => {
-  if (!get(boardAtom) || !get(notesReadyAtom)) return;
-  const noteId = set(createNoteAtom);
+  const board = get(boardAtom);
+  if (!board || !get(notesReadyAtom)) return;
+  const noteId = set(createNoteAtom, board.parentGroupId);
   if (!noteId) return;
   const placementId = set(addNotePlacementAtom, noteId, center);
   set(activeDocumentAtom, "board");

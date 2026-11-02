@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 export type ContextMenuAction = {
   label: string;
+  icon?: ReactNode;
   onClick: () => void;
   danger?: boolean;
   separator?: boolean;
@@ -108,10 +109,11 @@ export function ContextMenu({ x, y, items, onClose, compact = false }: ContextMe
               onClose();
               item.onClick();
             }}
-            className={`flex w-full cursor-pointer rounded-md text-left transition-colors hover:bg-surface-hover ${compact ? "px-2 py-1.5 text-xs" : "px-3 py-2 text-sm"} ${
+            className={`flex w-full cursor-pointer items-center gap-3 rounded-md text-left transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none ${compact ? "px-2 py-1.5 text-xs" : "px-3 py-2 text-sm"} ${
               item.danger ? "text-red-400" : "text-foreground"
             }`}
           >
+            {item.icon && <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center text-muted">{item.icon}</span>}
             {item.label}
           </button>
         </div>

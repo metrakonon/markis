@@ -91,7 +91,7 @@ export function EditorToolbar() {
     >
       <FontFamilyControl key={`font:${editor.instanceId}`} editor={editor} fontFamily={writingStyle.fontFamily || "Inter"} />
 
-      <FontSizeControl key={editor.instanceId} editor={editor} bodySize={writingStyle.fontSize} />
+      <FontSizeControl key={`size:${editor.instanceId}`} editor={editor} bodySize={writingStyle.fontSize} />
 
       <span aria-hidden="true" className="mx-2 h-5 w-px shrink-0 bg-border" />
 
@@ -201,7 +201,7 @@ export function EditorToolbar() {
       <span aria-hidden="true" className="mx-2 h-5 w-px shrink-0 bg-border" />
 
       <TitleAlignmentButton />
-      <InsertImageButton key={editor.instanceId} editor={editor} />
+      <InsertImageButton key={`image:${editor.instanceId}`} editor={editor} />
       <NoteDrawingButton key={`drawing:${editor.instanceId}`} editor={editor} />
     </div>
   );

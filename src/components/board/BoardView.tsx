@@ -257,10 +257,9 @@ export function BoardView() {
         x={addMenu.x}
         y={addMenu.y}
         onClose={closeAddMenu}
-        compact={!addMenu.includeImage}
         items={[
-          { label: "New note", onClick: () => createBoardNote(addMenu.point) },
-          { label: "Existing note…", onClick: () => setNoteSearch({ ...addMenu, compact: !addMenu.includeImage }) },
+          { label: "New note", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H5v18h14V8zM14 3v5h5M8 14h8M12 10v8" /></svg>, onClick: () => createBoardNote(addMenu.point) },
+          { label: "Existing note…", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>, onClick: () => setNoteSearch({ ...addMenu, compact: !addMenu.includeImage }) },
           ...(addMenu.includeImage && !imagePending ? [{ label: "Add image", onClick: () => openImagePicker(addMenu.point) }] : []),
         ]}
       />}

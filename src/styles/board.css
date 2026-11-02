@@ -487,9 +487,10 @@
 .board-card h2,
 .board-note-editor > input {
   flex-shrink: 0;
-  height: calc(var(--board-note-title-size) * 1.5 + 0.5rem + 1px);
-  padding: 0 0 0.5rem;
-  border-bottom: 1px solid var(--border);
+  height: calc(var(--board-note-title-size) * 1.5 + 1.25rem);
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

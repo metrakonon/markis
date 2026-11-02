@@ -1,62 +1,13 @@
 import type { ReactNode } from "react";
+import { useAtomValue } from "jotai";
 import { useCurrentEditor, useEditorState } from "@tiptap/react";
 import { TitleAlignmentButton } from "./TitleAlignmentButton";
 import { InsertImageButton } from "./InsertImageButton";
 import { NoteDrawingButton } from "./NoteDrawingButton";
 import { FontSizeControl } from "./FontSizeControl";
-
-const FONTS = [
-  {
-    label: "Inter",
-    value: "Inter",
-    family: '"Inter", sans-serif',
-  },
-  {
-    label: "Literata",
-    value: "Literata",
-    family: '"Literata", serif',
-  },
-  {
-    label: "Lora",
-    value: "Lora",
-    family: '"Lora", serif',
-  },
-  {
-    label: "Cormorant Garamond",
-    value: "Cormorant Garamond",
-    family: '"Cormorant Garamond", serif',
-  },
-  {
-    label: "Caveat",
-    value: "Caveat",
-    family: '"Caveat", cursive',
-  },
-  {
-    label: "Bad Script",
-    value: "Bad Script",
-    family: '"Bad Script", cursive',
-  },
-  {
-    label: "Marck Script",
-    value: "Marck Script",
-    family: '"Marck Script", cursive',
-  },
-  {
-    label: "Comfortaa",
-    value: "Comfortaa",
-    family: '"Comfortaa", sans-serif',
-  },
-  {
-    label: "JetBrains Mono",
-    value: "JetBrains Mono",
-    family: '"JetBrains Mono", monospace',
-  },
-  {
-    label: "IBM Plex Mono",
-    value: "IBM Plex Mono",
-    family: '"IBM Plex Mono", monospace',
-  },
-];
+import { FontFamilyControl } from "./FontFamilyControl";
+import { TextColorControl } from "./TextColorControl";
+import { writingStyleAtom } from "../../store/writing-style-atoms";
 
 type FormattingButtonProps = {
   label: string;
@@ -92,16 +43,12 @@ function FormattingButton({
 
 export function EditorToolbar() {
   const { editor } = useCurrentEditor();
+  const writingStyle = useAtomValue(writingStyleAtom);
 
   const state = useEditorState({
     editor,
     selector: ({ editor }) => {
       if (!editor || editor.isDestroyed) return null;
-
-      const styles = editor.getAttributes("textStyle") as {
-        fontFamily?: string;
-        fontSize?: string;
-      };
 
       return {
         bold: editor.isActive("bold"),
@@ -110,17 +57,11 @@ export function EditorToolbar() {
         strike: editor.isActive("strike"),
         bulletList: editor.isActive("bulletList"),
         orderedList: editor.isActive("orderedList"),
-        fontFamily: styles.fontFamily ?? "",
-        fontSize: styles.fontSize || "16px",
       };
     },
   });
 
   if (!editor || !state || !editor.isEditable) return null;
-
-  const fontFamily = state.fontFamily || "Inter";
-  const selectedFont = FONTS.find((font) => font.value === fontFamily);
-  const customFont = !selectedFont;
 
   const toggleList = (type: "bullet" | "numbered") => {
     const marks =
@@ -148,43 +89,9 @@ export function EditorToolbar() {
       aria-label="Text formatting"
       className="flex shrink-0 items-center gap-1"
     >
-      <select
-        aria-label="Font family"
-        title="Font family"
-        value={fontFamily}
-        style={{
-          fontFamily: selectedFont?.family ?? fontFamily,
-        }}
-        onChange={(event) => {
-          const value = event.target.value;
-          const chain = editor.chain().focus();
+      <FontFamilyControl key={`font:${editor.instanceId}`} editor={editor} fontFamily={writingStyle.fontFamily || "Inter"} />
 
-          if (value === "Inter") {
-            chain.unsetFontFamily().run();
-          } else {
-            chain.setFontFamily(value).run();
-          }
-        }}
-        className="h-8 w-44 cursor-pointer rounded-md border border-border bg-background px-2 text-sm text-foreground outline-none focus-visible:border-primary"
-      >
-        {FONTS.map((font) => (
-          <option
-            key={font.value}
-            value={font.value}
-            style={{ fontFamily: font.family }}
-          >
-            {font.label}
-          </option>
-        ))}
-
-        {customFont && (
-          <option value={fontFamily} style={{ fontFamily }}>
-            {fontFamily}
-          </option>
-        )}
-      </select>
-
-      <FontSizeControl key={editor.instanceId} editor={editor} bodySize={state.fontSize} />
+      <FontSizeControl key={editor.instanceId} editor={editor} bodySize={writingStyle.fontSize} />
 
       <span aria-hidden="true" className="mx-2 h-5 w-px shrink-0 bg-border" />
 
@@ -230,6 +137,8 @@ export function EditorToolbar() {
           S
         </span>
       </FormattingButton>
+
+      <TextColorControl key={`color:${editor.instanceId}`} editor={editor} color={writingStyle.color ?? ""} />
 
       <span aria-hidden="true" className="mx-2 h-5 w-px shrink-0 bg-border" />
 

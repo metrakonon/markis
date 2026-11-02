@@ -20,9 +20,16 @@
   box-shadow: var(--note-shadow);
 }
 
+.note-title-section {
+  flex-shrink: 0;
+  margin-bottom: 1rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+
 .note-title:focus {
   outline: none;
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--primary) 60%, transparent);
 }
 
 .markis-editor {

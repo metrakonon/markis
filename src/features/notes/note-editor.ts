@@ -1,6 +1,6 @@
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import StarterKit from "@tiptap/starter-kit";
-import { FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
+import { Color, FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import { NoteImageExtension } from "../images/note-image-extension";
 import { NoteDrawingExtension } from "../drawings/note-drawing-extension";
 import { ListMarkers } from "./list-markers";
@@ -22,6 +22,7 @@ export function createNoteExtensions() {
     TextStyle,
     FontFamily,
     FontSize,
+    Color,
     ListMarkers,
     NoteImageExtension,
     NoteDrawingExtension,

@@ -4,11 +4,13 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { activeEditorNoteIdAtom } from "../../store/editor-atoms";
 import { notesAtom, updateNoteAtom } from "../../store/note-atoms";
 import { FONT_SIZE_PRESETS, parseFontSize } from "../../features/notes/font-size";
+import { writingStyleAtom } from "../../store/writing-style-atoms";
 
 export function FontSizeControl({ editor, bodySize }: { editor: Editor; bodySize: string }) {
   const noteId = useAtomValue(activeEditorNoteIdAtom);
   const notes = useAtomValue(notesAtom);
   const updateNote = useSetAtom(updateNoteAtom);
+  const setWritingStyle = useSetAtom(writingStyleAtom);
   const note = notes.find((note) => note.id === noteId);
   const [target, setTarget] = useState<"title" | "body">("body");
   const [defaultTitleSize, setDefaultTitleSize] = useState(30);
@@ -35,9 +37,11 @@ export function FontSizeControl({ editor, bodySize }: { editor: Editor; bodySize
   const commit = (value: string) => {
     const next = parseFontSize(value);
     if (next === null) return false;
-    if (next === size) return true;
     if (target === "title" && note) updateNote(note.id, { titleFontSize: next });
-    else if (!editor.isDestroyed && editor.isEditable) editor.commands.setFontSize(`${next}px`);
+    else if (!editor.isDestroyed && editor.isEditable) {
+      setWritingStyle((style) => ({ ...style, fontSize: `${next}px` }));
+      editor.commands.setFontSize(`${next}px`);
+    }
     return true;
   };
   const restoreFocus = () => {

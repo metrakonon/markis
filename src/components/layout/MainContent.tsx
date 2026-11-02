@@ -62,9 +62,9 @@ export function MainContent() {
       </div>}
       <div className="note-layout">
         <article aria-label="Note" className="note-card">
-          <NoteTitle note={selectedNote} />
-
-          <div className="my-6 h-px w-full bg-border" />
+          <div className="note-title-section">
+            <NoteTitle note={selectedNote} />
+          </div>
 
           <div
             {...blankLineHandlers}

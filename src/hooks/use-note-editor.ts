@@ -1,13 +1,16 @@
-import { useAtomValue, useSetAtom } from "jotai";
+import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { useEditor } from "@tiptap/react";
 import { createNoteExtensions, getNoteText } from "../features/notes/note-editor";
 import { activeEditorNoteIdAtom } from "../store/editor-atoms";
+import { writingStyleAtom } from "../store/writing-style-atoms";
+import { PersistentWritingStyle } from "../features/notes/writing-style";
 import {
   notesAtom,
   updateNoteAtom,
 } from "../store/note-atoms";
 
 export function useNoteEditor() {
+  const store = useStore();
   const notes = useAtomValue(notesAtom);
   const noteId = useAtomValue(activeEditorNoteIdAtom);
   const updateNote = useSetAtom(updateNoteAtom);
@@ -16,7 +19,10 @@ export function useNoteEditor() {
 
   return useEditor(
     {
-      extensions: createNoteExtensions(),
+      extensions: [
+        ...createNoteExtensions(),
+        PersistentWritingStyle.configure({ getStyle: () => store.get(writingStyleAtom) }),
+      ],
       content: note?.richContent,
       editable: Boolean(note),
       immediatelyRender: false,

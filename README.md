@@ -2,11 +2,15 @@
 
 Markis is a writing and visual organization app built around notes and freeform boards. Keep your thoughts in one place, organize projects into groups, and arrange notes and images however you like.
 
-Try it: [Live Demo](https://markis.pages.dev/)
+## [OPEN LIVE DEMO](https://markis.pages.dev/)
 
 ## Screenshots
 
+### Board
+
 <a href="docs/screenshots/board.png"><img src="docs/screenshots/board.png" alt="Board" width="100%"></a>
+
+### Editor / Themes
 
 <p>
   <a href="docs/screenshots/editor.png"><img src="docs/screenshots/editor.png" alt="Note editor" width="49%"></a>

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,10 +42,9 @@ if (
     XWIN_CACHE_DIR: join(targetDirectory, 'xwin-cache'),
   });
 
-  const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   const outputDirectory = join(targetDirectory, 'release', 'bundle', 'windows');
-  const executable = join(outputDirectory, `Markis-${version}-windows-x64.exe`);
+  const executable = join(outputDirectory, 'Markis.exe');
   mkdirSync(outputDirectory, { recursive: true });
-  copyFileSync(join(targetDirectory, target, 'release', 'markis.exe'), executable);
+  copyFileSync(join(targetDirectory, target, 'release', 'Markis.exe'), executable);
   console.log(`Windows executable: ${executable}`);
 }

@@ -1,6 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Markis",
+  "mainBinaryName": "Markis",
   "version": "../package.json",
   "identifier": "app.markis.desktop",
   "build": {

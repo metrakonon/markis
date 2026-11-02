@@ -4,7 +4,7 @@ import { EditorContext } from "@tiptap/react";
 import { useAtomValue } from "jotai";
 import { useNoteEditor } from "../../hooks/use-note-editor";
 import { useWriterMode } from "../../hooks/use-writer-mode";
-import { useWriterFullscreen } from "../../hooks/use-writer-fullscreen";
+import { useFullscreen } from "../../hooks/use-fullscreen";
 import { activePanelAtom, activeDocumentAtom, selectedBoardIdAtom } from "../../store/layout-atoms";
 import { BoardView } from "../board/BoardView";
 import { AppHeader } from "./AppHeader";
@@ -19,7 +19,7 @@ export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
   const editor = useNoteEditor();
   const editorContext = useMemo(() => ({ editor }), [editor]);
   const writer = useWriterMode();
-  useWriterFullscreen();
+  useFullscreen();
   const activePanel = useAtomValue(activePanelAtom);
   const activeDocument = useAtomValue(activeDocumentAtom);
   const selectedBoardId = useAtomValue(selectedBoardIdAtom);

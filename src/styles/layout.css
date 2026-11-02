@@ -18,10 +18,6 @@
   z-index: 30;
 }
 
-.is-writer-mode > .app-body > .board-view {
-  padding-top: 3rem;
-}
-
 .is-writer-mode > .app-body > .app-navigation {
   position: absolute;
   inset: 3rem auto 0 0;

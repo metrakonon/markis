@@ -4,7 +4,8 @@ import { activeDocumentAtom, selectedBoardIdAtom } from "../../store/layout-atom
 import { boardsAtom } from "../../store/board-library-atoms";
 import { notesAtom, selectedNoteIdAtom } from "../../store/note-atoms";
 import { DeleteDocumentButton } from "../ui/DeleteDocumentButton";
-import { WriterModeButton } from "./WriterModeButton";
+import { FocusModeButton } from "./FocusModeButton";
+import { FullscreenButton } from "./FullscreenButton";
 
 export function AppHeader() {
   const activeDocument = useAtomValue(activeDocumentAtom);
@@ -26,7 +27,8 @@ export function AppHeader() {
       </div>
 
       <div className="flex items-center gap-1 justify-self-end">
-        {document && <WriterModeButton />}
+        {note && <FocusModeButton />}
+        <FullscreenButton />
         {document && <DeleteDocumentButton id={document.id} type={activeDocument} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-hover hover:text-red-500 focus-visible:outline-2 focus-visible:outline-primary" />}
       </div>
     </header>

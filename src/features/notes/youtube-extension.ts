@@ -3,6 +3,7 @@ import { ReactNodeViewRenderer } from "@tiptap/react";
 import { Plugin } from "@tiptap/pm/state";
 import { NoteYouTube } from "../../components/editor/NoteYouTube";
 import { getYouTubeVideo, insertYouTubeVideo } from "./youtube-utils";
+import { isDesktop } from "../storage/desktop-storage";
 
 export const YouTubeExtension = Node.create({
   name: "youTubeVideo",
@@ -38,6 +39,7 @@ export const YouTubeExtension = Node.create({
   },
 
   addProseMirrorPlugins() {
+    if (isDesktop) return [];
     return [new Plugin({
       props: {
         handlePaste: (view, event) => {

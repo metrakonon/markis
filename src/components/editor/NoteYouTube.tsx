@@ -3,12 +3,14 @@ import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
 import { getYouTubeVideo } from "../../features/notes/youtube-utils";
 import { openWebLink } from "../../features/notes/note-links";
 import { TrashIcon } from "../ui/TrashIcon";
+import { isDesktop } from "../../features/storage/desktop-storage";
 
 export function NoteYouTube({ node, editor, selected, deleteNode }: ReactNodeViewProps) {
   const [online, setOnline] = useState(() => navigator.onLine);
   const video = getYouTubeVideo(node.attrs.url);
 
   useEffect(() => {
+    if (isDesktop) return;
     const update = () => setOnline(navigator.onLine);
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
@@ -24,12 +26,12 @@ export function NoteYouTube({ node, editor, selected, deleteNode }: ReactNodeVie
       {editor.isEditable && <button
         type="button"
         className="note-youtube-remove"
-        aria-label="Remove video"
-        title="Remove video"
+        aria-label={isDesktop ? "Remove link" : "Remove video"}
+        title={isDesktop ? "Remove link" : "Remove video"}
         onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); }}
         onClick={(event) => { event.stopPropagation(); deleteNode(); editor.commands.focus(); }}
       ><TrashIcon /></button>}
-      {online && video ? <iframe
+      {!isDesktop && online && video ? <iframe
         src={video.embed}
         title="YouTube video"
         className="note-youtube-player"

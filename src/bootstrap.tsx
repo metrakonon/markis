@@ -6,9 +6,14 @@ import { createStore, Provider } from "jotai";
 import { resolvedThemeAtom } from "./store/theme-atoms";
 import { applyTheme } from "./themes/apply-theme";
 import App from "./App";
+import { activeDocumentAtom, selectedBoardIdAtom } from "./store/layout-atoms";
 
-export function mountApp(root: Root) {
+export function mountApp(root: Root, demoBoardId: string | null = null) {
   const store = createStore();
+  if (demoBoardId) {
+    store.set(selectedBoardIdAtom, demoBoardId);
+    store.set(activeDocumentAtom, "board");
+  }
   setDesktopFlush(() => flushLibrary(store));
 
   applyTheme(store.get(resolvedThemeAtom));

@@ -4,6 +4,8 @@ Markis is a writing and visual organization app built around notes and freeform 
 
 ## [OPEN LIVE DEMO](https://markis.pages.dev/)
 
+## [DOWNLOAD DESKTOP APP](../../releases/latest)
+
 ## Screenshots
 
 ### Board

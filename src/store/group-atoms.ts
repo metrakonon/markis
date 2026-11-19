@@ -1,14 +1,48 @@
 import { atom } from "jotai";
+import { atomWithStorage } from "jotai/utils";
 import type { Group } from "../features/groups/types";
 import { notesAtom, selectedNoteIdAtom } from "./note-atoms";
 import { boardsAtom, boardsReadyAtom } from "./board-library-atoms";
 import { selectedBoardIdAtom } from "./layout-atoms";
+import { isDesktop } from "../features/storage/desktop-storage";
+import { desktopSettingsStorage } from "../features/storage/settings-storage";
 
 export const groupsAtom = atom<Group[]>([]);
 
 export const groupsReadyAtom = atom(false);
 
-export const expandedGroupIdsAtom = atom<string[]>([]);
+const settingsStorage = isDesktop ? desktopSettingsStorage : undefined;
+
+const savedExpandedGroupIdsAtom = atomWithStorage<unknown>(
+  "markis-vault-expanded-groups",
+  [],
+  settingsStorage,
+  { getOnInit: true },
+);
+const savedCreationGroupIdAtom = atomWithStorage<unknown>(
+  "markis-vault-selected-group",
+  null,
+  settingsStorage,
+  { getOnInit: true },
+);
+
+export const expandedGroupIdsAtom = atom<string[], [string[] | ((ids: string[]) => string[])], void>(
+  (get): string[] => {
+    const saved = get(savedExpandedGroupIdsAtom);
+    return Array.isArray(saved) ? saved.filter((id) => typeof id === "string") : [];
+  },
+  (get, set, update) => {
+    set(savedExpandedGroupIdsAtom, typeof update === "function" ? update(get(expandedGroupIdsAtom)) : update);
+  },
+);
+
+export const vaultCreationGroupIdAtom = atom(
+  (get): string | null => {
+    const saved = get(savedCreationGroupIdAtom);
+    return typeof saved === "string" && get(groupsAtom).some((group) => group.id === saved) ? saved : null;
+  },
+  (_get, set, id: string | null) => set(savedCreationGroupIdAtom, id),
+);
 
 export const createGroupAtom = atom(
   null,

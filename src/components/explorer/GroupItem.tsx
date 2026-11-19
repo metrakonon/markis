@@ -10,6 +10,8 @@ import { InlineNameInput } from "./InlineNameInput";
 import { DocumentIcon } from "../ui/DocumentIcon";
 import { ExplorerDocuments } from "./ExplorerDocuments";
 import type { Board } from "../../features/boards/types";
+import { useAtom } from "jotai";
+import { vaultCreationGroupIdAtom } from "../../store/group-atoms";
 
 type GroupItemProps = {
   group: Group;
@@ -43,6 +45,8 @@ export function GroupItem({
   actions,
 }: GroupItemProps) {
   const t = useTranslation();
+  const [creationGroupId, setCreationGroupId] = useAtom(vaultCreationGroupIdAtom);
+  const isCreationGroup = creationGroupId === group.id;
   const expanded = expandedIds.includes(group.id);
   const editing = editingItem?.type === "group" && editingItem.id === group.id;
   const dragging = draggedItem?.type === "group" && draggedItem.id === group.id;
@@ -53,6 +57,11 @@ export function GroupItem({
 
   const childBoards = boards.filter((board) => board.parentGroupId === group.id);
   const childNotes = notes.filter((note) => note.parentGroupId === group.id);
+
+  const selectAndToggle = () => {
+    setCreationGroupId(group.id);
+    actions.toggleGroup(group.id);
+  };
 
   return (
     <div>
@@ -78,14 +87,14 @@ export function GroupItem({
             ? "opacity-40"
             : isDropTarget
               ? "bg-primary/20 ring-1 ring-inset ring-primary"
-              : isRevealed
+              : isCreationGroup || isRevealed
                 ? "bg-primary/15 ring-1 ring-inset ring-primary/40"
                 : "hover:bg-surface-hover"
         } ${editing ? "" : "cursor-grab active:cursor-grabbing"}`}
       >
         <button
           type="button"
-          onClick={() => actions.toggleGroup(group.id)}
+          onClick={selectAndToggle}
           aria-expanded={expanded}
           aria-label={
             t(expanded ? "Collapse {name}" : "Expand {name}", { name: group.name })
@@ -110,7 +119,8 @@ export function GroupItem({
         ) : (
           <button
             type="button"
-            onClick={() => actions.toggleGroup(group.id)}
+            onClick={selectAndToggle}
+            aria-pressed={isCreationGroup}
             onDoubleClick={() => actions.rename(group.id, "group")}
             onKeyDown={(event) => {
               if (event.key === "F2") {

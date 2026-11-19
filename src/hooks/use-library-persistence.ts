@@ -1,8 +1,8 @@
 import { desktopClose, isDesktopClosing } from "../features/storage/desktop-close";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { useAtom, useSetAtom } from "jotai";
+import { useAtom } from "jotai";
 import { notesAtom, notesReadyAtom } from "../store/note-atoms";
-import { expandedGroupIdsAtom, groupsAtom, groupsReadyAtom } from "../store/group-atoms";
+import { groupsAtom, groupsReadyAtom } from "../store/group-atoms";
 import { loadNotes, saveNotes } from "../features/notes/notes-db";
 import { loadGroups, saveGroups } from "../features/groups/groups-db";
 import { getSettingsStatus, retrySettings, subscribeSettingsStatus } from "../features/storage/settings-storage";
@@ -43,7 +43,6 @@ export function useLibraryPersistence() {
   const [notesReady, setNotesReady] = useAtom(notesReadyAtom);
   const [groups, setGroups] = useAtom(groupsAtom);
   const [groupsReady, setGroupsReady] = useAtom(groupsReadyAtom);
-  const setExpandedGroupIds = useSetAtom(expandedGroupIdsAtom);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -55,7 +54,6 @@ export function useLibraryPersistence() {
       if (cancelled) return;
       setNotes(storedNotes.sort((a, b) => b.updatedAt - a.updatedAt));
       setGroups(storedGroups);
-      setExpandedGroupIds(storedGroups.map((group) => group.id));
       setNotesReady(true);
       setGroupsReady(true);
       setLoadFailed(false);
@@ -66,7 +64,7 @@ export function useLibraryPersistence() {
     });
 
     return () => { cancelled = true; };
-  }, [loadAttempt, setNotes, setGroups, setExpandedGroupIds, setNotesReady, setGroupsReady]);
+  }, [loadAttempt, setNotes, setGroups, setNotesReady, setGroupsReady]);
 
   const noteSave = useAutosave(notes, notesReady, saveNotes);
   const groupSave = useAutosave(groups, groupsReady, saveGroups);

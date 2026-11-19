@@ -80,6 +80,7 @@ export function useExplorer() {
     const id = createNote(parentId);
     if (!id) return;
 
+    if (parentId !== null && !expandedIds.includes(parentId)) toggleGroup(parentId);
     setEditingItem({ id, type: "note", isNew: true });
   };
 

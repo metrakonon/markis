@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 
 type Props = {
   label: string;
+  title?: string;
   trigger: ReactNode;
   className: string;
   width: number;
@@ -11,7 +12,7 @@ type Props = {
   children: (close: () => void) => ReactNode;
 };
 
-export function ToolbarPopover({ label, trigger, className, width, role = "dialog", children }: Props) {
+export function ToolbarPopover({ label, title = label, trigger, className, width, role = "dialog", children }: Props) {
   const t = useTranslation();
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ left: 0, top: 0 });
@@ -62,7 +63,7 @@ export function ToolbarPopover({ label, trigger, className, width, role = "dialo
         ref={button}
         type="button"
         aria-label={t(label)}
-        title={t(label)}
+        title={t(title)}
         aria-haspopup={role}
         aria-expanded={open}
         aria-controls={open ? id : undefined}

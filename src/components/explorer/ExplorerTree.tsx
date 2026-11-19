@@ -1,7 +1,8 @@
 import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
-import { useAtomValue } from "jotai";
+import { useAtom, useAtomValue } from "jotai";
+import { vaultCreationGroupIdAtom } from "../../store/group-atoms";
 import {
   activePanelAtom,
   vaultRevealGroupIdAtom,
@@ -23,6 +24,7 @@ export function ExplorerTree() {
   const t = useTranslation();
   const activePanel = useAtomValue(activePanelAtom);
   const vaultRevealGroupId = useAtomValue(vaultRevealGroupIdAtom);
+  const [creationParentId, setCreationGroupId] = useAtom(vaultCreationGroupIdAtom);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -185,15 +187,21 @@ export function ExplorerTree() {
             : ""
         }`}
       >
-        <span className="min-w-0 flex-1 px-1 text-xs font-semibold tracking-wide text-foreground">
-          {t("MY VAULT")}</span>
+        <button
+          type="button"
+          aria-pressed={creationParentId === rootId}
+          onClick={() => setCreationGroupId(rootId)}
+          className={`min-w-0 flex-1 cursor-pointer rounded px-1 py-1 text-left text-xs font-semibold tracking-wide hover:bg-surface-hover ${creationParentId === rootId ? "text-primary" : "text-foreground"}`}
+        >
+          {t("MY VAULT")}
+        </button>
 
         <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             title={t("New Note")}
             aria-label={t("New Note")}
-            onClick={() => actions.createNote(rootId)}
+            onClick={() => actions.createNote(creationParentId)}
             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground"
           >
             <svg
@@ -216,7 +224,7 @@ export function ExplorerTree() {
             title={t("New Board")}
             aria-label={t("New Board")}
             disabled={!boardsReady}
-            onClick={() => actions.createBoard(rootId)}
+            onClick={() => actions.createBoard(creationParentId)}
             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground disabled:cursor-default disabled:opacity-40"
           >
             <DocumentIcon type="board" create className="h-4 w-4" />

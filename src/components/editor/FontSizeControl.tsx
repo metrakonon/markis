@@ -1,11 +1,12 @@
 import { useTranslation } from "../../hooks/use-translation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Editor } from "@tiptap/core";
 import { useAtomValue, useSetAtom } from "jotai";
 import { activeEditorNoteIdAtom } from "../../store/editor-atoms";
 import { notesAtom, updateNoteAtom } from "../../store/note-atoms";
 import { FONT_SIZE_PRESETS, parseFontSize } from "../../features/notes/font-size";
 import { writingStyleAtom } from "../../store/writing-style-atoms";
+import { ToolbarPopover } from "./ToolbarPopover";
 
 export function FontSizeControl({ editor, bodySize }: { editor: Editor; bodySize: string }) {
   const t = useTranslation();
@@ -36,6 +37,9 @@ export function FontSizeControl({ editor, bodySize }: { editor: Editor; bodySize
 
   const titleSize = note?.titleFontSize ?? defaultTitleSize;
   const size = target === "title" ? titleSize : Number.parseFloat(bodySize);
+  const sizes = FONT_SIZE_PRESETS.includes(size)
+    ? FONT_SIZE_PRESETS
+    : [...FONT_SIZE_PRESETS, size].sort((a, b) => a - b);
   const commit = (value: string) => {
     const next = parseFontSize(value);
     if (next === null) return false;
@@ -51,18 +55,56 @@ export function FontSizeControl({ editor, bodySize }: { editor: Editor; bodySize
     else if (!editor.isDestroyed) editor.commands.focus();
   };
 
+  const navigate = (event: KeyboardEvent<HTMLDivElement>) => {
+    const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]'));
+    const index = options.indexOf(document.activeElement as HTMLButtonElement);
+    let next: number | undefined;
+    if (event.key === "ArrowDown") next = (index + 1) % options.length;
+    if (event.key === "ArrowUp") next = (index - 1 + options.length) % options.length;
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = options.length - 1;
+    if (next === undefined) return;
+    event.preventDefault();
+    options[next]?.focus({ preventScroll: true });
+    options[next]?.scrollIntoView({ block: "nearest" });
+  };
+
   return (
-    <select
-      aria-label={t("Font size")}
-      title={t(target === "title" ? "Title size" : "Font size")}
-      value={size}
-      onChange={(event) => {
-        if (commit(event.currentTarget.value)) restoreFocus();
-      }}
-      className="h-8 w-20 cursor-pointer rounded-md border border-border bg-background px-2 text-xs text-foreground outline-none focus-visible:border-primary"
+    <ToolbarPopover
+      label="Font size"
+      title={target === "title" ? "Title size" : "Font size"}
+      role="listbox"
+      width={80}
+      className="flex h-8 w-20 shrink-0 cursor-pointer items-center justify-between gap-2 rounded-md border border-border bg-background px-2 text-xs text-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary"
+      trigger={
+        <>
+          <span>{size} {t("px")}</span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-3 w-3 shrink-0" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+        </>
+      }
     >
-      {FONT_SIZE_PRESETS.map((size) => <option key={size} value={size}>{size} {t("px")}</option>)}
-      {!FONT_SIZE_PRESETS.includes(size) && <option value={size}>{size} {t("px")}</option>}
-    </select>
+      {(close) => (
+        <div onKeyDown={navigate} className="max-h-64 overflow-y-auto">
+          {sizes.map((option) => (
+            <button
+              key={option}
+              type="button"
+              role="option"
+              aria-selected={option === size}
+              tabIndex={-1}
+              className={`block w-full cursor-pointer rounded-md px-2 py-1.5 text-left text-xs hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${option === size ? "bg-primary/10 text-primary" : "text-foreground"}`}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                if (!commit(String(option))) return;
+                close();
+                restoreFocus();
+              }}
+            >
+              {option} {t("px")}
+            </button>
+          ))}
+        </div>
+      )}
+    </ToolbarPopover>
   );
 }

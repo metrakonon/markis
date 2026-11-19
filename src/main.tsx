@@ -7,6 +7,7 @@ import { initializeNativeFileDrop } from "./features/images/native-file-drop";
 import { isDesktop } from "./features/storage/desktop-storage";
 import { createStore } from "jotai";
 import { translate } from "./features/language/translations";
+import { hideBrowserLoading, showBrowserLoading } from "./features/browser-loading";
 
 const preventFileNavigation = (event: DragEvent) => {
   if (event.dataTransfer && (isFileDrop(event.dataTransfer) || event.dataTransfer.types.includes("text/uri-list"))) event.preventDefault();
@@ -18,7 +19,12 @@ const root = createRoot(document.getElementById("root")!);
 
 async function start() {
   let t = (text: string) => text;
-  root.render(<p role="status" className="p-6 text-sm text-muted">{t("Loading…")}</p>);
+  if (isDesktop) {
+    root.render(<p role="status" className="p-6 text-sm text-muted">{t("Loading…")}</p>);
+  } else {
+    showBrowserLoading(10);
+    root.render(null);
+  }
   try {
     await initializeDesktopClose();
     await initializeNativeFileDrop();
@@ -26,11 +32,19 @@ async function start() {
     const { languageAtom } = await import("./store/language-atoms");
     const language = createStore().get(languageAtom);
     t = (text: string) => translate(text, language);
-    root.render(<p role="status" className="p-6 text-sm text-muted">{t("Loading…")}</p>);
+    if (isDesktop) {
+      root.render(<p role="status" className="p-6 text-sm text-muted">{t("Loading…")}</p>);
+    } else {
+      document.documentElement.lang = language;
+      showBrowserLoading(25, t("Loading…"));
+    }
     const demoBoardId = isDesktop ? null : await (await import("./features/demo/initialize-demo")).initializeBrowserDemo();
+    if (!isDesktop) showBrowserLoading(45);
     const { mountApp } = await import("./bootstrap");
+    if (!isDesktop) showBrowserLoading(60);
     mountApp(root, demoBoardId);
   } catch {
+    hideBrowserLoading();
     root.render(
       <main className="flex min-h-dvh items-center justify-center gap-4 p-6 text-sm">
         <p role="alert">{t("Could not open Markis.")}</p>

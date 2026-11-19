@@ -19,7 +19,7 @@ import { useBoardImagePicker } from "../../hooks/use-board-image-picker";
 import { boardsReadyAtom } from "../../store/board-library-atoms";
 import { BoardNavigation } from "./BoardNavigation";
 import { BoardDrawing } from "./BoardDrawing";
-import { useBoardHistory } from "../../hooks/use-board-history";
+import { useEditHistory } from "../../hooks/use-edit-history";
 import { isFileDrop } from "../../features/images/file-drop";
 import { useNativeImageDrop } from "../../hooks/use-native-image-drop";
 
@@ -40,7 +40,7 @@ export function BoardView() {
   const createBoardNote = useSetAtom(createBoardNoteAtom);
   const updatePlacement = useSetAtom(updatePlacementAtom);
   const removePlacement = useSetAtom(removePlacementAtom);
-  const history = useBoardHistory();
+  const history = useEditHistory();
   const [dragOver, setDragOver] = useState(false);
   const [addMenu, setAddMenu] = useState<(AddPosition & { includeImage: boolean }) | null>(null);
   const [noteSearch, setNoteSearch] = useState<(AddPosition & { compact: boolean }) | null>(null);

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { EditorContext } from "@tiptap/react";
 import { useAtomValue } from "jotai";
+import { useEditHistoryShortcuts } from "../../hooks/use-edit-history-shortcuts";
 import { useNoteEditor } from "../../hooks/use-note-editor";
 import { useWriterMode } from "../../hooks/use-writer-mode";
 import { useFullscreen } from "../../hooks/use-fullscreen";
@@ -17,6 +18,7 @@ import { DeleteItemDialog } from "../ui/DeleteItemDialog";
 
 export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
   const editor = useNoteEditor();
+  useEditHistoryShortcuts();
   const editorContext = useMemo(() => ({ editor }), [editor]);
   const writer = useWriterMode();
   useFullscreen();

@@ -1,14 +1,13 @@
 import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { Editor } from "@tiptap/core";
 import { useAtom } from "jotai";
 import { noteDrawingColorAtom, noteDrawingToolAtom, noteDrawingWidthAtom } from "../../store/note-drawing-atoms";
-import { useEditorHistory } from "../../hooks/use-editor-history";
+import { useEditHistory } from "../../hooks/use-edit-history";
 import { DrawingToolIcon } from "../drawing/DrawingToolIcon";
 import { DrawingTools } from "../drawing/DrawingTools";
 
-export function NoteDrawingButton({ editor }: { editor: Editor }) {
+export function NoteDrawingButton() {
   const t = useTranslation();
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
@@ -16,7 +15,7 @@ export function NoteDrawingButton({ editor }: { editor: Editor }) {
   const [color, setColor] = useAtom(noteDrawingColorAtom);
   const [width, setWidth] = useAtom(noteDrawingWidthAtom);
   const button = useRef<HTMLButtonElement>(null);
-  const history = useEditorHistory(editor);
+  const history = useEditHistory();
 
   useEffect(() => {
     const reposition = () => {

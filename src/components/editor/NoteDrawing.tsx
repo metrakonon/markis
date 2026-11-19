@@ -7,7 +7,7 @@ import { drawingPath } from "../../features/boards/drawing-utils";
 import { changeNoteDrawing, NOTE_DRAWING_WIDTH, noteDrawingHeight, noteDrawingStrokes } from "../../features/drawings/note-drawing-utils";
 import { noteDrawingColorAtom, noteDrawingToolAtom, noteDrawingWidthAtom } from "../../store/note-drawing-atoms";
 import { useDrawing } from "../../hooks/use-drawing";
-import { useEditorHistory } from "../../hooks/use-editor-history";
+import { useEditHistory } from "../../hooks/use-edit-history";
 
 export function NoteDrawing({ note, editable = false }: { note: Note; editable?: boolean }) {
   const t = useTranslation();
@@ -23,7 +23,7 @@ export function NoteDrawing({ note, editable = false }: { note: Note; editable?:
     if (active && editor) changeNoteDrawing(editor, next);
   }, NOTE_DRAWING_WIDTH);
   const cancelDrawing = drawing.cancel;
-  const history = useEditorHistory(active ? editor : null);
+  const history = useEditHistory();
   const extent = noteDrawingHeight(strokes);
 
   useEffect(() => {

@@ -1,0 +1,58 @@
+#browser-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  background: var(--background, #f6f4ef);
+  color: var(--foreground, #292622);
+  font: 600 1.25rem system-ui, sans-serif;
+}
+
+.desktop #browser-loading,
+#browser-loading[hidden] {
+  display: none;
+}
+
+.browser-loading-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+}
+
+.browser-loading-icon::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-top-color: var(--primary, currentColor);
+  border-radius: 50%;
+  content: "";
+  animation: browser-loading-spin 1s linear infinite;
+}
+
+#browser-loading-progress {
+  color: var(--muted, currentColor);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes browser-loading-spin {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-color-scheme: dark) {
+  #browser-loading {
+    background: var(--background, #211f23);
+    color: var(--foreground, #f4f1ea);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .browser-loading-icon::after {
+    animation: none;
+  }
+}

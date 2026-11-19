@@ -25,6 +25,7 @@ export function createNoteExtensions() {
         isAllowedUri: (url, context) => context.defaultValidate(url) && /^https?:\/\//i.test(url),
       },
       trailingNode: false,
+      undoRedo: false,
       dropcursor: { color: "var(--primary)", width: 2 },
     }),
     TextStyle,

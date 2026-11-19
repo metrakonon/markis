@@ -1,6 +1,7 @@
 import { useTranslation } from "../../hooks/use-translation";
-import { useAtom, useAtomValue } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import { boardAtom } from "../../store/board-state-atoms";
+import { changeBoardContentAtom } from "../../store/board-history-atoms";
 import { resolvedThemeAtom } from "../../store/theme-atoms";
 import type { BoardBackground } from "../../features/boards/types";
 import { ColorField } from "../appearance/ColorField";
@@ -21,16 +22,15 @@ const colors = [
 
 export function BoardBackgroundSettings() {
   const t = useTranslation();
-  const [board, setBoard] = useAtom(boardAtom);
+  const board = useAtomValue(boardAtom);
+  const changeBoard = useSetAtom(changeBoardContentAtom);
   const theme = useAtomValue(resolvedThemeAtom);
   if (!board) return null;
 
   const background = board.background ?? { pattern: "dots", color: null };
   const update = (changes: Partial<BoardBackground>) => {
-    setBoard((current) => current ? {
-      ...current,
-      background: { pattern: "dots", color: null, ...current.background, ...changes },
-    } : current);
+    if (Object.entries(changes).every(([key, value]) => background[key as keyof BoardBackground] === value)) return;
+    changeBoard({ background: { ...background, ...changes } }, board.id);
   };
 
   return (
@@ -56,7 +56,7 @@ export function BoardBackgroundSettings() {
       </div>
       <div className="board-background-actions">
         <button type="button" disabled={background.color === null} onClick={() => update({ color: null })}>{t("Use theme")}</button>
-        <button type="button" disabled={background.pattern === "dots" && background.color === null} onClick={() => setBoard((current) => current ? { ...current, background: undefined } : current)}>{t("Reset")}</button>
+        <button type="button" disabled={background.pattern === "dots" && background.color === null} onClick={() => changeBoard({ background: undefined }, board.id)}>{t("Reset")}</button>
       </div>
     </section>
   );

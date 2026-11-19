@@ -6,7 +6,7 @@ import { boardsAtom, boardsReadyAtom } from "./board-library-atoms";
 import { expandedGroupIdsAtom, groupsAtom, groupsReadyAtom } from "./group-atoms";
 import { createBoard } from "../features/boards/types";
 import { boardAtom, selectedPlacementIdAtom, editingPlacementIdAtom } from "./board-state-atoms";
-import { changeBoardContentAtom, clearBoardHistoryAtom } from "./board-history-atoms";
+import { changeBoardContentAtom } from "./board-history-atoms";
 import { expandMinimapArea } from "../features/boards/board-utils";
 
 export { boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom } from "./board-state-atoms";
@@ -33,8 +33,8 @@ export const createBoardAtom = atom(null, (get, set, parentGroupId: string | nul
   return board.id;
 });
 
-export const renameBoardAtom = atom(null, (get, set, id: string, title: string) => {
-  set(boardsAtom, get(boardsAtom).map((board) => board.id === id ? { ...board, title } : board));
+export const renameBoardAtom = atom(null, (_get, set, id: string, title: string) => {
+  set(changeBoardContentAtom, { title }, id);
 });
 
 export const moveBoardAtom = atom(null, (get, set, id: string, parentGroupId: string | null) => {
@@ -44,7 +44,6 @@ export const moveBoardAtom = atom(null, (get, set, id: string, parentGroupId: st
 });
 
 export const deleteBoardAtom = atom(null, (get, set, id: string) => {
-  set(clearBoardHistoryAtom, id);
   set(boardsAtom, get(boardsAtom).filter((board) => board.id !== id));
   if (get(selectedBoardIdAtom) === id) {
     set(selectedBoardIdAtom, null);
@@ -123,8 +122,6 @@ export const removePlacementAtom = atom(null, (get, set, id: string) => {
   if (!board) return;
   if (!board.placements.some((item) => item.id === id)) return;
   set(changeBoardContentAtom, { placements: board.placements.filter((item) => item.id !== id) });
-  if (get(selectedPlacementIdAtom) === id) set(selectedPlacementIdAtom, null);
-  if (get(editingPlacementIdAtom) === id) set(editingPlacementIdAtom, null);
 });
 
 export const openBoardNoteAtom = atom(null, (get, set, placementId: string) => {

@@ -1,6 +1,7 @@
 import { atom } from "jotai";
 import type { Note } from "../features/notes/types";
 import { activeDocumentAtom, noteBoardOriginAtom } from "./layout-atoms";
+import { recordEditAtom, type TypingGroup } from "./edit-history-atoms";
 
 export const notesAtom = atom<Note[]>([]);
 
@@ -41,29 +42,37 @@ export const createNoteAtom = atom(
   },
 );
 
+type NoteChanges = Partial<Pick<Note, "title" | "titleAlignment" | "titleFontSize">> & (
+  | { content: string; richContent: Note["richContent"] }
+  | { content?: never; richContent?: never }
+);
+
+const applyNoteChangesAtom = atom(null, (_get, set, id: string, changes: NoteChanges) => {
+  set(notesAtom, (notes) => notes.map((note) =>
+    note.id === id ? { ...note, ...changes, updatedAt: Date.now() } : note,
+  ));
+});
+
 export const updateNoteAtom = atom(
   null,
   (
     get,
     set,
     id: string,
-    changes: Partial<Pick<Note, "title" | "titleAlignment" | "titleFontSize">> & (
-      | { content: string; richContent: Note["richContent"] }
-      | { content?: never; richContent?: never }
-    ),
+    changes: NoteChanges,
+    group?: TypingGroup,
   ) => {
-    set(
-      notesAtom,
-      get(notesAtom).map((note) =>
-        note.id === id
-          ? {
-              ...note,
-              ...changes,
-              updatedAt: Date.now(),
-            }
-          : note,
-      ),
-    );
+    const note = get(notesAtom).find((item) => item.id === id);
+    if (!note) return;
+    const keys = Object.keys(changes) as (keyof NoteChanges)[];
+    if (keys.every((key) => note[key] === changes[key])) return;
+    const before = Object.fromEntries(keys.map((key) => [key, note[key]])) as NoteChanges;
+    set(recordEditAtom, {
+      available: (get) => get(notesAtom).some((item) => item.id === id),
+      undo: (set) => set(applyNoteChangesAtom, id, before),
+      redo: (set) => set(applyNoteChangesAtom, id, changes),
+    }, group && { ...group, noteId: id });
+    set(applyNoteChangesAtom, id, changes);
   },
 );
 

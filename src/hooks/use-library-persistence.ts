@@ -69,10 +69,11 @@ export function useLibraryPersistence() {
   const noteSave = useAutosave(notes, notesReady, saveNotes);
   const groupSave = useAutosave(groups, groupsReady, saveGroups);
 
-  return [
+  const issues = [
     ...(settingsStatus.failed ? [{ message: "Could not save settings.", busy: settingsStatus.busy, retry: retrySettings }] : []),
     ...(loadFailed ? [{ message: "Could not load notes and groups.", busy: loading, retry: () => { setLoading(true); setLoadAttempt((current) => current + 1); } }] : []),
     ...(noteSave.failed ? [{ message: "Could not save notes.", busy: noteSave.busy, retry: noteSave.retry }] : []),
     ...(groupSave.failed ? [{ message: "Could not save groups.", busy: groupSave.busy, retry: groupSave.retry }] : []),
   ];
+  return { issues, loadFailed };
 }

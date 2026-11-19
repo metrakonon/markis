@@ -5,8 +5,19 @@
     <link rel="icon" type="image/png" href="/src/assets/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Markis</title>
+    <link rel="stylesheet" href="/src/styles/browser-loading.css" />
+    <script>
+      if ("isTauri" in window) document.documentElement.classList.add("desktop");
+    </script>
   </head>
   <body>
+    <div id="browser-loading">
+      <div class="browser-loading-icon" aria-hidden="true">
+        <img src="/src/assets/favicon.png" alt="" width="64" height="64" />
+      </div>
+      <span>Markis</span>
+      <span id="browser-loading-progress" role="progressbar" aria-label="Loading Markis" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0%</span>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

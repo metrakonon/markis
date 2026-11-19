@@ -205,7 +205,7 @@ export function EditorToolbar() {
 
       <TitleAlignmentButton />
       <InsertImageButton key={`image:${editor.instanceId}`} editor={editor} />
-      <NoteDrawingButton key={`drawing:${editor.instanceId}`} editor={editor} />
+      <NoteDrawingButton key={`drawing:${editor.instanceId}`} />
     </div>
   );
 }

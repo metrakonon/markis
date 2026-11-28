@@ -2,12 +2,13 @@ import { useTranslation } from "../../hooks/use-translation";
 import { useCurrentEditor } from "@tiptap/react";
 import { flushSync } from "react-dom";
 import { InsertImageButton } from "../editor/InsertImageButton";
-import type { ReactNode } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import { TrashIcon } from "../ui/TrashIcon";
 
 type BoardNoteActionsProps = {
   available: boolean;
   editing: boolean;
+  onMove: (event: PointerEvent<HTMLButtonElement>) => void;
   onOpen: () => void;
   onEdit: () => void;
   onRemove: () => void;
@@ -17,12 +18,15 @@ function ActionIcon({ children }: { children: ReactNode }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
 }
 
-export function BoardNoteActions({ available, editing, onOpen, onEdit, onRemove }: BoardNoteActionsProps) {
+export function BoardNoteActions({ available, editing, onMove, onOpen, onEdit, onRemove }: BoardNoteActionsProps) {
   const t = useTranslation();
   const { editor } = useCurrentEditor();
 
   return (
     <div className="board-note-actions" role="group" aria-label={t("Note controls")} onPointerDown={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}>
+      <button type="button" className="board-touch-move" aria-label={t("Move")} onPointerDown={onMove}>
+        <ActionIcon><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" /></ActionIcon>
+      </button>
       {available && <>
         <button type="button" aria-label={t("Open note")} title={t("Open note")} onClick={onOpen}>
           <ActionIcon><path d="M14 3h7v7M21 3l-10 10M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5" /></ActionIcon>

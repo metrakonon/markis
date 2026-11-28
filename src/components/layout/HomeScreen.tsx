@@ -56,7 +56,7 @@ export function HomeScreen() {
   const selectBoard = useSetAtom(selectBoardAtom);
 
   return (
-    <main aria-label={t("Home")} className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background p-8">
+    <main aria-label={t("Home")} className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background p-4 sm:p-8">
       <div className="mx-auto flex min-h-full w-full max-w-sm flex-col justify-center py-8">
         <div className="grid grid-cols-2 items-start gap-6">
           <div className="flex min-w-0 flex-col gap-6">

@@ -11,6 +11,8 @@ import { useExplorer } from "../../hooks/use-explorer";
 import { DeleteItemDialog } from "../ui/DeleteItemDialog";
 import { ContextMenu } from "../ui/ContextMenu";
 import type { ContextMenuAction } from "../ui/ContextMenu";
+import type { ExplorerItem } from "../../features/explorer/types";
+import { MoveItemDialog } from "./MoveItemDialog";
 import { GroupItem } from "./GroupItem";
 import { ExplorerDocuments } from "./ExplorerDocuments";
 import { DocumentIcon } from "../ui/DocumentIcon";
@@ -26,6 +28,7 @@ export function ExplorerTree() {
   const vaultRevealGroupId = useAtomValue(vaultRevealGroupIdAtom);
   const [creationParentId, setCreationGroupId] = useAtom(vaultCreationGroupIdAtom);
 
+  const [movingItem, setMovingItem] = useState<ExplorerItem | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const [backgroundMenu, setBackgroundMenu] = useState<BackgroundMenu | null>(
@@ -50,6 +53,7 @@ export function ExplorerTree() {
     deleteTargetName,
     actions,
     closeContextMenu,
+    moveItem,
     requestDelete,
     confirmDelete,
     cancelDelete,
@@ -157,6 +161,15 @@ export function ExplorerTree() {
     );
   }
 
+  if (contextMenu) {
+    const item = contextMenu.item;
+    const deleteIndex = itemMenuActions.findIndex((action) => action.danger);
+    itemMenuActions.splice(deleteIndex < 0 ? itemMenuActions.length : deleteIndex, 0, {
+      label: "Move",
+      onClick: () => setMovingItem(item),
+    });
+  }
+
   const backgroundMenuActions: ContextMenuAction[] = [
     {
       label: "New Note",
@@ -175,7 +188,7 @@ export function ExplorerTree() {
   return (
     <div
       onContextMenu={handleBackgroundContextMenu}
-      className="flex min-h-0 flex-1 flex-col overflow-hidden"
+      className="explorer-tree flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <div
         onDragOver={(event) => actions.dragOver(event, rootId)}
@@ -196,7 +209,7 @@ export function ExplorerTree() {
           {t("MY VAULT")}
         </button>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="explorer-create flex shrink-0 items-center gap-1">
           <button
             type="button"
             title={t("New Note")}
@@ -323,6 +336,11 @@ export function ExplorerTree() {
         />
       )}
 
+      {movingItem && <MoveItemDialog item={movingItem} groups={groups}
+        currentParentId={(movingItem.type === "group" ? groups : movingItem.type === "note" ? notes : boards).find(({ id }) => id === movingItem.id)?.parentGroupId ?? null}
+        onClose={() => setMovingItem(null)}
+        onMove={(parentId) => { moveItem(movingItem, parentId); setMovingItem(null); }}
+      />}
       <DeleteItemDialog item={itemToDelete} name={deleteTargetName} onConfirm={confirmDelete} onCancel={cancelDelete} />
     </div>
   );

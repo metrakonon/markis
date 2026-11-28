@@ -29,7 +29,7 @@ export function AppearancePanel() {
 
   return (
     <section aria-label={t("Appearance")} className="flex min-h-0 flex-1 flex-col">
-      <h1 className="border-b border-border px-4 py-3 text-sm font-semibold text-foreground">{t("Appearance")}</h1>
+      <h1 className="appearance-heading border-b border-border px-4 py-3 text-sm font-semibold text-foreground">{t("Appearance")}</h1>
       <div className="flex-1 overflow-y-auto p-3">
         <div role="group" aria-labelledby="appearance-language-label" className="mb-4 flex items-center justify-between border-b border-border pb-4">
           <h2 id="appearance-language-label" className="text-xs font-semibold text-foreground">{t("Language")}</h2>

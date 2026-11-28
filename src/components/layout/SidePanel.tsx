@@ -86,8 +86,12 @@ export function SidePanel() {
     <aside
       aria-label={t(activePanel === "appearance" ? "Appearance panel" : "Vault panel")}
       style={{ width }}
-      className="relative flex h-full shrink-0 flex-col overflow-hidden border-r border-border bg-surface"
+      className="app-side-panel relative flex h-full shrink-0 flex-col overflow-hidden border-r border-border bg-surface"
     >
+      <div className="app-panel-heading">
+        <span>{t(activePanel === "appearance" ? "Appearance" : "Vault")}</span>
+        <button type="button" onClick={() => setActivePanel(null)} aria-label={t("Close")} className="h-11 w-11 rounded-md hover:bg-surface-hover">×</button>
+      </div>
       {activePanel === "appearance" ? <AppearancePanel /> : <SearchPanel />}
 
       <div
@@ -101,7 +105,7 @@ export function SidePanel() {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
-        className="absolute inset-y-0 right-0 z-10 w-2 cursor-col-resize touch-none select-none hover:bg-primary/30"
+        className="app-side-resize absolute inset-y-0 right-0 z-10 w-2 cursor-col-resize touch-none select-none hover:bg-primary/30"
       />
     </aside>
   );

@@ -126,6 +126,7 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
       {selected && <BoardNoteActions
         available={!!note}
         editing={editing}
+        onMove={(event) => onStart(event, placement)}
         onOpen={onOpen}
         onEdit={editing ? onDone : () => startEditing()}
         onRemove={onRemove}

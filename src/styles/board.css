@@ -838,3 +838,125 @@
     top: 7.5rem;
   }
 }
+
+.board-floating-panel .board-title-touch,
+.board-note-actions .board-touch-move {
+  display: none;
+}
+
+@media (max-width: 767px), (pointer: coarse) and (max-width: 950px) {
+  .board-navigation {
+    inset: 0.375rem 0.375rem auto;
+    max-width: none;
+    padding: 0 0.25rem;
+  }
+
+  .board-breadcrumbs {
+    overflow-x: auto;
+  }
+
+  .board-breadcrumbs h1 {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .board-title-desktop {
+    display: none;
+  }
+
+  .board-floating-panel .board-title-touch {
+    display: inline-flex;
+    color: var(--foreground);
+  }
+
+  .board-floating-panel button,
+  .board-surface > .board-drawing .board-drawing-tools button {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .board-surface > .board-drawing .board-drawing-tools {
+    inset: 3.5rem 0.375rem auto;
+    transform: none;
+    width: auto;
+    max-width: none;
+    padding: 0.125rem;
+    overscroll-behavior-x: contain;
+  }
+
+  .board-surface > .board-drawing .board-drawing-style {
+    top: 6.625rem;
+    left: 0.375rem;
+    max-width: calc(100% - 0.75rem);
+    max-height: calc(100% - 7rem);
+    overflow: auto;
+  }
+
+  .board-drawing-style button {
+    min-height: 36px;
+  }
+
+  .board-zoom {
+    bottom: 0.375rem;
+    left: 0.375rem;
+    padding: 0.125rem;
+  }
+
+  .board-zoom span {
+    min-width: 2.25rem;
+  }
+
+  .board-minimap {
+    bottom: 0.375rem;
+    right: 0.375rem;
+    width: min(28%, 7rem);
+  }
+
+  .board-note-actions {
+    bottom: calc(100% + 6px * var(--board-control-scale));
+  }
+
+  .board-note-actions button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .board-note-actions .board-touch-move {
+    display: inline-flex;
+    cursor: grab;
+  }
+
+  .board-image-remove {
+    transform: scale(var(--board-control-scale));
+    transform-origin: top right;
+    width: 44px;
+    height: 44px;
+  }
+
+  .board-card .board-note-resize:not(.board-note-resize-se) {
+    display: none;
+  }
+
+  .board-card .board-note-resize-se,
+  .board-image .board-note-resize-se {
+    width: calc(44px * var(--board-control-scale));
+    height: calc(44px * var(--board-control-scale));
+    right: calc(-16px * var(--board-control-scale));
+    bottom: calc(-16px * var(--board-control-scale));
+  }
+
+  .board-note-resize-se::after {
+    width: calc(16px * var(--board-control-scale));
+    height: calc(16px * var(--board-control-scale));
+  }
+
+  .board-note-search {
+    inset: calc(var(--app-top, 0px) + 0.5rem) auto auto 0.5rem !important;
+    width: calc(100% - 1rem) !important;
+    max-height: calc(var(--app-height, 100dvh) - 1rem);
+  }
+
+  .board-note-search button {
+    min-height: 44px;
+  }
+}

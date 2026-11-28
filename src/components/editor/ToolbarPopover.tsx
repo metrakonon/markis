@@ -24,11 +24,14 @@ export function ToolbarPopover({ label, title = label, trigger, className, width
     if (!open || !button.current || !panel.current) return;
     const anchor = button.current.getBoundingClientRect();
     const popup = panel.current.getBoundingClientRect();
+    const viewportBottom = window.visualViewport
+      ? window.visualViewport.offsetTop + window.visualViewport.height
+      : window.innerHeight;
     setPosition({
       left: Math.max(8, Math.min(anchor.left, window.innerWidth - popup.width - 8)),
-      top: anchor.bottom + popup.height + 12 <= window.innerHeight
+      top: anchor.bottom + popup.height + 12 <= viewportBottom
         ? anchor.bottom + 4
-        : Math.max(8, anchor.top - popup.height - 4),
+        : Math.max((window.visualViewport?.offsetTop ?? 0) + 8, anchor.top - popup.height - 4),
     });
     const selected = panel.current.querySelector<HTMLElement>('[aria-selected="true"], [aria-pressed="true"]');
     const first = panel.current.querySelector<HTMLElement>("button, input");
@@ -88,7 +91,7 @@ export function ToolbarPopover({ label, title = label, trigger, className, width
           id={id}
           role={role}
           aria-label={t(label)}
-          style={{ ...position, position: "fixed", width, maxWidth: "calc(100vw - 16px)", maxHeight: "calc(100dvh - 16px)" }}
+          style={{ ...position, position: "fixed", width, maxWidth: "calc(100vw - 16px)", maxHeight: "calc(var(--app-height, 100dvh) - 16px)" }}
           className="z-50 overflow-y-auto rounded-lg border border-border bg-surface p-1 text-foreground shadow-xl"
           onKeyDown={(event) => {
             if (event.key === "Escape") {

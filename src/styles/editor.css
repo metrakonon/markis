@@ -307,3 +307,15 @@
     padding: 1.25rem;
   }
 }
+
+@media (max-width: 767px), (pointer: coarse) and (max-width: 950px) {
+  .note-drawing-tools-panel {
+    max-height: calc(var(--app-height, 100dvh) - 1rem);
+    overflow-y: auto;
+  }
+
+  .note-drawing-tools-panel .board-drawing-tools button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

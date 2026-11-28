@@ -5,6 +5,7 @@ import type { BoardStroke, BoardViewport, DrawingTool } from "../../features/boa
 import { drawingPath } from "../../features/boards/drawing-utils";
 import { changeBoardContentAtom } from "../../store/board-history-atoms";
 import { useBoardDrawing } from "../../hooks/use-board-drawing";
+import { TrashIcon } from "../ui/TrashIcon";
 import { BoardDrawingTools } from "./BoardDrawingTools";
 
 type Props = { children?: ReactNode; strokes: BoardStroke[]; viewport: BoardViewport; onActivate: () => void };
@@ -19,6 +20,11 @@ export function BoardDrawing({ strokes, viewport, onActivate, children }: Props)
   const change = useSetAtom(changeBoardContentAtom);
   const activeSelection = strokes.some((stroke) => stroke.id === selected) ? selected : null;
 
+  const removeSelection = () => {
+    change({ strokes: strokes.filter((stroke) => stroke.id !== activeSelection) });
+    setSelected(null);
+  };
+
   return (
     <div className="board-drawing" onKeyDown={(event) => {
       if (event.target instanceof Element && event.target.closest("input")) return;
@@ -28,11 +34,10 @@ export function BoardDrawing({ strokes, viewport, onActivate, children }: Props)
         drawing.cancel();
       } else if (activeSelection && ["Delete", "Backspace"].includes(event.key)) {
         event.preventDefault(); event.stopPropagation();
-        change({ strokes: strokes.filter((stroke) => stroke.id !== activeSelection) });
-        setSelected(null);
+        removeSelection();
       }
     }}>
-      <BoardDrawingTools leadingControls={children} tool={tool} color={color} width={width} busy={drawing.busy} onToolChange={(value) => {
+      <BoardDrawingTools leadingControls={activeSelection ? <>{children}<button type="button" aria-label={t("Delete stroke")} onClick={removeSelection}><TrashIcon /></button></> : children} tool={tool} color={color} width={width} busy={drawing.busy} onToolChange={(value) => {
         drawing.cancel(); setTool(value); setSelected(null);
         if (value !== "select") onActivate();
       }} onColorChange={setColor} onWidthChange={setWidth} />

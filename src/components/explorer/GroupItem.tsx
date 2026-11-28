@@ -7,6 +7,7 @@ import type {
   ExplorerItem,
 } from "../../features/explorer/types";
 import { InlineNameInput } from "./InlineNameInput";
+import { ExplorerItemMenuButton } from "./ExplorerItemMenuButton";
 import { DocumentIcon } from "../ui/DocumentIcon";
 import { ExplorerDocuments } from "./ExplorerDocuments";
 import type { Board } from "../../features/boards/types";
@@ -81,8 +82,8 @@ export function GroupItem({
         onContextMenu={(event) =>
           actions.openContextMenu(event, { id: group.id, type: "group" })
         }
-        style={{ paddingLeft: level * 14 + 8 }}
-        className={`group flex min-w-0 items-center rounded-md transition-colors ${
+        style={{ "--explorer-indent": `${level * 14 + 8}px` } as React.CSSProperties}
+        className={`explorer-row group flex min-w-0 items-center rounded-md transition-colors ${
           dragging
             ? "opacity-40"
             : isDropTarget
@@ -134,6 +135,7 @@ export function GroupItem({
             {group.name}
           </button>
         )}
+      {!editing && <ExplorerItemMenuButton item={{ id: group.id, type: "group" }} onOpen={actions.openContextMenu} />}
       </div>
 
       {expanded && (

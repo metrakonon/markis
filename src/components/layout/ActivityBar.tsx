@@ -1,4 +1,5 @@
 import { useTranslation } from "../../hooks/use-translation";
+import { isMobileLayout } from "../../features/layout/mobile-layout";
 import type { ReactNode } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
@@ -57,7 +58,7 @@ export function ActivityBar() {
   return (
     <nav
       aria-label={t("Application navigation")}
-      className="flex w-12 shrink-0 flex-col items-center gap-1 border-r border-border bg-surface py-2"
+      className="activity-bar flex w-12 shrink-0 flex-col items-center gap-1 border-r border-border bg-surface py-2"
     >
       <ActivityButton
         label="Vault"
@@ -82,7 +83,9 @@ export function ActivityBar() {
       <ActivityButton
         label="Quick Note"
         disabled={!notesReady}
-        onClick={() => createNote()}
+        onClick={() => {
+          if (createNote() && isMobileLayout()) setActivePanel(null);
+        }}
       >
         <svg
           viewBox="0 0 24 24"

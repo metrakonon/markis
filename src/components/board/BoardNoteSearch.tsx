@@ -31,7 +31,7 @@ export function BoardNoteSearch({ x, y, notes, groups, compact, onAdd, onClose }
   const height = Math.max(80, resultsHeight + 56);
 
   useEffect(() => {
-    input.current?.focus();
+    if (!window.matchMedia("(pointer: coarse)").matches) input.current?.focus();
     const outsideClick = (event: PointerEvent) => {
       if (event.target instanceof Node && !panel.current?.contains(event.target)) onClose();
     };

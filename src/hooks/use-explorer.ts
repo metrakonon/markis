@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { DragEvent, MouseEvent } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { activeDocumentAtom, selectedBoardIdAtom } from "../store/layout-atoms";
+import { isMobileLayout } from "../features/layout/mobile-layout";
+import { activePanelAtom, activeDocumentAtom, selectedBoardIdAtom } from "../store/layout-atoms";
 import { boardsAtom, boardsReadyAtom } from "../store/board-library-atoms";
 import { selectBoardAtom, createBoardAtom, renameBoardAtom, moveBoardAtom, deleteBoardAtom, boardErrorAtom } from "../store/board-atoms";
 import {
@@ -45,6 +46,7 @@ export function useExplorer() {
   const boardError = useAtomValue(boardErrorAtom);
   const expandedIds = useAtomValue(expandedGroupIdsAtom);
 
+  const setPanel = useSetAtom(activePanelAtom);
   const selectNote = useSetAtom(selectedNoteIdAtom);
   const createNote = useSetAtom(createNoteAtom);
   const updateNote = useSetAtom(updateNoteAtom);
@@ -67,6 +69,7 @@ export function useExplorer() {
   const [dropTargetId, setDropTargetId] = useState<string | null>(null);
   const [rootHighlighted, setRootHighlighted] = useState(false);
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+  const closeContextMenu = useCallback(() => setContextMenu(null), []);
   const deletion = useDeleteItem();
 
   const handleCreateGroup = (parentId: string | null) => {
@@ -140,10 +143,11 @@ export function useExplorer() {
 
     if (editingItem) return;
 
+    const anchor = event.currentTarget.getBoundingClientRect();
     setContextMenu({
       item,
-      x: event.clientX,
-      y: event.clientY,
+      x: event.type === "click" ? anchor.left : event.clientX,
+      y: event.type === "click" ? anchor.bottom : event.clientY,
     });
   };
 
@@ -219,6 +223,13 @@ export function useExplorer() {
     }
   };
 
+  const moveItem = (item: ExplorerItem, targetId: string | null) => {
+    if (!isValidDropDestination(item, targetId, groups)) return;
+    if (item.type === "note") moveNote(item.id, targetId);
+    else if (item.type === "board") moveBoard(item.id, targetId);
+    else moveGroup(item.id, targetId);
+  };
+
   const handleDrop = (
     event: DragEvent<HTMLDivElement>,
     targetId: string | null,
@@ -226,22 +237,20 @@ export function useExplorer() {
     event.preventDefault();
     event.stopPropagation();
 
-    if (draggedItem && isValidDropDestination(draggedItem, targetId, groups)) {
-      if (draggedItem.type === "note") {
-        moveNote(draggedItem.id, targetId);
-      } else if (draggedItem.type === "board") {
-        moveBoard(draggedItem.id, targetId);
-      } else {
-        moveGroup(draggedItem.id, targetId);
-      }
-    }
+    if (draggedItem) moveItem(draggedItem, targetId);
 
     handleDragEnd();
   };
 
   const actions: ExplorerActions = {
-    selectNote,
-    selectBoard,
+    selectNote: (id) => {
+      selectNote(id);
+      if (isMobileLayout()) setPanel(null);
+    },
+    selectBoard: (id) => {
+      selectBoard(id);
+      if (isMobileLayout()) setPanel(null);
+    },
     createBoard: handleCreateBoard,
     createNote: handleCreateNote,
     createGroup: handleCreateGroup,
@@ -273,6 +282,7 @@ export function useExplorer() {
     contextMenu,
     ...deletion,
     actions,
-    closeContextMenu: () => setContextMenu(null),
+    closeContextMenu,
+    moveItem,
   };
 }

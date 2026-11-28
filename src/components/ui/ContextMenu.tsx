@@ -29,14 +29,17 @@ export function ContextMenu({ x, y, items, onClose, compact = false }: ContextMe
 
     const rect = menu.getBoundingClientRect();
 
+    const top = window.visualViewport?.offsetTop ?? 0;
+    const bottom = top + (window.visualViewport?.height ?? window.innerHeight);
     setPosition({
       x: Math.max(8, Math.min(x, window.innerWidth - rect.width - 8)),
-      y: Math.max(8, Math.min(y, window.innerHeight - rect.height - 8)),
+      y: Math.max(top + 8, Math.min(y, bottom - rect.height - 8)),
     });
   }, [x, y, items]);
 
   useEffect(() => {
     const previousFocus = document.activeElement as HTMLElement | null;
+    const menu = menuRef.current;
     menuRef.current?.querySelector("button")?.focus();
 
     const handlePointerDown = (event: PointerEvent) => {
@@ -81,7 +84,7 @@ export function ContextMenu({ x, y, items, onClose, compact = false }: ContextMe
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown, true);
 
-      if (previousFocus?.isConnected) {
+      if (previousFocus?.isConnected && (!document.activeElement || document.activeElement === document.body || menu?.contains(document.activeElement))) {
         previousFocus.focus();
       }
     };
@@ -98,7 +101,7 @@ export function ContextMenu({ x, y, items, onClose, compact = false }: ContextMe
         top: position.y,
       }}
       onContextMenu={(event) => event.preventDefault()}
-      className={`z-50 rounded-lg border border-border bg-surface p-1 shadow-xl ${compact ? "min-w-36" : "min-w-48"}`}
+      className={`app-context-menu z-50 max-w-[calc(100vw-16px)] overflow-y-auto rounded-lg border border-border bg-surface p-1 shadow-xl ${compact ? "min-w-36" : "min-w-48"}`}
     >
       {items.map((item, index) => (
         <div key={`${t(item.label)}-${index}`}>

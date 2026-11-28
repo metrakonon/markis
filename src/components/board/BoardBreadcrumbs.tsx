@@ -43,7 +43,10 @@ export function BoardBreadcrumbs({ board }: { board: Board }) {
             setRenaming(false);
           }}
           onCancel={() => setRenaming(false)}
-        /> : board.title || t("Untitled Board")}
+        /> : <>
+          <span className="board-title-desktop">{board.title || t("Untitled Board")}</span>
+          <button type="button" className="board-title-touch" aria-label={t("Rename")} onClick={() => setRenaming(true)}>{board.title || t("Untitled Board")}</button>
+        </>}
       </h1>
     </nav>
   );

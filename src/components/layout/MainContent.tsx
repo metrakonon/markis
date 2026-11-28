@@ -1,3 +1,4 @@
+import { isMobileLayout } from "../../features/layout/mobile-layout";
 import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useRef } from "react";
 import { EditorContent, useCurrentEditor } from "@tiptap/react";
@@ -26,7 +27,7 @@ export function MainContent() {
   const noteId = selectedNote?.id;
 
   useEffect(() => {
-    if (!editor || !noteId) return;
+    if (!editor || !noteId || isMobileLayout()) return;
 
     const frame = window.requestAnimationFrame(() => {
       if (editor.isDestroyed || !editor.isEditable) return;

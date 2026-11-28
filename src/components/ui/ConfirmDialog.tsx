@@ -76,7 +76,7 @@ export function ConfirmDialog({
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-description"
         onKeyDown={handleKeyDown}
-        className="w-full max-w-md rounded-xl border border-border bg-surface p-6 shadow-2xl"
+        className="w-full max-w-md max-h-full overflow-y-auto rounded-xl border border-border bg-surface p-6 shadow-2xl"
       >
         <h2
           id="confirm-dialog-title"
@@ -92,7 +92,7 @@ export function ConfirmDialog({
           {description}
         </p>
 
-        <div className="mt-6 flex justify-end gap-3">
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
           <button
             ref={cancelRef}
             type="button"

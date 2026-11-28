@@ -77,18 +77,18 @@ export function BoardView() {
       onKeyDown={(event) => {
         if (!event.defaultPrevented && event.key === "Delete" && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && selected && !editing && !(event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]"))) {
           event.preventDefault();
-          gesture.handlers.onPointerCancel();
+          gesture.cancel();
           removePlacement(selected);
           return;
         }
         if (!event.defaultPrevented && !(event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable=true]")) && (event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())) {
           event.preventDefault();
-          gesture.handlers.onPointerCancel();
+          gesture.cancel();
           history.travel(event.shiftKey || event.key.toLowerCase() === "y" ? "redo" : "undo");
           return;
         }
         if (event.key === "Escape") {
-          gesture.handlers.onPointerCancel();
+          gesture.cancel();
           setSelected(null);
           setEditing(null);
           closeAddMenu();
@@ -111,7 +111,13 @@ export function BoardView() {
         }}
         {...gesture.handlers}
         onPointerDownCapture={(event) => {
-          if (event.button !== 1 || (event.target instanceof Element && event.target.closest("[data-board-overlay]"))) return;
+          if (event.target instanceof Element && event.target.closest("[data-board-overlay]")) return;
+          if (gesture.startPinch(event)) {
+            closeAddMenu();
+            closeNoteSearch();
+            return;
+          }
+          if (event.button !== 1) return;
           closeAddMenu();
           closeNoteSearch();
           gesture.start(event);

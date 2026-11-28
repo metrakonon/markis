@@ -1,3 +1,4 @@
+import { isMobileLayout } from "../features/layout/mobile-layout";
 import { atom } from "jotai";
 import { getGroupPath, searchVault } from "../features/search/search-utils";
 import {
@@ -32,11 +33,13 @@ export const openSearchResultAtom = atom(
   (get, set, result: { id: string; kind: "note" | "board" | "group" }) => {
     if (result.kind === "board") {
       set(selectBoardAtom, result.id);
+      if (isMobileLayout()) set(activePanelAtom, null);
       return;
     }
     if (result.kind === "note") {
       if (get(notesAtom).some((note) => note.id === result.id)) {
         set(selectedNoteIdAtom, result.id);
+        if (isMobileLayout()) set(activePanelAtom, null);
       }
 
       return;

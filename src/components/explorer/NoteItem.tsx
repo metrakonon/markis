@@ -2,6 +2,7 @@ import { useTranslation } from "../../hooks/use-translation";
 import type { Note } from "../../features/notes/types";
 import type { ExplorerActions } from "../../features/explorer/types";
 import { InlineNameInput } from "./InlineNameInput";
+import { ExplorerItemMenuButton } from "./ExplorerItemMenuButton";
 import { DocumentIcon } from "../ui/DocumentIcon";
 
 type NoteItemProps = {
@@ -35,8 +36,8 @@ export function NoteItem({
       onContextMenu={(event) =>
         actions.openContextMenu(event, { id: note.id, type: "note" })
       }
-      style={{ paddingLeft: level * 14 + 8 }}
-      className={`flex min-w-0 items-center rounded-md ${
+      style={{ "--explorer-indent": `${level * 14 + 8}px` } as React.CSSProperties}
+      className={`explorer-row flex min-w-0 items-center rounded-md ${
         dragging
           ? "opacity-40"
           : selected
@@ -73,6 +74,7 @@ export function NoteItem({
           {note.title.trim() || t("Untitled Note")}
         </button>
       )}
+      {!editing && <ExplorerItemMenuButton item={{ id: note.id, type: "note" }} onOpen={actions.openContextMenu} />}
     </div>
   );
 }

@@ -31,6 +31,9 @@ export function useNoteEditor() {
         PersistentWritingStyle.configure({ getStyle: () => store.get(writingStyleAtom) }),
       ],
       content: note?.richContent,
+      coreExtensionOptions: {
+        clipboardTextSerializer: { blockSeparator: "\n" },
+      },
       editable: Boolean(note),
       immediatelyRender: false,
       shouldRerenderOnTransaction: false,

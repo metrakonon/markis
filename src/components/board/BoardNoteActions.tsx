@@ -1,7 +1,4 @@
 import { useTranslation } from "../../hooks/use-translation";
-import { useCurrentEditor } from "@tiptap/react";
-import { flushSync } from "react-dom";
-import { InsertImageButton } from "../editor/InsertImageButton";
 import type { PointerEvent, ReactNode } from "react";
 import { TrashIcon } from "../ui/TrashIcon";
 
@@ -20,7 +17,6 @@ function ActionIcon({ children }: { children: ReactNode }) {
 
 export function BoardNoteActions({ available, editing, onMove, onOpen, onEdit, onRemove }: BoardNoteActionsProps) {
   const t = useTranslation();
-  const { editor } = useCurrentEditor();
 
   return (
     <div className="board-note-actions" role="group" aria-label={t("Note controls")} onPointerDown={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}>
@@ -35,10 +31,6 @@ export function BoardNoteActions({ available, editing, onMove, onOpen, onEdit, o
           <ActionIcon>{editing ? <path d="m5 12 4 4L19 6" /> : <path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z" />}</ActionIcon>
         </button>
       </>}
-      {available && <InsertImageButton editor={editor} onPrepare={() => {
-        if (!editing) flushSync(onEdit);
-        return !editing;
-      }} />}
       <span className="board-note-action-divider" />
       <button type="button" className="board-note-remove" aria-label={t("Remove from board")} title={t("Remove from board")} onClick={onRemove}><TrashIcon /></button>
     </div>

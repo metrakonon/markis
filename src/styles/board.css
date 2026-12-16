@@ -494,7 +494,7 @@
 }
 
 .board-card h2,
-.board-note-editor > input {
+.board-note-editor .note-title {
   flex-shrink: 0;
   height: calc(var(--board-note-title-size) * 1.5 + 1.25rem);
   padding: 0.625rem 0.875rem;

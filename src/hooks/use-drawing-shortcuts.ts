@@ -18,10 +18,7 @@ export function useDrawingShortcuts(toolbar: RefObject<HTMLDivElement | null>, o
       if (event.target.closest("input, textarea, select, [contenteditable], [role=dialog], [role=alertdialog], [role=menu]")) return;
       if (document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]')) return;
       const board = toolbar.current?.closest(".board-view");
-      if (board ? !board.contains(event.target) : !event.target.closest("main, .note-drawing-tools-panel")) return;
-      const editingCard = event.target.closest(".board-card.is-editing");
-      if (board && editingCard && document.querySelector(".note-drawing-tools-panel")) return;
-      if (!board && event.target.closest(".board-view") && !editingCard) return;
+      if (!board?.contains(event.target) || event.target.closest(".board-card.is-editing")) return;
       const tool = event.key === "Escape" ? "select" : (Object.keys(drawingShortcuts) as DrawingTool[]).find((tool) => drawingShortcuts[tool] === event.key.toLowerCase());
       if (!tool) return;
       event.preventDefault();

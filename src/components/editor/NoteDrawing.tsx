@@ -1,29 +1,19 @@
 import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useRef, useState } from "react";
-import { useCurrentEditor } from "@tiptap/react";
-import { useAtom, useAtomValue } from "jotai";
+import type { BoardStroke } from "../../features/boards/types";
 import type { Note } from "../../features/notes/types";
 import { drawingPath } from "../../features/boards/drawing-utils";
-import { changeNoteDrawing, NOTE_DRAWING_WIDTH, noteDrawingHeight, noteDrawingStrokes } from "../../features/drawings/note-drawing-utils";
-import { noteDrawingColorAtom, noteDrawingToolAtom, noteDrawingWidthAtom } from "../../store/note-drawing-atoms";
-import { useDrawing } from "../../hooks/use-drawing";
-import { useEditHistory } from "../../hooks/use-edit-history";
+import { NOTE_DRAWING_WIDTH, noteDrawingHeight, noteDrawingStrokes } from "../../features/drawings/note-drawing-utils";
 
-export function NoteDrawing({ note, editable = false }: { note: Note; editable?: boolean }) {
-  const t = useTranslation();
-  const { editor } = useCurrentEditor();
-  const [tool, setTool] = useAtom(noteDrawingToolAtom);
-  const color = useAtomValue(noteDrawingColorAtom);
-  const width = useAtomValue(noteDrawingWidthAtom);
+export function NoteDrawing({ note }: { note: Note }) {
   const strokes = noteDrawingStrokes(note.richContent);
+  return strokes.length ? <SavedSketch strokes={strokes} /> : null;
+}
+
+function SavedSketch({ strokes }: { strokes: BoardStroke[] }) {
+  const t = useTranslation();
   const surface = useRef<SVGSVGElement>(null);
   const [height, setHeight] = useState(NOTE_DRAWING_WIDTH);
-  const active = editable && Boolean(editor?.isEditable);
-  const drawing = useDrawing(strokes, { x: 0, y: 0, zoom: 1 }, (next) => {
-    if (active && editor) changeNoteDrawing(editor, next);
-  }, NOTE_DRAWING_WIDTH);
-  const cancelDrawing = drawing.cancel;
-  const history = useEditHistory();
   const extent = noteDrawingHeight(strokes);
 
   useEffect(() => {
@@ -44,34 +34,11 @@ export function NoteDrawing({ note, editable = false }: { note: Note; editable?:
     };
   }, [extent]);
 
-  useEffect(() => { cancelDrawing(); }, [tool, active, cancelDrawing]);
-
   return (
-    <svg ref={surface} className={`note-drawing-layer${active && tool !== "select" ? " is-drawing" : ""}`}
-      viewBox={`0 0 ${NOTE_DRAWING_WIDTH} ${height}`} preserveAspectRatio="none" role="img" aria-label={t("Note drawings")}
-      tabIndex={active && tool !== "select" ? 0 : undefined} data-board-overlay={drawing.busy ? "true" : undefined}
-      onPointerDown={(event) => {
-        if (active && tool !== "select" && event.button === 0) drawing.start(event, tool, color, width);
-      }}
-      onPointerMove={active ? drawing.move : undefined} onPointerUp={active ? drawing.finish : undefined}
-      onPointerLeave={drawing.leave} onPointerCancel={drawing.cancel} onLostPointerCapture={drawing.cancel}
-      onClick={(event) => { if (active && tool !== "select") event.stopPropagation(); }}
-      onKeyDown={(event) => {
-        if (!active) return;
-        if (event.key === "Escape") {
-          event.preventDefault(); event.stopPropagation();
-          drawing.cancel(); setTool("select"); editor?.commands.focus();
-        } else if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())) {
-          event.preventDefault(); event.stopPropagation(); drawing.cancel();
-          history.travel(event.shiftKey || event.key.toLowerCase() === "y" ? "redo" : "undo");
-        }
-      }}
-    >
+    <svg ref={surface} className="note-drawing-layer" viewBox={`0 0 ${NOTE_DRAWING_WIDTH} ${height}`}
+      preserveAspectRatio="none" role="img" aria-label={t("Note drawings")}>
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        {strokes.map((stroke) => <path key={stroke.id} d={drawingPath(stroke)} stroke={drawing.erased.has(stroke.id) ? "var(--muted)" : stroke.color}
-          strokeWidth={stroke.width} opacity={drawing.erased.has(stroke.id) ? 0.5 : 1} />)}
-        {drawing.draft && <path d={drawingPath(drawing.draft)} stroke={drawing.draft.color} strokeWidth={drawing.draft.width} />}
-        {active && tool === "eraser" && drawing.cursor && <circle cx={drawing.cursor.x} cy={drawing.cursor.y} r={drawing.cursor.radius} stroke="var(--foreground)" strokeWidth={1} pointerEvents="none" />}
+        {strokes.map((stroke) => <path key={stroke.id} d={drawingPath(stroke)} stroke={stroke.color} strokeWidth={stroke.width} />)}
       </g>
     </svg>
   );

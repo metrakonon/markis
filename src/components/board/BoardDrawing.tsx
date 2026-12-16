@@ -8,17 +8,18 @@ import { useBoardDrawing } from "../../hooks/use-board-drawing";
 import { TrashIcon } from "../ui/TrashIcon";
 import { BoardDrawingTools } from "./BoardDrawingTools";
 
-type Props = { children?: ReactNode; strokes: BoardStroke[]; viewport: BoardViewport; onActivate: () => void };
+type Props = { editingNote: boolean; children?: ReactNode; strokes: BoardStroke[]; viewport: BoardViewport; onActivate: () => void };
 
-export function BoardDrawing({ strokes, viewport, onActivate, children }: Props) {
+export function BoardDrawing({ editingNote, strokes, viewport, onActivate, children }: Props) {
   const t = useTranslation();
-  const [tool, setTool] = useState<DrawingTool>("select");
+  const [selectedTool, setTool] = useState<DrawingTool>("select");
+  const tool = editingNote ? "select" : selectedTool;
   const [color, setColor] = useState("#8b5cf6");
   const [width, setWidth] = useState(3);
   const [selected, setSelected] = useState<string | null>(null);
   const drawing = useBoardDrawing(strokes, viewport);
   const change = useSetAtom(changeBoardContentAtom);
-  const activeSelection = strokes.some((stroke) => stroke.id === selected) ? selected : null;
+  const activeSelection = !editingNote && strokes.some((stroke) => stroke.id === selected) ? selected : null;
 
   const removeSelection = () => {
     change({ strokes: strokes.filter((stroke) => stroke.id !== activeSelection) });
@@ -37,11 +38,11 @@ export function BoardDrawing({ strokes, viewport, onActivate, children }: Props)
         removeSelection();
       }
     }}>
-      <BoardDrawingTools leadingControls={activeSelection ? <>{children}<button type="button" aria-label={t("Delete stroke")} onClick={removeSelection}><TrashIcon /></button></> : children} tool={tool} color={color} width={width} busy={drawing.busy} onToolChange={(value) => {
+      {!editingNote && <BoardDrawingTools leadingControls={activeSelection ? <>{children}<button type="button" aria-label={t("Delete stroke")} onClick={removeSelection}><TrashIcon /></button></> : children} tool={tool} color={color} width={width} busy={drawing.busy} onToolChange={(value) => {
         drawing.cancel(); setTool(value); setSelected(null);
         if (value !== "select") onActivate();
-      }} onColorChange={setColor} onWidthChange={setWidth} />
-      <svg className={`board-drawing-layer${tool !== "select" ? " is-drawing" : ""}`} aria-label={t("Board drawings")} tabIndex={0}
+      }} onColorChange={setColor} onWidthChange={setWidth} />}
+      <svg className={`board-drawing-layer${tool !== "select" ? " is-drawing" : ""}`} aria-label={t("Board drawings")} tabIndex={editingNote ? -1 : 0}
         data-board-overlay={drawing.busy ? "true" : undefined}
         onPointerDown={(event) => {
           if (tool === "select" || event.button !== 0) return;
@@ -55,8 +56,8 @@ export function BoardDrawing({ strokes, viewport, onActivate, children }: Props)
           {strokes.map((stroke) => <g key={stroke.id} opacity={drawing.erased.has(stroke.id) ? 0.5 : 1}>
             {activeSelection === stroke.id && <path d={drawingPath(stroke)} stroke="var(--primary)" strokeWidth={stroke.width + 6 / viewport.zoom} opacity={0.3} />}
             <path d={drawingPath(stroke)} stroke={drawing.erased.has(stroke.id) ? "var(--muted)" : stroke.color} strokeWidth={stroke.width} />
-            <path className={tool === "select" ? "board-stroke-hit" : undefined} d={drawingPath(stroke)} stroke="transparent"
-              strokeWidth={Math.max(stroke.width, 14 / viewport.zoom)} tabIndex={tool === "select" ? 0 : -1} role="button" aria-label={t("Select stroke")}
+            <path className={!editingNote && tool === "select" ? "board-stroke-hit" : undefined} d={drawingPath(stroke)} stroke="transparent"
+              strokeWidth={Math.max(stroke.width, 14 / viewport.zoom)} tabIndex={!editingNote && tool === "select" ? 0 : -1} role="button" aria-label={t("Select stroke")}
               onFocus={() => { onActivate(); setSelected(stroke.id); }}
               onPointerDown={(event) => {
                 if (tool !== "select" || event.button !== 0) return;

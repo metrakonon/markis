@@ -57,37 +57,6 @@
   cursor: pointer;
 }
 
-.note-youtube {
-  position: relative;
-  margin: 1rem 0;
-}
-
-.note-youtube.is-selected {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.note-youtube-player {
-  display: block;
-  width: 100%;
-  min-height: 200px;
-  aspect-ratio: 16 / 9;
-  border: 0;
-}
-
-.note-youtube-remove {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  margin: 0 0 0.25rem auto;
-  border-radius: 0.375rem;
-  background: var(--muted);
-  color: var(--foreground);
-  cursor: pointer;
-}
-
 .note-drawing-layer {
   position: absolute;
   inset: 0;
@@ -99,42 +68,6 @@
   pointer-events: none;
   outline: none;
   user-select: none;
-}
-
-.note-drawing-layer.is-drawing {
-  pointer-events: auto;
-  touch-action: none;
-  cursor: crosshair;
-}
-
-.note-drawing-tools-panel {
-  position: fixed;
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  width: 20rem;
-  max-width: calc(100vw - 1rem);
-  padding: 0.375rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  background: var(--surface);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
-}
-
-.note-drawing-tools-panel .board-drawing-tools,
-.note-drawing-tools-panel .board-drawing-style {
-  position: static;
-  width: 100%;
-  max-width: 100%;
-  transform: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.note-drawing-tools-panel .board-drawing-style {
-  gap: 0.5rem;
 }
 
 .markis-editor ul,
@@ -308,14 +241,57 @@
   }
 }
 
-@media (max-width: 767px), (pointer: coarse) and (max-width: 950px) {
-  .note-drawing-tools-panel {
-    max-height: calc(var(--app-height, 100dvh) - 1rem);
-    overflow-y: auto;
-  }
+.note-title-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
 
-  .note-drawing-tools-panel .board-drawing-tools button {
-    min-width: 44px;
-    min-height: 44px;
-  }
+.note-title-field > button {
+  position: absolute;
+  right: 0;
+  visibility: hidden;
+}
+
+.note-title-field:focus-within > button {
+  visibility: visible;
+}
+
+.note-title-field:focus-within .note-title {
+  padding-inline: 2.25rem;
+}
+
+.markis-editor ul[data-type="taskList"] {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.markis-editor li[data-checked] {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  padding-inline-start: 0;
+}
+
+.markis-editor li[data-checked] > label {
+  flex: none;
+  user-select: none;
+}
+
+.markis-editor li[data-checked] input {
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.markis-editor li[data-checked] > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.markis-editor li[data-checked="true"] > div > p {
+  opacity: 0.6;
+  text-decoration: line-through;
 }

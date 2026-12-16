@@ -79,7 +79,7 @@ export function MainContent() {
               className="flex flex-1 flex-col"
             />
           </div>
-          <NoteDrawing key={selectedNote.id} note={selectedNote} editable />
+          <NoteDrawing key={selectedNote.id} note={selectedNote} />
         </article>
       </div>
     </main>

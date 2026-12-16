@@ -1,7 +1,7 @@
 import { useTranslation } from "../../hooks/use-translation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { openBoardNoteAtom, boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removePlacementAtom } from "../../store/board-atoms";
+import { pendingBoardNoteAtom, openBoardNoteAtom, boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removePlacementAtom } from "../../store/board-atoms";
 import { notesAtom, notesReadyAtom } from "../../store/note-atoms";
 import { boardPoint, DEFAULT_BOARD_ZOOM, isPlacementVisible, MAX_BOARD_ZOOM, MIN_BOARD_ZOOM, nextBoardZoom, zoomBoard } from "../../features/boards/board-utils";
 import { EXPLORER_DRAG_TYPE, NOTE_DRAG_TYPE } from "../../features/explorer/drag-data";
@@ -54,6 +54,10 @@ export function BoardView() {
   const notesById = useMemo(() => new Map(notes.map((note) => [note.id, note])), [notes]);
   const placements = useMemo(() => board?.placements.map((placement) => gesture.preview.placement?.id === placement.id ? gesture.preview.placement : placement) ?? [], [board?.placements, gesture.preview.placement]);
   const size = useBoardSurfaceSize(surface, Boolean(board));
+  const [pendingNote, placeNote] = useAtom(pendingBoardNoteAtom);
+  useEffect(() => {
+    if (pendingNote && pendingNote.boardId === board?.id) placeNote(size.width, size.height);
+  }, [pendingNote, board?.id, size, placeNote]);
   useBoardWheel(surface, Boolean(board));
   useNativeImageDrop(surface, (drop) => {
     const bounds = surface.current?.getBoundingClientRect();
@@ -234,7 +238,7 @@ export function BoardView() {
           />;
           })}
         </div>
-        <BoardDrawing key={`drawing:${board.id}`} strokes={board.strokes} viewport={viewport} onActivate={() => { setSelected(null); setEditing(null); closeAddMenu(); closeNoteSearch(); }}>
+        <BoardDrawing key={`drawing:${board.id}`} editingNote={Boolean(editing)} strokes={board.strokes} viewport={viewport} onActivate={() => { setSelected(null); setEditing(null); closeAddMenu(); closeNoteSearch(); }}>
         <button type="button" disabled={!notesReady} aria-haspopup="menu" aria-expanded={Boolean(addMenu && !addMenu.includeImage)} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => {
           if (addMenu) {
             closeAddMenu();

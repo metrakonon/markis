@@ -18,7 +18,6 @@ type Props = {
   color: string;
   width: number;
   busy: boolean;
-  showSelect?: boolean;
   onToolChange: (tool: DrawingTool) => void;
   onColorChange: (color: string) => void;
   onWidthChange: (width: number) => void;
@@ -40,7 +39,7 @@ const colors = [
   { label: "Violet", value: "#8b5cf6" },
 ];
 
-export function DrawingTools({ leadingControls, trailingControls, history, tool, color, width, busy, showSelect = true, onToolChange, onColorChange, onWidthChange }: Props) {
+export function DrawingTools({ leadingControls, trailingControls, history, tool, color, width, busy, onToolChange, onColorChange, onWidthChange }: Props) {
   const t = useTranslation();
   const toolbar = useRef<HTMLDivElement>(null);
   useDrawingShortcuts(toolbar, onToolChange);
@@ -50,7 +49,7 @@ export function DrawingTools({ leadingControls, trailingControls, history, tool,
     <>
       <div ref={toolbar} className="board-drawing-tools" data-board-overlay role="group" aria-label={t("Drawing tools")} onPointerDown={(event) => event.stopPropagation()}>
         {leadingControls}
-        {tools.filter((item) => showSelect || item.value !== "select").map((item) => <button key={item.value} type="button" aria-label={t(item.label)} aria-keyshortcuts={drawingShortcuts[item.value]} title={`${t(item.label)} (${drawingShortcuts[item.value].toUpperCase()})${"hint" in item ? ` · ${t(item.hint)}` : ""}`} aria-pressed={tool === item.value} onClick={() => onToolChange(item.value)}>
+        {tools.map((item) => <button key={item.value} type="button" aria-label={t(item.label)} aria-keyshortcuts={drawingShortcuts[item.value]} title={`${t(item.label)} (${drawingShortcuts[item.value].toUpperCase()})${"hint" in item ? ` · ${t(item.hint)}` : ""}`} aria-pressed={tool === item.value} onClick={() => onToolChange(item.value)}>
           <DrawingToolIcon tool={item.value} />
         </button>)}
         {trailingControls}

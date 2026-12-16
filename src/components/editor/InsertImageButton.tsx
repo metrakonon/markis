@@ -8,7 +8,7 @@ import { closeHistory } from "@tiptap/pm/history";
 import { saveImage, validateImage } from "../../features/images/images-db";
 import { insertNoteImages } from "../../features/images/image-row-utils";
 
-export function InsertImageButton({ editor, onPrepare }: { editor: Editor | null; onPrepare?: () => boolean }) {
+export function InsertImageButton({ editor }: { editor: Editor | null }) {
   const t = useTranslation();
   const currentEditor = useRef(editor);
   const insertionEditor = useRef<Editor | null>(null);
@@ -102,10 +102,8 @@ export function InsertImageButton({ editor, onPrepare }: { editor: Editor | null
         disabled={pending}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
-          const append = onPrepare?.();
           const target = currentEditor.current;
           if (!target || target.isDestroyed || !target.isEditable) return;
-          if (append) target.commands.focus("end");
           insertionEditor.current = target;
           bookmark.current = target.state.selection.getBookmark();
           setError("");

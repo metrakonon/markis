@@ -49,7 +49,7 @@ export function useNoteEditor() {
         synced.current = { editor, content: richContent };
         const step = transaction.steps[0];
         const typing = transaction.steps.length === 1 && step instanceof ReplaceStep &&
-          !transaction.getMeta("uiEvent") &&
+          !transaction.getMeta("uiEvent") && step.to - step.from <= 1 &&
           transaction.before.resolve(step.from).sameParent(transaction.before.resolve(step.to)) &&
           transaction.before.resolve(step.from).parent.inlineContent &&
           (step.slice.size === 0 || (step.slice.content.childCount === 1 && step.slice.content.firstChild?.isText));

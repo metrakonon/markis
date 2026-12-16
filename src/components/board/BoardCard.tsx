@@ -1,5 +1,5 @@
 import { useTranslation } from "../../hooks/use-translation";
-import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useRef, type CSSProperties, type PointerEvent } from "react";
 import { useCurrentEditor } from "@tiptap/react";
 import type { Note } from "../../features/notes/types";
 import type { NotePlacement } from "../../features/boards/types";
@@ -9,7 +9,6 @@ import { noteDrawingHeight, noteDrawingStrokes } from "../../features/drawings/n
 import { useBoardCardHeight } from "../../hooks/use-board-card-height";
 import { changePlacement, type ResizeDirection } from "../../features/boards/board-utils";
 import { BoardNoteActions } from "./BoardNoteActions";
-import type { BoardNoteFocus } from "../../features/boards/note-focus";
 
 type BoardCardProps = {
   placement: NotePlacement;
@@ -31,11 +30,6 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
   const t = useTranslation();
   const { editor } = useCurrentEditor();
   const bodyClick = useRef<{ x: number; y: number } | null>(null);
-  const [initialFocus, setInitialFocus] = useState<BoardNoteFocus | null>(null);
-  const startEditing = (target: BoardNoteFocus | null = null) => {
-    setInitialFocus(target);
-    onEdit();
-  };
   const drawingExtent = noteDrawingHeight(noteDrawingStrokes(note?.richContent));
   const { card, content } = useBoardCardHeight(placement, editing, measuring, onChange, drawingExtent);
   return (
@@ -59,15 +53,13 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
         event.preventDefault();
         event.stopPropagation();
-        startEditing(event.target instanceof Element && event.target.closest(".board-card-titlebar")
-          ? { type: "title" }
-          : { type: "body", x: event.clientX, y: event.clientY });
+        onOpen();
       }}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) return;
         if (event.key === "Enter" && note) {
           event.preventDefault();
-          startEditing();
+          onEdit();
         } else if (event.key === "Delete" || event.key === "Backspace") {
           event.preventDefault();
           onRemove();
@@ -118,9 +110,9 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
                 onStart(event, placement);
               }}
             >{note?.title || t(note ? "Untitled" : "Note unavailable")}</h2>}
-            {note ? (editing ? <BoardNoteEditor note={note} initialFocus={initialFocus} /> : <BoardNotePreview note={note} />) : <p>{t("The original note was deleted.")}</p>}
+            {note ? (editing ? <BoardNoteEditor note={note} /> : <BoardNotePreview note={note} />) : <p>{t("The original note was deleted.")}</p>}
           </div>
-          {note && <NoteDrawing key={note.id} note={note} editable={editing} />}
+          {note && <NoteDrawing key={note.id} note={note} />}
         </div>
       </div>
       {selected && <BoardNoteActions
@@ -128,7 +120,7 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
         editing={editing}
         onMove={(event) => onStart(event, placement)}
         onOpen={onOpen}
-        onEdit={editing ? onDone : () => startEditing()}
+        onEdit={editing ? onDone : onEdit}
         onRemove={onRemove}
       />}
       {selected && (["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const).map((direction) => (

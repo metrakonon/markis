@@ -12,6 +12,7 @@ import { DeleteItemDialog } from "../ui/DeleteItemDialog";
 import { ContextMenu } from "../ui/ContextMenu";
 import type { ContextMenuAction } from "../ui/ContextMenu";
 import type { ExplorerItem } from "../../features/explorer/types";
+import { AddToBoardDialog } from "./AddToBoardDialog";
 import { MoveItemDialog } from "./MoveItemDialog";
 import { GroupItem } from "./GroupItem";
 import { ExplorerDocuments } from "./ExplorerDocuments";
@@ -28,6 +29,7 @@ export function ExplorerTree() {
   const vaultRevealGroupId = useAtomValue(vaultRevealGroupIdAtom);
   const [creationParentId, setCreationGroupId] = useAtom(vaultCreationGroupIdAtom);
 
+  const [boardNoteId, setBoardNoteId] = useState<string | null>(null);
   const [movingItem, setMovingItem] = useState<ExplorerItem | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -140,6 +142,11 @@ export function ExplorerTree() {
     );
   } else if (contextMenu?.item.type === "note") {
     const noteId = contextMenu.item.id;
+
+    if (boardsReady) itemMenuActions.push({
+      label: "Add to board",
+      onClick: () => setBoardNoteId(noteId),
+    });
 
     itemMenuActions.push(
       {
@@ -336,6 +343,7 @@ export function ExplorerTree() {
         />
       )}
 
+      {boardNoteId && <AddToBoardDialog noteId={boardNoteId} onClose={() => setBoardNoteId(null)} />}
       {movingItem && <MoveItemDialog item={movingItem} groups={groups}
         currentParentId={(movingItem.type === "group" ? groups : movingItem.type === "note" ? notes : boards).find(({ id }) => id === movingItem.id)?.parentGroupId ?? null}
         onClose={() => setMovingItem(null)}

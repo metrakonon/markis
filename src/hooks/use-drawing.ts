@@ -13,17 +13,14 @@ type Session = {
   erased: Set<string>;
 };
 
-export function useDrawing(strokes: BoardStroke[], viewport: BoardViewport, change: (strokes: BoardStroke[]) => void, surfaceWidth?: number) {
+export function useDrawing(strokes: BoardStroke[], viewport: BoardViewport, change: (strokes: BoardStroke[]) => void) {
   const session = useRef<Session | null>(null);
   const [draft, setDraft] = useState<BoardStroke | null>(null);
   const [erased, setErased] = useState<Set<string>>(new Set());
   const [cursor, setCursor] = useState<(DrawingPoint & { radius: number }) | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const frameAt = (event: PointerEvent<SVGSVGElement>) => surfaceWidth
-    ? { x: 0, y: 0, zoom: event.currentTarget.getBoundingClientRect().width / surfaceWidth }
-    : viewport;
-  const position = (event: PointerEvent<SVGSVGElement>, frame = frameAt(event)) => {
+  const position = (event: PointerEvent<SVGSVGElement>, frame = viewport) => {
     const bounds = event.currentTarget.getBoundingClientRect();
     return boardPoint(frame, { x: event.clientX - bounds.left, y: event.clientY - bounds.top });
   };
@@ -43,7 +40,7 @@ export function useDrawing(strokes: BoardStroke[], viewport: BoardViewport, chan
   };
   const move = (event: PointerEvent<SVGSVGElement>) => {
     const current = session.current;
-    const frame = current?.viewport ?? frameAt(event);
+    const frame = current?.viewport ?? viewport;
     const point = position(event, frame);
     setCursor({ ...point, radius: 8 / frame.zoom });
     if (!current || current.pointerId !== event.pointerId) return;
@@ -67,7 +64,7 @@ export function useDrawing(strokes: BoardStroke[], viewport: BoardViewport, chan
     const point = position(event);
     const kind = tool === "rectangle" || tool === "line" ? tool : undefined;
     const stroke = tool !== "eraser" ? { id: crypto.randomUUID(), points: kind ? shapePoints(point, point, kind, event.shiftKey) : [point], color, width, kind } : null;
-    const current = { pointerId: event.pointerId, target: event.currentTarget, viewport: frameAt(event), previous: point, stroke, erased: new Set<string>() };
+    const current = { pointerId: event.pointerId, target: event.currentTarget, viewport, previous: point, stroke, erased: new Set<string>() };
     session.current = current;
     setDraft(stroke);
     setCursor({ ...point, radius: 8 / current.viewport.zoom });

@@ -2,9 +2,7 @@ import { useTranslation } from "../../hooks/use-translation";
 import type { ReactNode } from "react";
 import { useAtomValue } from "jotai";
 import { useCurrentEditor, useEditorState } from "@tiptap/react";
-import { TitleAlignmentButton } from "./TitleAlignmentButton";
 import { InsertImageButton } from "./InsertImageButton";
-import { NoteDrawingButton } from "./NoteDrawingButton";
 import { FontSizeControl } from "./FontSizeControl";
 import { FontFamilyControl } from "./FontFamilyControl";
 import { TextColorControl } from "./TextColorControl";
@@ -59,6 +57,7 @@ export function EditorToolbar() {
         underline: editor.isActive("underline"),
         strike: editor.isActive("strike"),
         bulletList: editor.isActive("bulletList"),
+        taskList: editor.isActive("taskList"),
         orderedList: editor.isActive("orderedList"),
       };
     },
@@ -66,7 +65,7 @@ export function EditorToolbar() {
 
   if (!editor || !state || !editor.isEditable) return null;
 
-  const toggleList = (type: "bullet" | "numbered") => {
+  const toggleList = (type: "bullet" | "numbered" | "task") => {
     const marks =
       editor.state.storedMarks ?? editor.state.selection.$from.marks();
 
@@ -74,6 +73,8 @@ export function EditorToolbar() {
 
     if (type === "bullet") {
       chain.toggleBulletList();
+    } else if (type === "task") {
+      chain.toggleTaskList();
     } else {
       chain.toggleOrderedList();
     }
@@ -95,6 +96,7 @@ export function EditorToolbar() {
       <FontFamilyControl key={`font:${editor.instanceId}`} editor={editor} fontFamily={writingStyle.fontFamily || "Inter"} />
 
       <FontSizeControl key={`size:${editor.instanceId}`} editor={editor} bodySize={writingStyle.fontSize} />
+      <TextColorControl key={`color:${editor.instanceId}`} editor={editor} color={writingStyle.color ?? ""} />
 
       <span aria-hidden="true" className="mx-2 h-5 w-px shrink-0 bg-border" />
 
@@ -140,8 +142,6 @@ export function EditorToolbar() {
           S
         </span>
       </FormattingButton>
-
-      <TextColorControl key={`color:${editor.instanceId}`} editor={editor} color={writingStyle.color ?? ""} />
 
       <span aria-hidden="true" className="mx-2 h-5 w-px shrink-0 bg-border" />
 
@@ -201,11 +201,13 @@ export function EditorToolbar() {
         </svg>
       </FormattingButton>
 
-      <span aria-hidden="true" className="mx-2 h-5 w-px shrink-0 bg-border" />
-
-      <TitleAlignmentButton />
+      <FormattingButton label="Checklist" active={state.taskList} onClick={() => toggleList("task")}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <path d="m7 12 3 3 7-7" />
+        </svg>
+      </FormattingButton>
       <InsertImageButton key={`image:${editor.instanceId}`} editor={editor} />
-      <NoteDrawingButton key={`drawing:${editor.instanceId}`} />
     </div>
   );
 }

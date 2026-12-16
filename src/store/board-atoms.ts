@@ -7,7 +7,7 @@ import { expandedGroupIdsAtom, groupsAtom, groupsReadyAtom } from "./group-atoms
 import { createBoard } from "../features/boards/types";
 import { boardAtom, selectedPlacementIdAtom, editingPlacementIdAtom } from "./board-state-atoms";
 import { changeBoardContentAtom } from "./board-history-atoms";
-import { expandMinimapArea } from "../features/boards/board-utils";
+import { boardPoint, expandMinimapArea } from "../features/boards/board-utils";
 
 export { boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom } from "./board-state-atoms";
 
@@ -74,6 +74,30 @@ export const addNotePlacementAtom = atom(null, (get, set, noteId: string, center
   set(editingPlacementIdAtom, null);
   return placement.id;
 });
+
+const pendingPlacementAtom = atom<{ boardId: string; noteId: string } | null>(null);
+
+export const addNoteToBoardAtom = atom(null, (get, set, noteId: string, destination: string | null) => {
+  const note = get(notesAtom).find((item) => item.id === noteId);
+  if (!note || !get(boardsReadyAtom)) return;
+  const boardId = destination ?? set(createBoardAtom, note.parentGroupId);
+  if (!boardId) return;
+  if (destination) set(selectBoardAtom, boardId);
+  if (get(boardAtom)?.id !== boardId) return;
+  set(pendingPlacementAtom, { boardId, noteId });
+});
+
+export const pendingBoardNoteAtom = atom(
+  (get) => get(pendingPlacementAtom),
+  (get, set, width: number, height: number) => {
+    const pending = get(pendingPlacementAtom);
+    const board = get(boardAtom);
+    if (!pending || pending.boardId !== board?.id || !width || !height) return;
+    set(pendingPlacementAtom, null);
+    const center = boardPoint(board.viewport, { x: width / 2, y: height / 2 });
+    set(addNotePlacementAtom, pending.noteId, center);
+  },
+);
 
 export const createBoardNoteAtom = atom(null, (get, set, center: { x: number; y: number }) => {
   const board = get(boardAtom);

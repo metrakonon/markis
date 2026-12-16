@@ -22,7 +22,6 @@ Markis is a writing and visual organization app built around notes and freeform 
 ## Features
 
 - Rich-text notes with fonts, text sizes and colors, formatting, and nested bullet and numbered lists.
-- Images, drawing, links, and YouTube embeds inside notes.
 - Boards with movable and resizable note cards and images, drawing tools, pan and zoom, and a minimap.
 - Shared note references across boards: editing a note updates its placements; removing a placement keeps the original note.
 - Nested groups and drag-and-drop organization, with search across document names and note content.

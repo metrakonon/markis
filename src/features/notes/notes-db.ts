@@ -33,10 +33,6 @@ export function openDatabase(): Promise<IDBDatabase> {
       if (!database.objectStoreNames.contains("boards")) {
         database.createObjectStore("boards", { keyPath: "id" });
       }
-
-      if (!database.objectStoreNames.contains("demo")) {
-        database.createObjectStore("demo");
-      }
     };
 
     request.onsuccess = () => resolve(request.result);

@@ -11,16 +11,12 @@ export function AppHeader() {
   const notes = useAtomValue(notesAtom);
   const note = activeDocument === "note" ? notes.find((note) => note.id === noteId) : undefined;
   return (
-    <header className="app-header grid h-12 shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-b border-border bg-surface px-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-      <span className="justify-self-start text-base font-semibold tracking-tight text-foreground">
-        Markis
-      </span>
-
-      <div className="app-editor-tools flex min-w-0 items-center overflow-x-auto sm:max-w-[65vw]">
+    <header className="app-header grid h-12 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 border-b border-border bg-surface px-4">
+      <div className="app-editor-tools col-start-2 flex min-w-0 items-center overflow-x-auto sm:max-w-[65vw]">
         <EditorToolbar />
       </div>
 
-      <div className="flex items-center gap-1 justify-self-end">
+      <div className="col-start-3 flex items-center gap-1 justify-self-end">
         {note && <FocusModeButton />}
         <FullscreenButton />
       </div>

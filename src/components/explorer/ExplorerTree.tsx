@@ -1,8 +1,8 @@
 import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
-import { useAtom, useAtomValue } from "jotai";
-import { vaultCreationGroupIdAtom } from "../../store/group-atoms";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { expandedGroupIdsAtom, vaultCreationGroupIdAtom } from "../../store/group-atoms";
 import {
   activePanelAtom,
   vaultRevealGroupIdAtom,
@@ -26,6 +26,7 @@ type BackgroundMenu = {
 export function ExplorerTree() {
   const t = useTranslation();
   const activePanel = useAtomValue(activePanelAtom);
+  const setExpanded = useSetAtom(expandedGroupIdsAtom);
   const vaultRevealGroupId = useAtomValue(vaultRevealGroupIdAtom);
   const [creationParentId, setCreationGroupId] = useAtom(vaultCreationGroupIdAtom);
 
@@ -201,22 +202,13 @@ export function ExplorerTree() {
         onDragOver={(event) => actions.dragOver(event, rootId)}
         onDragLeave={(event) => actions.dragLeave(event, rootId)}
         onDrop={(event) => actions.drop(event, rootId)}
-        className={`flex min-h-12 shrink-0 items-center gap-2 border-b border-border px-3 ${
+        className={`flex min-h-10 shrink-0 items-center justify-center ${
           rootHighlighted
             ? "bg-primary/20 ring-1 ring-inset ring-primary"
             : ""
         }`}
       >
-        <button
-          type="button"
-          aria-pressed={creationParentId === rootId}
-          onClick={() => setCreationGroupId(rootId)}
-          className={`min-w-0 flex-1 cursor-pointer rounded px-1 py-1 text-left text-xs font-semibold tracking-wide hover:bg-surface-hover ${creationParentId === rootId ? "text-primary" : "text-foreground"}`}
-        >
-          {t("MY VAULT")}
-        </button>
-
-        <div className="explorer-create flex shrink-0 items-center gap-1">
+        <div className="explorer-create flex items-center gap-1" role="group" aria-label={t("Explorer")}>
           <button
             type="button"
             title={t("New Note")}
@@ -224,19 +216,7 @@ export function ExplorerTree() {
             onClick={() => actions.createNote(creationParentId)}
             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-              <path d="M16 5h6M19 2v6" />
-            </svg>
+            <DocumentIcon type="note" create className="size-[18px]" />
           </button>
 
           <button
@@ -247,7 +227,7 @@ export function ExplorerTree() {
             onClick={() => actions.createBoard(creationParentId)}
             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground disabled:cursor-default disabled:opacity-40"
           >
-            <DocumentIcon type="board" create className="h-4 w-4" />
+            <DocumentIcon type="board" create className="size-[18px]" />
           </button>
 
           <button
@@ -272,12 +252,25 @@ export function ExplorerTree() {
               <path d="M19 10v8M15 14h8" />
             </svg>
           </button>
+          <button type="button" title={t("Collapse all")} aria-label={t("Collapse all")}
+            className="grid size-7 place-items-center rounded text-muted hover:bg-surface-hover hover:text-foreground"
+            onClick={() => {
+              setExpanded([]);
+              setCreationGroupId(null);
+            }}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m6 9 6-6 6 6M6 15l6 6 6-6" />
+            </svg>
+          </button>
         </div>
       </div>
 
       <div
         ref={scrollContainerRef}
-        className="min-h-0 flex-1 overflow-y-auto px-2 py-2"
+        onClick={event => {
+          if (event.target === event.currentTarget) setCreationGroupId(null);
+        }}
+        className="min-h-0 flex-1 overflow-y-auto px-2 pb-2"
       >
         {rootGroups.map((group) => (
           <GroupItem

@@ -1,4 +1,3 @@
-import { invoke } from "@tauri-apps/api/core";
 import { isDesktop } from "./desktop-storage";
 
 let settings: Record<string, unknown> = {};
@@ -15,7 +14,7 @@ function updateStatus(failed: boolean, busy: boolean) {
 
 export async function initializeSettings(): Promise<void> {
   if (isDesktop) {
-    settings = await invoke("load_settings");
+    settings = await window.markis.settings();
     initialized = true;
   }
 }
@@ -24,7 +23,7 @@ function saveSettings(): Promise<void> {
   const currentRevision = ++revision;
   const snapshot = settings;
   updateStatus(status.failed, true);
-  const operation = writeQueue.then(() => invoke<void>("save_settings", { settings: snapshot }));
+  const operation = writeQueue.then(() => window.markis.saveSettings(snapshot));
   writeQueue = operation.catch(() => {});
   void operation.then(() => {
     if (revision === currentRevision) updateStatus(false, false);

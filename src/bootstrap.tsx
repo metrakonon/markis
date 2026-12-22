@@ -1,3 +1,7 @@
+import { desktopSettingsStorage } from "./features/storage/settings-storage";
+import { isDesktop } from "./features/storage/desktop-storage";
+import { selectedNoteIdAtom } from "./store/note-atoms";
+import { activePanelAtom, sidebarWidthAtom } from "./store/layout-atoms";
 import { setDesktopFlush } from "./features/storage/desktop-close";
 import { flushLibrary } from "./features/storage/flush-library";
 import { StrictMode } from "react";
@@ -8,13 +12,26 @@ import { applyTheme } from "./themes/apply-theme";
 import App from "./App";
 import { activeDocumentAtom, selectedBoardIdAtom } from "./store/layout-atoms";
 
-export function mountApp(root: Root, demoBoardId: string | null = null) {
+export function mountApp(root: Root) {
   const store = createStore();
-  if (demoBoardId) {
-    store.set(selectedBoardIdAtom, demoBoardId);
-    store.set(activeDocumentAtom, "board");
+  if (isDesktop) {
+    const saved = desktopSettingsStorage.getItem("workspace", {}) as Record<string, unknown>;
+    if (typeof saved.note === "string") store.set(selectedNoteIdAtom, saved.note);
+    if (typeof saved.board === "string") store.set(selectedBoardIdAtom, saved.board);
+    if (saved.document === "board") store.set(activeDocumentAtom, "board");
+    if (saved.panel === null || saved.panel === "appearance" || saved.panel === "search") store.set(activePanelAtom, saved.panel);
+    if (typeof saved.width === "number") store.set(sidebarWidthAtom, Math.max(180, Math.min(saved.width, window.innerWidth - 240)));
+    setDesktopFlush(() => {
+      desktopSettingsStorage.setItem("workspace", {
+        note: store.get(selectedNoteIdAtom),
+        board: store.get(selectedBoardIdAtom),
+        document: store.get(activeDocumentAtom),
+        panel: store.get(activePanelAtom),
+        width: store.get(sidebarWidthAtom),
+      });
+      return flushLibrary(store);
+    });
   }
-  setDesktopFlush(() => flushLibrary(store));
 
   applyTheme(store.get(resolvedThemeAtom));
 

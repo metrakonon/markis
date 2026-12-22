@@ -21,7 +21,6 @@ import { BoardNavigation } from "./BoardNavigation";
 import { BoardDrawing } from "./BoardDrawing";
 import { useEditHistory } from "../../hooks/use-edit-history";
 import { isFileDrop } from "../../features/images/file-drop";
-import { useNativeImageDrop } from "../../hooks/use-native-image-drop";
 
 type AddPosition = { x: number; y: number; point: { x: number; y: number } };
 
@@ -59,16 +58,10 @@ export function BoardView() {
     if (pendingNote && pendingNote.boardId === board?.id) placeNote(size.width, size.height);
   }, [pendingNote, board?.id, size, placeNote]);
   useBoardWheel(surface, Boolean(board));
-  useNativeImageDrop(surface, (drop) => {
-    const bounds = surface.current?.getBoundingClientRect();
-    if (!bounds || !viewport) return;
-    void importFiles(drop.loadFiles, boardPoint(viewport, { x: drop.x - bounds.left, y: drop.y - bounds.top }));
-  }, Boolean(board));
-
   useEffect(() => () => setEditing(null), [setEditing]);
 
   if (!board || !viewport) {
-    return <main className="flex flex-1 items-center justify-center text-muted" role="status">{error || (ready ? "Select a board in Vault." : "Loading boards…")}</main>;
+    return <main className="flex flex-1 items-center justify-center text-muted" role="status">{error || (ready ? "Select a board." : "Loading boards…")}</main>;
   }
 
   const changeZoom = (zoom: number) => {

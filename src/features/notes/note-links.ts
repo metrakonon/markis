@@ -1,11 +1,11 @@
 import { Extension } from "@tiptap/core";
 import { Plugin } from "@tiptap/pm/state";
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import { isDesktop } from "../storage/desktop-storage";
 
 export function openWebLink(url: string) {
   if (!/^https?:\/\//i.test(url)) return;
-  if (isTauri()) {
-    void invoke("open_web_link", { url }).catch(() => window.alert("Could not open link."));
+  if (isDesktop) {
+    void window.markis.openLink(url).catch(() => window.alert("Could not open link."));
   } else {
     window.open(url, "_blank", "noopener,noreferrer");
   }

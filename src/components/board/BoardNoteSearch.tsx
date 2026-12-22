@@ -1,3 +1,4 @@
+import { projectName } from "../../features/storage/desktop-storage";
 import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -70,7 +71,7 @@ export function BoardNoteSearch({ x, y, notes, groups, compact, onAdd, onClose }
         <div style={{ paddingTop: resultWindow.paddingTop, paddingBottom: resultWindow.paddingBottom }}>
         {rows.map((note) => <button type="button" key={note.id} onClick={() => onAdd(note.id)}>
           <span>{note.title || t("Untitled")}</span>
-          <span className="board-note-path">{[t("Vault"), ...getGroupPath(note.parentGroupId, groups).map((group) => group.name)].join(" / ")}</span>
+          <span className="board-note-path">{[projectName || t("Explorer"), ...getGroupPath(note.parentGroupId, groups).map((group) => group.name)].join(" / ")}</span>
         </button>)}
         </div>
         {!matches.notes.length && <p>{notes.length ? t("No matches.") : t("No notes yet.")}</p>}

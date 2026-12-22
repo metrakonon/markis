@@ -1,3 +1,4 @@
+import { projectName } from "../../features/storage/desktop-storage";
 import { useTranslation } from "../../hooks/use-translation";
 import { Fragment, useState } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
@@ -29,7 +30,7 @@ export function BoardBreadcrumbs({ board }: { board: Board }) {
 
   return (
     <nav className="board-breadcrumbs" aria-label={t("Board path")}>
-      <button type="button" onClick={() => reveal(null)}>{t("Vault")}</button>
+      <button type="button" onClick={() => reveal(null)}>{projectName || t("Explorer")}</button>
       {path.map((group) => <Fragment key={group.id}>
         <span aria-hidden="true">/</span>
         <button type="button" onClick={() => reveal(group.id)}>{group.name}</button>

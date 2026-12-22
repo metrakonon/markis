@@ -1,12 +1,12 @@
-import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import type { ProjectAction } from "../../../electron/project-types";
 import { createCloseCoordinator } from "./close-coordinator";
 import { isDesktop } from "./desktop-storage";
 import { getPendingImageImports } from "./image-imports";
 import { flushSettings } from "./settings-storage";
 
 let flush = flushSettings;
-let initialization: Promise<void> | null = null;
+let initialized = false;
+let destination: ProjectAction | null = null;
 
 export const desktopClose = createCloseCoordinator({
   prepare: () => {
@@ -14,7 +14,9 @@ export const desktopClose = createCloseCoordinator({
   },
   getImports: getPendingImageImports,
   flush: () => flush(),
-  finish: () => invoke("finish_close"),
+  finish: () => destination
+    ? window.markis.switchProject(destination)
+    : window.markis.finish(),
 });
 
 export function setDesktopFlush(operation: () => Promise<void>): void {
@@ -25,20 +27,24 @@ export function isDesktopClosing(): boolean {
   return desktopClose.getSnapshot().phase !== "idle";
 }
 
-export function initializeDesktopClose(): Promise<void> {
-  if (!isDesktop) return Promise.resolve();
-  if (initialization) return initialization;
-  initialization = (async () => {
-    const unlisten = await listen("markis-close-requested", () => { void desktopClose.request(); });
-    try {
-      await invoke("enable_close_guard");
-    } catch (error) {
-      unlisten();
-      throw error;
-    }
-  })().catch((error) => {
-    initialization = null;
-    throw error;
+export async function initializeDesktopClose(): Promise<void> {
+  if (!isDesktop || initialized) return;
+  await window.markis.guard(() => {
+    if (!isDesktopClosing()) void desktopClose.request();
   });
-  return initialization;
+  initialized = true;
+}
+
+desktopClose.subscribe(() => {
+  if (!isDesktopClosing()) destination = null;
+});
+
+export function switchProject(action: ProjectAction) {
+  if (isDesktopClosing()) return;
+  destination = action;
+  void desktopClose.request();
+}
+
+export function isSwitchingProject() {
+  return destination !== null;
 }

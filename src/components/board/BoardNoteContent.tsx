@@ -28,8 +28,7 @@ export function BoardNotePreview({ note }: { note: Note }) {
 export function BoardNoteEditor({ note }: { note: Note }) {
   const t = useTranslation();
   const { editor } = useCurrentEditor();
-  const dropTarget = useRef<HTMLDivElement>(null);
-  const imageDrop = useNoteImageDrop(editor, dropTarget);
+  const imageDrop = useNoteImageDrop(editor);
   const pendingFocus = useRef(false);
 
   useEffect(() => {
@@ -47,7 +46,7 @@ export function BoardNoteEditor({ note }: { note: Note }) {
   }, [editor]);
 
   return (
-    <div ref={dropTarget} className="board-note-editor" {...imageDrop.handlers} onPointerDownCapture={() => { pendingFocus.current = false; }}>
+    <div className="board-note-editor" {...imageDrop.handlers} onPointerDownCapture={() => { pendingFocus.current = false; }}>
       {imageDrop.error && <p role="alert">{t(imageDrop.error)}</p>}
       <NoteTitle note={note} />
       <EditorContent editor={editor} />

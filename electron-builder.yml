@@ -1,0 +1,14 @@
+appId: app.markis.desktop
+productName: Markis
+artifactName: Markis.${ext}
+directories:
+  output: release
+files:
+  - out/**
+  - build/icon.png
+  - "!node_modules/**"
+linux:
+  category: Office
+  icon: build/icon.png
+win:
+  icon: build/icon.ico

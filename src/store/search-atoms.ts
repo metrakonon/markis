@@ -1,3 +1,4 @@
+import { projectName } from "../features/storage/desktop-storage";
 import { isMobileLayout } from "../features/layout/mobile-layout";
 import { atom } from "jotai";
 import { getGroupPath, searchVault } from "../features/search/search-utils";
@@ -22,7 +23,7 @@ export const searchReadyAtom = atom(
 export const searchResultsAtom = atom((get) => {
   const language = get(languageAtom);
   return searchVault(get(searchQueryAtom), get(notesAtom), get(groupsAtom), get(boardsAtom), {
-    vault: translate("Vault", language),
+    vault: projectName || translate("Explorer", language),
     untitledNote: translate("Untitled Note", language),
     untitledBoard: translate("Untitled Board", language),
   });

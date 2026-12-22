@@ -1,5 +1,6 @@
+import { DocumentIcon } from "../ui/DocumentIcon";
 import { useTranslation } from "../../hooks/use-translation";
-import { Fragment, useRef } from "react";
+import { Fragment, type RefObject } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { createSearchPattern } from "../../features/search/search-utils";
 import type { SearchResult } from "../../features/search/search-utils";
@@ -10,10 +11,7 @@ import {
   searchResultsAtom,
 } from "../../store/search-atoms";
 import { selectedNoteIdAtom } from "../../store/note-atoms";
-import { ExplorerTree } from "../explorer/ExplorerTree";
 import { activeDocumentAtom, selectedBoardIdAtom } from "../../store/layout-atoms";
-import { isDesktop } from "../../features/storage/desktop-storage";
-import { OpenVaultFolderButton } from "../layout/OpenVaultFolderButton";
 
 function Highlight({ text, query }: { text: string; query: string }) {
   if (!query) return <>{text}</>;
@@ -45,84 +43,54 @@ function Highlight({ text, query }: { text: string; query: string }) {
   );
 }
 
-function ResultSection({
-  title,
-  results,
-  query,
-}: {
-  title: string;
-  results: SearchResult[];
-  query: string;
-}) {
-  const t = useTranslation();
+function Results({ results, query }: { results: SearchResult[]; query: string }) {
   const openResult = useSetAtom(openSearchResultAtom);
   const selectedNoteId = useAtomValue(selectedNoteIdAtom);
   const selectedBoardId = useAtomValue(selectedBoardIdAtom);
   const activeDocument = useAtomValue(activeDocumentAtom);
+  const titleCounts = new Map<string, number>();
+  for (const { title } of results) {
+    const key = title.toLowerCase();
+    titleCounts.set(key, (titleCounts.get(key) ?? 0) + 1);
+  }
 
   return (
-    <section aria-label={t("{title} results", { title: t(title) })} className="py-2">
-      <h3 className="px-3 py-2 text-xs font-semibold text-muted">
-        {t(title)} ({results.length})
-      </h3>
-
-      {results.length === 0 ? (
-        <p className="px-3 pb-2 text-xs text-muted">{t("No matches.")}</p>
-      ) : (
-        <ul className="space-y-1 px-2">
-          {results.map((result) => {
-            const selected =
-              (result.kind === "note" && activeDocument === "note" && result.id === selectedNoteId) ||
-              (result.kind === "board" && activeDocument === "board" && result.id === selectedBoardId);
-
-            return (
-              <li key={`${result.kind}:${result.id}`} data-delete-type={result.kind} data-delete-id={result.id}>
-                <button
-                  type="button"
-                  onClick={() => openResult(result)}
-                  title={`${
-                    t(result.kind === "group" ? "Reveal group" : result.kind === "board" ? "Open board" : "Open note")
-                  }: ${result.path} / ${result.title}`}
-                  className={`w-full cursor-pointer rounded-md px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-primary ${
-                    selected ? "bg-primary/10" : "hover:bg-surface-hover"
-                  }`}
-                >
-                  <span className="block text-xs text-muted">
-                    {result.kind === "group" ? t("Group") : result.kind === "board" ? t("Board") : t("Note")}
-                  </span>
-
-                  <span className="block truncate text-sm font-medium text-foreground">
-                    <Highlight text={result.title} query={query} />
-                  </span>
-
-                  <span className="block truncate text-xs text-muted">
-                    {result.path}
-                  </span>
-
-                  {result.preview !== undefined && (
-                    <span className="mt-1 block line-clamp-3 wrap-break-word whitespace-pre-wrap text-xs leading-5 text-muted">
-                      <Highlight text={result.preview} query={query} />
-                    </span>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
+    <ul className="min-h-0 flex-1 overflow-y-auto px-2 py-1">
+      {results.map(result => {
+        const selected = (result.kind === "note" && activeDocument === "note" && result.id === selectedNoteId) ||
+          (result.kind === "board" && activeDocument === "board" && result.id === selectedBoardId);
+        return (
+          <li key={result.kind + ":" + result.id} data-delete-type={result.kind} data-delete-id={result.id}>
+            <button type="button" onClick={() => openResult(result)} title={result.path + " / " + result.title}
+              aria-current={selected ? "page" : undefined}
+              className="flex w-full cursor-pointer items-start gap-2 rounded-md border-l-2 border-transparent px-2 py-1.5 text-left hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-current:border-primary aria-current:bg-primary/15">
+              <DocumentIcon type={result.kind} className="mt-0.5 size-4 shrink-0 text-muted" />
+              <span className="min-w-0 flex-1">
+                <span className={selected ? "block truncate text-sm font-semibold text-primary" : "block truncate text-sm"}><Highlight text={result.title} query={query} /></span>
+                {(titleCounts.get(result.title.toLowerCase()) ?? 0) > 1 && <span className="block break-words text-xs text-muted">{result.path}</span>}
+                {result.preview !== undefined && <span className="mt-0.5 block line-clamp-2 break-words text-xs leading-4 text-muted">
+                  <Highlight text={result.preview} query={query} />
+                </span>}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
-export function SearchPanel() {
+export function SearchPanel({ inputRef }: { inputRef: RefObject<HTMLInputElement | null> }) {
   const t = useTranslation();
   const [query, setQuery] = useAtom(searchQueryAtom);
   const ready = useAtomValue(searchReadyAtom);
   const { names, content } = useAtomValue(searchResultsAtom);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   const trimmed = query.trim();
   const searching = trimmed.length > 0;
+  const matches = new Map(names.map(result => [result.kind + ":" + result.id, result]));
+  for (const result of content) matches.set(result.kind + ":" + result.id, result);
+  const results = [...matches.values()];
 
   const clearSearch = () => {
     setQuery("");
@@ -131,71 +99,54 @@ export function SearchPanel() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="shrink-0 border-b border-border p-3">
-        <div className="flex items-center gap-1">
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-background px-2 focus-within:border-primary">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              className="h-4 w-4 shrink-0 text-muted"
-              aria-hidden="true"
+      <div className="shrink-0 border-b border-border px-2.5 py-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-md bg-background px-2 ring-1 ring-inset ring-border focus-within:ring-primary">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            className="h-4 w-4 shrink-0 text-muted"
+            aria-hidden="true"
+          >
+            <circle cx="10.8" cy="10.8" r="6.8" />
+            <path d="m16 16 5 5" />
+          </svg>
+
+          <input
+            autoFocus
+            ref={inputRef}
+            type="text"
+            aria-label={t("Search note, board, and group names, and note content")}
+            placeholder={t("Search...")}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                clearSearch();
+              }
+            }}
+            className="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-foreground outline-none placeholder:text-muted"
+          />
+
+          {query && (
+            <button
+              type="button"
+              aria-label={t("Clear search")}
+              onClick={clearSearch}
+              className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
             >
-              <circle cx="10.8" cy="10.8" r="6.8" />
-              <path d="m16 16 5 5" />
-            </svg>
-
-            <input
-              ref={inputRef}
-              type="text"
-              aria-label={t("Search note, board, and group names, and note content")}
-              placeholder={t("Search Vault...")}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  clearSearch();
-                }
-              }}
-              className="min-w-0 flex-1 bg-transparent py-2 text-sm text-foreground outline-none placeholder:text-muted"
-            />
-
-            {query && (
-              <button
-                type="button"
-                aria-label={t("Clear search")}
-                onClick={clearSearch}
-                className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
-              >
-                ×
-              </button>
-            )}
-          </div>
-          {isDesktop && <OpenVaultFolderButton />}
+              ×
+            </button>
+          )}
         </div>
 
-        {searching && (
-          <p role="status" className="mt-2 text-xs text-muted">
-            {!ready
-              ? t("Loading your Vault...")
-              : t("{names} name matches · {notes} notes with matching text", { names: names.length, notes: content.length })}
-          </p>
-        )}
+        {searching && <p role="status" className="mt-2 px-1 text-xs text-muted">
+          {!ready ? t("Loading…") : results.length ? t("Results ({count})", { count: results.length }) : t("No matches.")}
+        </p>}
       </div>
-
-      {searching ? (
-        ready && (
-          <div className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
-            <ResultSection title={t("Names")} results={names} query={trimmed} />
-
-            <ResultSection title={t("Content")} results={content} query={trimmed} />
-          </div>
-        )
-      ) : (
-        <ExplorerTree />
-      )}
+      {searching && ready && results.length > 0 && <Results results={results} query={trimmed} />}
     </div>
   );
 }

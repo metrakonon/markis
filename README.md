@@ -2,7 +2,7 @@
 
 Markis is a writing and visual organization app built around notes and freeform boards. Keep your thoughts in one place, organize projects into groups, and arrange notes and images however you like.
 
-## [OPEN LIVE DEMO](https://markis.pages.dev/)
+## [OPEN IN BROWSER](https://markis.pages.dev/)
 
 ## [DOWNLOAD DESKTOP APP](../../releases/latest)
 
@@ -26,63 +26,40 @@ Markis is a writing and visual organization app built around notes and freeform 
 - Shared note references across boards: editing a note updates its placements; removing a placement keeps the original note.
 - Nested groups and drag-and-drop organization, with search across document names and note content.
 - Theme presets and custom colors.
-- Automatic local saving. The desktop app stores documents and settings in SQLite and images as files in the application's data directory on your drive. The browser demo stores documents and images in IndexedDB and appearance settings in localStorage; its data belongs to that browser and can be lost when site data is cleared. Neither version requires an account or cloud service, and the two versions do not synchronize data.
+- Automatic local saving. The desktop app stores documents and settings in SQLite and images as files in the application's data directory on your drive. The browser app stores documents and images in IndexedDB and appearance settings in localStorage; its data belongs to that browser and can be lost when site data is cleared. Neither version requires an account or cloud service, and the two versions do not synchronize data.
 
 ## Technology
 
 - React and TypeScript, built with Vite.
 - Tiptap for rich-text editing, with custom extensions for images, drawing, and embeds.
 - Jotai for application state and Tailwind CSS v4 for styling.
-- Tauri v2 and Rust for the desktop app, with SQLite through rusqlite.
+- Electron, TypeScript and SQLite for the desktop app.
 
 ## Running locally
 
-The desktop version runs without a traditional installer: a portable executable on Windows or an AppImage on Linux, subject to platform runtime requirements. Windows requires WebView2 Runtime. Development tools are not needed to use an already-built executable.
+Choose **Create folder** to enter a name and browse for a location. **Open folder** opens an existing Markis folder or asks for confirmation before using an empty one. Click the folder name at the bottom of the sidebar to switch folders. Choose **Manage folders** to rename the active folder on disk, show it in the file manager, or remove it from the list while keeping its files. Press Ctrl+Shift+F to search names and note content.
 
-The instructions below are for developing or building Markis. Run commands from the repository root, using Node.js 22.12 or later and npm.
+Close Markis before moving or copying a folder with its `markis.db` and `images`, then open it at its new location. Theme and language are shared across folders. Each folder remembers its open document, board viewports, expanded groups and sidebar layout.
 
-### Browser
-
-```bash
-npm ci
-npm run dev
-```
-
-Open `http://localhost:5173`.
-
-To build and preview the frontend:
-
-```bash
-npm run build
-npm run preview
-```
+Use Node.js 24 and npm. Run `npm ci` from the repository root.
 
 ### Desktop
 
-Install Rust 1.90 or later and the native development dependencies for Tauri v2 on your platform. Linux requires WebKitGTK 4.1 and native build tools; Windows requires the MSVC C++ build tools and WebView2 Runtime.
+Run `npm run build` to update the local desktop build in `out/`. Run `npm run dev` for live development.
 
-After `npm ci`, start the desktop app with:
+Run `npm run release` on Linux with Wine to build both x64 downloads, `release/Markis.AppImage` and `release/Markis.exe`.
 
-```bash
-npm run tauri dev
-```
+### Browser
 
-To create a release build:
-
-```bash
-npm run tauri build
-```
-
-Linux release builds also produce a Windows x64 executable, requiring `cargo-xwin`, LLVM tools, and the `x86_64-pc-windows-msvc` Rust target. The first build downloads Microsoft SDK/CRT files. The AppImage and Windows executable are placed under `src-tauri/target/release/bundle/`, with the executable in `windows/`.
-
-On Windows, the build produces `src-tauri/target/release/markis.exe` without an installer. User data is stored separately from the executable.
+Run `npm run dev:web` to start Vite on port 5173. Run `npm run build:web` to build the browser app in `dist/` and `npm run preview` to preview it.
 
 ### Checks
 
 ```bash
 npm run lint
+npm test
 npm run build
-cargo test --manifest-path src-tauri/Cargo.toml
+npm run build:web
 ```
 
 ## License

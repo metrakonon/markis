@@ -4,14 +4,14 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "icons": "node scripts/generate-icons.mjs",
-    "predev": "npm run icons",
-    "dev": "vite",
-    "prebuild": "npm run icons",
-    "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "dev": "electron-vite dev",
+    "dev:web": "vite",
+    "build": "tsc -b && tsc -p electron && electron-vite build",
+    "build:web": "tsc -b && vite build",
+    "release": "npm run build && node scripts/release.mjs",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "test": "node --test electron/*.test.ts",
+    "lint": "oxlint"
   },
   "dependencies": {
     "@fontsource/bad-script": "^5.3.0",
@@ -24,7 +24,6 @@
     "@fontsource/literata": "^5.3.0",
     "@fontsource/lora": "^5.3.0",
     "@fontsource/marck-script": "^5.3.0",
-    "@tauri-apps/api": "^2.12.4",
     "@tiptap/core": "3.32.0",
     "@tiptap/extension-list": "3.32.0",
     "@tiptap/extension-text-style": "3.32.0",
@@ -37,14 +36,18 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
-    "@tauri-apps/cli": "^2.12.4",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
     "oxlint": "^1.88.0",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.3",
     "vite": "^8.3.4"
-  }
+  },
+  "main": "out/main/main.js",
+  "productName": "Markis"
 }

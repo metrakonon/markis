@@ -1,3 +1,4 @@
+import { projectName } from "../../features/storage/desktop-storage";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "../../hooks/use-translation";
@@ -38,7 +39,7 @@ export function MoveItemDialog({ item, groups, currentParentId, onClose, onMove 
         <select id={`${label}-destination`} className="min-h-11 w-full rounded-md border border-border bg-background px-2"
           value={value} onChange={(event) => setValue(event.target.value)}>
           <option value={currentParentId ?? ""} disabled>{t("Select a destination")}</option>
-          {valid(null) && <option value="">{t("Vault")}</option>}
+          {valid(null) && <option value="">{projectName || t("Explorer")}</option>}
           {groups.filter(({ id }) => valid(id)).map((group) => (
             <option key={group.id} value={group.id}>{getGroupPath(group.id, groups).map(({ name }) => name).join(" / ")}</option>
           ))}

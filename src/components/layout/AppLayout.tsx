@@ -9,7 +9,6 @@ import { useFullscreen } from "../../hooks/use-fullscreen";
 import { activePanelAtom, activeDocumentAtom, selectedBoardIdAtom } from "../../store/layout-atoms";
 import { BoardView } from "../board/BoardView";
 import { AppHeader } from "./AppHeader";
-import { ActivityBar } from "./ActivityBar";
 import { SidePanel } from "./SidePanel";
 import { MainContent } from "./MainContent";
 import { useDeleteItem } from "../../hooks/use-delete-item";
@@ -87,16 +86,17 @@ export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
           }
         }}>
         {storageNotice}
-        <div className={`app-header-chrome${hidden ? " is-hidden" : ""}`} data-writer-chrome inert={hidden}>
-          <AppHeader />
-        </div>
         <div className="app-body flex min-h-0 flex-1">
           <div className={`app-navigation${hidden ? " is-hidden" : ""}`} data-writer-chrome inert={hidden}>
-            <ActivityBar />
-            {activePanel && <SidePanel />}
+            <SidePanel />
           </div>
-          <div className="flex min-h-0 min-w-0 flex-1" inert={mobile && !!activePanel && !hidden}>
-            {activeDocument === "board" ? <BoardView key={selectedBoardId} /> : <MainContent />}
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col" inert={mobile && !!activePanel && !hidden}>
+            <div className={`app-header-chrome${hidden ? " is-hidden" : ""}`} data-writer-chrome inert={hidden}>
+              <AppHeader />
+            </div>
+            <div className="flex min-h-0 min-w-0 flex-1">
+              {activeDocument === "board" ? <BoardView key={selectedBoardId} /> : <MainContent />}
+            </div>
           </div>
         </div>
         <DeleteItemDialog item={deletion.itemToDelete} name={deletion.deleteTargetName} onConfirm={deletion.confirmDelete} onCancel={deletion.cancelDelete} />

@@ -3,8 +3,7 @@ import { createRoot } from "react-dom/client";
 import { initializeSettings } from "./features/storage/settings-storage";
 import "./styles/globals.css";
 import { isFileDrop } from "./features/images/file-drop";
-import { initializeNativeFileDrop } from "./features/images/native-file-drop";
-import { isDesktop } from "./features/storage/desktop-storage";
+import { initializeProject, isDesktop } from "./features/storage/desktop-storage";
 import { createStore } from "jotai";
 import { translate } from "./features/language/translations";
 import { hideBrowserLoading, showBrowserLoading } from "./features/browser-loading";
@@ -26,8 +25,6 @@ async function start() {
     root.render(null);
   }
   try {
-    await initializeDesktopClose();
-    await initializeNativeFileDrop();
     await initializeSettings();
     const { languageAtom } = await import("./store/language-atoms");
     const language = createStore().get(languageAtom);
@@ -38,11 +35,20 @@ async function start() {
       document.documentElement.lang = language;
       showBrowserLoading(25, t("Loading…"));
     }
-    const demoBoardId = isDesktop ? null : await (await import("./features/demo/initialize-demo")).initializeBrowserDemo();
-    if (!isDesktop) showBrowserLoading(45);
+    if (isDesktop) {
+      if (!await initializeProject()) {
+        const { ProjectWelcome } = await import("./components/search/ProjectSwitcher");
+        const { resolvedThemeAtom } = await import("./store/theme-atoms");
+        const { applyTheme } = await import("./themes/apply-theme");
+        applyTheme(createStore().get(resolvedThemeAtom));
+        root.render(<ProjectWelcome />);
+        return;
+      }
+      await initializeDesktopClose();
+    }
     const { mountApp } = await import("./bootstrap");
     if (!isDesktop) showBrowserLoading(60);
-    mountApp(root, demoBoardId);
+    mountApp(root);
   } catch {
     hideBrowserLoading();
     root.render(

@@ -1,27 +1,38 @@
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import type { Desktop } from "../../../electron/preload";
 
-export const isDesktop = isTauri();
+declare global {
+  interface Window {
+    markis: Desktop;
+  }
+}
+
+export const isDesktop = import.meta.env.DESKTOP === true;
 
 type Collection = "notes" | "groups" | "boards";
 
-export function openVaultFolder(): Promise<void> {
-  return invoke("open_vault_folder");
+export let folderPath = "";
+export let projectName = "";
+
+export async function initializeProject() {
+  const projects = await window.markis.projects();
+  const current = projects.find(project => project.current);
+  folderPath = current?.path ?? "";
+  projectName = current?.name ?? "";
+  return Boolean(projectName);
 }
 
 export function loadDesktopDocuments<T>(collection: Collection): Promise<T[]> {
-  return invoke("load_documents", { collection });
+  return window.markis.load<T>(collection);
 }
 
 export function saveDesktopDocuments<T>(collection: Collection, documents: T[]): Promise<void> {
-  return invoke("save_documents", { collection, documents });
+  return window.markis.save(collection, documents);
 }
 
 export async function saveDesktopImage(file: File): Promise<string> {
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  return invoke("save_image", bytes);
+  return window.markis.saveImage(new Uint8Array(await file.arrayBuffer()));
 }
 
 export async function loadDesktopImage(id: string): Promise<Blob> {
-  const bytes = await invoke<ArrayBuffer>("load_image", { id });
-  return new Blob([bytes]);
+  return new Blob([await window.markis.loadImage(id)]);
 }

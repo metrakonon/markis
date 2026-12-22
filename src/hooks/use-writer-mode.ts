@@ -22,7 +22,7 @@ export function useWriterMode() {
 
   useEffect(() => {
     if (!active) return;
-    let timer: ReturnType<typeof window.setTimeout>;
+    let timer: number;
     let pointer: { x: number; y: number } | null = null;
     let pressed = false;
     const inChrome = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest(CHROME));

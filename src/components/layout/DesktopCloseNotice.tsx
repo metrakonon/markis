@@ -1,10 +1,11 @@
 import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { desktopClose } from "../../features/storage/desktop-close";
+import { desktopClose, isSwitchingProject } from "../../features/storage/desktop-close";
 
 export function DesktopCloseNotice() {
   const t = useTranslation();
   const status = useSyncExternalStore(desktopClose.subscribe, desktopClose.getSnapshot);
+  const failure = isSwitchingProject() ? "Could not switch folders." : "Could not save.";
   const dialog = useRef<HTMLDialogElement>(null);
   const retry = useRef<HTMLButtonElement>(null);
 
@@ -25,7 +26,7 @@ export function DesktopCloseNotice() {
     >
       {status.phase === "failed" ? (
         <>
-          <p role="alert">{t("Could not save.")}</p>
+          <p role="alert">{t(failure)}</p>
           <div className="mt-4 flex justify-end gap-3">
             <button type="button" onClick={desktopClose.cancel} className="cursor-pointer rounded-md px-3 py-2 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary">{t("Cancel")}</button>
             <button ref={retry} type="button" onClick={() => { void desktopClose.request(); }} className="cursor-pointer rounded-md px-3 py-2 text-primary hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary">{t("Retry")}</button>

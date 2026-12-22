@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import type { DragEvent, RefObject } from "react";
+import type { DragEvent } from "react";
 import type { Editor } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Selection, type Transaction } from "@tiptap/pm/state";
@@ -7,11 +7,9 @@ import { closeHistory } from "@tiptap/pm/history";
 import { isFileDrop } from "../features/images/file-drop";
 import { saveImage, validateImage } from "../features/images/images-db";
 import { trackImageImport } from "../features/storage/image-imports";
-import { useNativeImageDrop } from "./use-native-image-drop";
-import type { ImageDrop } from "../features/images/native-file-drop";
 import { findImageRowTarget, insertNoteImages } from "../features/images/image-row-utils";
 
-export function useNoteImageDrop(editor: Editor | null, target: RefObject<HTMLElement | null>) {
+export function useNoteImageDrop(editor: Editor | null) {
   const busy = useRef(false);
   const [error, setError] = useState("");
 
@@ -22,7 +20,7 @@ export function useNoteImageDrop(editor: Editor | null, target: RefObject<HTMLEl
     event.dataTransfer.dropEffect = editor?.isEditable && !busy.current ? "copy" : "none";
   };
 
-  const importImages = ({ loadFiles, x, y }: ImageDrop) => {
+  const importImages = ({ loadFiles, x, y }: { loadFiles: () => Promise<File[]>; x: number; y: number }) => {
     if (!editor || editor.isDestroyed || !editor.isEditable || busy.current) return;
     const position = editor.view.posAtCoords({ left: x, top: y })?.pos ?? editor.state.doc.content.size;
     let imageTarget = findImageRowTarget(editor.view, x, y);
@@ -70,8 +68,6 @@ export function useNoteImageDrop(editor: Editor | null, target: RefObject<HTMLEl
     if (!files.length) return;
     importImages({ loadFiles: () => Promise.resolve(files), x: event.clientX, y: event.clientY });
   };
-
-  useNativeImageDrop(target, importImages, Boolean(editor));
 
   return { handlers: { onDragOverCapture, onDropCapture }, error };
 }

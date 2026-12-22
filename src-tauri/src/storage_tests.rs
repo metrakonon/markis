@@ -97,12 +97,12 @@ fn failed_replacements_roll_back_instead_of_erasing_documents() {
 #[test]
 fn settings_survive_reopening_and_can_be_replaced() {
     let directory = TestDirectory::new();
-    let settings = json!({"markis-theme":"custom", "markis-custom-theme":{"basePreset":"nord", "colors":{"primary":"#abcdef"}}}).as_object().unwrap().clone();
+    let settings = json!({"markis-theme":"custom", "markis-custom-theme":{"basePreset":"dark", "colors":{"primary":"#abcdef"}}}).as_object().unwrap().clone();
     directory.open().save_settings(settings.clone()).unwrap();
     let mut database = directory.open();
     assert_eq!(database.load_settings().unwrap(), settings);
     database
-        .save_settings(json!({"markis-theme":"nord"}).as_object().unwrap().clone())
+        .save_settings(json!({"markis-theme":"dark"}).as_object().unwrap().clone())
         .unwrap();
     assert_eq!(database.load_settings().unwrap().len(), 1);
 }

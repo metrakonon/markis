@@ -1,6 +1,7 @@
 import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { useEditor, type Editor } from "@tiptap/react";
 import { useLayoutEffect, useRef } from "react";
+import { Fragment, Slice } from "@tiptap/pm/model";
 import { ReplaceStep } from "@tiptap/pm/transform";
 import { createNoteExtensions, getNoteText } from "../features/notes/note-editor";
 import { activeEditorNoteIdAtom } from "../store/editor-atoms";
@@ -38,6 +39,14 @@ export function useNoteEditor() {
       immediatelyRender: false,
       shouldRerenderOnTransaction: false,
       editorProps: {
+        clipboardTextParser: (text, context, _plain, view) => {
+          const { schema } = view.state;
+          const marks = context.marks();
+          const paragraphs = text.split(/\r\n?|\n/).map((line) =>
+            schema.nodes.paragraph.create(null, line ? schema.text(line, marks) : null),
+          );
+          return Slice.maxOpen(Fragment.fromArray(paragraphs));
+        },
         attributes: {
           role: "textbox",
           "aria-label": t("Note content"),
@@ -59,7 +68,13 @@ export function useNoteEditor() {
         updateNote(note.id, {
           content: getNoteText(editor.state.doc),
           richContent,
-        }, typing ? { source: editor, from: step.from, to: step.to, end: step.from + step.slice.size } : undefined);
+        }, typing ? {
+          source: editor,
+          from: step.from,
+          to: step.to,
+          end: step.from + step.slice.size,
+          endsGroup: /\s$/.test(step.slice.content.firstChild?.text ?? ""),
+        } : undefined);
       },
     },
     [note?.id, activeDocument],

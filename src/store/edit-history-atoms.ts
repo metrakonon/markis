@@ -5,7 +5,7 @@ type WriteParameters = Parameters<WritableAtom<unknown, [], void>["write"]>;
 type Getter = WriteParameters[0];
 type Setter = WriteParameters[1];
 
-export type TypingGroup = { source: object; from: number; to: number; end: number };
+export type TypingGroup = { source: object; from: number; to: number; end: number; endsGroup?: boolean };
 
 type Edit = {
   available: (get: Getter) => boolean;
@@ -39,7 +39,7 @@ export const recordEditAtom = atom(null, (get, set, edit: Edit, group?: TypingGr
   set(historyAtom, {
     past: merge ? [...past.slice(0, -1), { ...edit, undo: previous.undo }] : [...past, edit],
     future: [],
-    typing: group && { ...group, time },
+    typing: group && !group.endsGroup ? { ...group, time } : undefined,
   });
 });
 

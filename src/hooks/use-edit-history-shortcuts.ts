@@ -21,17 +21,24 @@ export function useEditHistoryShortcuts() {
       event.preventDefault();
       travel(key === "y" || event.shiftKey ? "redo" : "undo");
     };
+    const onEditorKeyDown = (event: KeyboardEvent) => {
+      if (event.target instanceof Element && event.target.closest(".markis-editor, [data-note-title-id]")) {
+        onKeyDown(event);
+      }
+    };
     const onBeforeInput = (event: InputEvent) => {
       if (event.defaultPrevented || !event.cancelable || usesNativeHistory(event.target)) return;
       if (event.inputType !== "historyUndo" && event.inputType !== "historyRedo") return;
       event.preventDefault();
       travel(event.inputType === "historyUndo" ? "undo" : "redo");
     };
+    window.addEventListener("keydown", onEditorKeyDown, true);
     window.addEventListener("keydown", onKeyDown);
     document.addEventListener("beforeinput", onBeforeInput, true);
     document.addEventListener("pointerdown", endTyping, true);
     document.addEventListener("focusin", endTyping, true);
     return () => {
+      window.removeEventListener("keydown", onEditorKeyDown, true);
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("beforeinput", onBeforeInput, true);
       document.removeEventListener("pointerdown", endTyping, true);

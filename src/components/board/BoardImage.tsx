@@ -49,7 +49,9 @@ export function BoardImage({ placement, selected, zoom, onSelect, onRemove, onSt
     >
       {source && !failed ? <img src={source} alt={placement.alt} draggable={false} onError={markFailed} /> : <span role="status">{failed ? t("Image unavailable") : t("Loading image…")}</span>}
       {selected && <>
-        <button type="button" className="board-image-remove" aria-label={t("Remove from board")} title={t("Remove from board")} onPointerDown={(event) => event.stopPropagation()} onClick={onRemove}><TrashIcon /></button>
+        <div className="board-placement-actions" onPointerDown={(event) => event.stopPropagation()}>
+          <button type="button" aria-label={t("Remove from board")} title={t("Remove from board")} onClick={onRemove}><TrashIcon /></button>
+        </div>
         <button
           type="button"
           className="board-note-resize board-note-resize-se"

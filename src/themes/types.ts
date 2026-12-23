@@ -1,19 +1,12 @@
 import type { themes } from "./presets";
 
 export type ThemeId = keyof typeof themes;
-export type ThemeSelection = ThemeId | "custom";
 
-export type CustomTheme = {
-  basePreset: ThemeId;
-  colorScheme: "dark" | "light";
-  colors: ThemeColors;
-  noteBackground: string;
-};
-
-export type ThemeColors = {
+type ThemeColors = {
   background: string;
   surface: string;
   surfaceHover: string;
+  surfaceActive: string;
   foreground: string;
   muted: string;
   primary: string;
@@ -22,9 +15,13 @@ export type ThemeColors = {
 
 type NoteAppearance = {
   background: string;
-  border: string;
   radius: string;
-  shadow: string;
+  selectionBackground: string;
+  selectionForeground: string;
+  inkRed: string;
+  inkGreen: string;
+  inkBlue: string;
+  inkAmber: string;
 };
 
 export type Theme = {

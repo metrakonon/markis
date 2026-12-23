@@ -41,7 +41,7 @@ export function NoteItem({
         dragging
           ? "opacity-40"
           : selected
-            ? "bg-surface-hover"
+            ? "bg-surface-active"
             : "hover:bg-surface-hover"
       } ${editing ? "" : "cursor-grab active:cursor-grabbing"}`}
     >

@@ -2,21 +2,24 @@ import { Extension } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import { DEFAULT_WRITING_SIZE } from "./writing-style";
+
+const defaultMarkerSize = Number.parseFloat(DEFAULT_WRITING_SIZE);
 
 function markerSize(item: ProseMirrorNode, position: number, state: EditorState): number {
   const paragraph = item.firstChild;
   const marks = paragraph?.content.size === 0 && state.selection.empty && state.selection.from === position + 2
     ? state.storedMarks ?? state.selection.$from.marks()
     : paragraph?.firstChild?.marks;
-  const size = Number.parseFloat(marks?.find((mark) => mark.type.name === "textStyle")?.attrs.fontSize ?? "16");
-  return Number.isFinite(size) && size > 0 ? size : 16;
+  const size = Number.parseFloat(marks?.find((mark) => mark.type.name === "textStyle")?.attrs.fontSize ?? DEFAULT_WRITING_SIZE);
+  return Number.isFinite(size) && size > 0 ? size : defaultMarkerSize;
 }
 
 export function listMarkerDecorations(state: EditorState): DecorationSet {
   const decorations: Decoration[] = [];
   state.doc.descendants((node, position) => {
     if (node.type.name !== "bulletList" && node.type.name !== "orderedList") return;
-    let largestSize = 16;
+    let largestSize = defaultMarkerSize;
     node.forEach((item, offset) => {
       const itemPosition = position + 1 + offset;
       const size = markerSize(item, itemPosition, state);

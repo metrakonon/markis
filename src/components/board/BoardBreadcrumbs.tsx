@@ -36,7 +36,7 @@ export function BoardBreadcrumbs({ board }: { board: Board }) {
         <button type="button" onClick={() => reveal(group.id)}>{group.name}</button>
       </Fragment>)}
       <span aria-hidden="true">/</span>
-      <h1 aria-current="page" data-writer-overlay={renaming ? "" : undefined} onDoubleClick={() => setRenaming(true)}>
+      <h1 aria-current="page" onDoubleClick={() => setRenaming(true)}>
         {renaming ? <InlineNameInput
           initialValue={board.title}
           onSave={(title) => {

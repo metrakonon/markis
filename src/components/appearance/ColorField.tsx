@@ -1,6 +1,12 @@
 import { useTranslation } from "../../hooks/use-translation";
 import { useState } from "react";
-import { normalizeHexColor } from "../../themes/custom-theme";
+
+function normalizeHexColor(value: string): string | null {
+  const hex = value.trim().replace(/^#/, "");
+  if (/^[\da-f]{6}$/i.test(hex)) return `#${hex.toLowerCase()}`;
+  if (/^[\da-f]{3}$/i.test(hex)) return `#${[...hex].map((character) => character.repeat(2)).join("").toLowerCase()}`;
+  return null;
+}
 
 export function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (color: string) => void }) {
   const t = useTranslation();

@@ -27,7 +27,6 @@ export const createNoteAtom = atom(
     const note: Note = {
       id: crypto.randomUUID(),
       title: "Untitled Note",
-      titleAlignment: "center",
       content: "",
       richContent: { type: "doc", content: [{ type: "paragraph" }] },
       parentGroupId,
@@ -42,7 +41,7 @@ export const createNoteAtom = atom(
   },
 );
 
-type NoteChanges = Partial<Pick<Note, "title" | "titleAlignment" | "titleFontSize">> & (
+type NoteChanges = Partial<Pick<Note, "title" | "titleFontSize">> & (
   | { content: string; richContent: Note["richContent"] }
   | { content?: never; richContent?: never }
 );

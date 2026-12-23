@@ -12,11 +12,10 @@ Markis is a writing and visual organization app built around notes and freeform 
 
 <a href="docs/screenshots/board.png"><img src="docs/screenshots/board.png" alt="Board" width="100%"></a>
 
-### Editor / Themes
+### Editor
 
 <p>
-  <a href="docs/screenshots/editor.png"><img src="docs/screenshots/editor.png" alt="Note editor" width="49%"></a>
-  <a href="docs/screenshots/appearance.png"><img src="docs/screenshots/appearance.png" alt="Appearance settings" width="49%"></a>
+  <a href="docs/screenshots/editor.png"><img src="docs/screenshots/editor.png" alt="Note editor" width="100%"></a>
 </p>
 
 ## Features
@@ -31,7 +30,7 @@ Markis is a writing and visual organization app built around notes and freeform 
 ## Technology
 
 - React and TypeScript, built with Vite.
-- Tiptap for rich-text editing, with custom extensions for images, drawing, and embeds.
+- Tiptap for rich-text editing, with custom extensions for drawing and links.
 - Jotai for application state and Tailwind CSS v4 for styling.
 - Electron, TypeScript and SQLite for the desktop app.
 

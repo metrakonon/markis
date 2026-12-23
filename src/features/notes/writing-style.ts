@@ -2,6 +2,9 @@ import { Extension } from "@tiptap/core";
 import { Mark } from "@tiptap/pm/model";
 import { Plugin, type EditorState } from "@tiptap/pm/state";
 
+export const DEFAULT_WRITING_FONT = "Nunito";
+export const DEFAULT_WRITING_SIZE = "30px";
+
 export type WritingStyle = {
   color: string | null;
   fontFamily: string | null;

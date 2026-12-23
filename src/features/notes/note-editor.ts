@@ -1,36 +1,39 @@
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
-import { TaskList } from "@tiptap/extension-list";
-import StarterKit from "@tiptap/starter-kit";
+import { Document } from "@tiptap/extension-document";
+import { HardBreak } from "@tiptap/extension-hard-break";
+import { Link } from "@tiptap/extension-link";
+import { ListItem } from "@tiptap/extension-list/item";
+import { ListKeymap } from "@tiptap/extension-list/keymap";
+import { Paragraph } from "@tiptap/extension-paragraph";
+import { Strike } from "@tiptap/extension-strike";
+import { Text } from "@tiptap/extension-text";
 import { Color, FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
-import { NoteImageExtension } from "../images/note-image-extension";
+import { Underline } from "@tiptap/extension-underline";
+import { Dropcursor } from "@tiptap/extensions/drop-cursor";
+import { Gapcursor } from "@tiptap/extensions/gap-cursor";
 import { NoteDrawingExtension } from "../drawings/note-drawing-extension";
 import { ListMarkers } from "./list-markers";
-import { NoteBulletList, NoteOrderedList, NoteTaskItem } from "./note-lists";
-import { ImageRowExtension } from "../images/image-row-extension";
+import { NoteBulletList, NoteOrderedList } from "./note-lists";
 import { NoteLinks } from "./note-links";
 
 export function createNoteExtensions() {
   return [
-    StarterKit.configure({
-      heading: false,
-      blockquote: false,
-      bulletList: false,
-      orderedList: false,
-      codeBlock: false,
-      code: false,
-      horizontalRule: false,
-      link: {
-        openOnClick: false,
-        defaultProtocol: "https",
-        HTMLAttributes: { target: "_blank", rel: "noopener noreferrer", tabindex: "0" },
-        isAllowedUri: (url, context) => context.defaultValidate(url) && /^https?:\/\//i.test(url),
-      },
-      trailingNode: false,
-      undoRedo: false,
-      dropcursor: { color: "var(--primary)", width: 2 },
+    Document,
+    Dropcursor.configure({ color: "var(--primary)", width: 2 }),
+    Gapcursor,
+    HardBreak,
+    ListItem,
+    ListKeymap,
+    Link.configure({
+      openOnClick: false,
+      defaultProtocol: "https",
+      HTMLAttributes: { target: "_blank", rel: "noopener noreferrer", tabindex: "0" },
+      isAllowedUri: (url, context) => context.defaultValidate(url) && /^https?:\/\//i.test(url),
     }),
-    TaskList,
-    NoteTaskItem,
+    Paragraph,
+    Strike,
+    Text,
+    Underline,
     NoteBulletList,
     NoteOrderedList,
     TextStyle,
@@ -39,8 +42,6 @@ export function createNoteExtensions() {
     Color,
     ListMarkers,
     NoteLinks,
-    NoteImageExtension,
-    ImageRowExtension,
     NoteDrawingExtension,
   ];
 }

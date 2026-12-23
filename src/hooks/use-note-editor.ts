@@ -1,9 +1,9 @@
 import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { useEditor, type Editor } from "@tiptap/react";
-import { useLayoutEffect, useRef } from "react";
-import { Fragment, Slice } from "@tiptap/pm/model";
+import { useLayoutEffect, useRef, useState } from "react";
 import { ReplaceStep } from "@tiptap/pm/transform";
 import { createNoteExtensions, getNoteText } from "../features/notes/note-editor";
+import { noteClipboard } from "../features/notes/note-clipboard";
 import { activeEditorNoteIdAtom } from "../store/editor-atoms";
 import { activeDocumentAtom } from "../store/layout-atoms";
 import { writingStyleAtom } from "../store/writing-style-atoms";
@@ -24,6 +24,7 @@ export function useNoteEditor() {
 
   const note = notes.find((item) => item.id === noteId);
   const synced = useRef<{ editor: Editor; content: NonNullable<typeof note>["richContent"] }>(undefined);
+  const [invalidContentEditor, setInvalidContentEditor] = useState<Editor | null>(null);
 
   const editor = useEditor(
     {
@@ -31,7 +32,6 @@ export function useNoteEditor() {
         ...createNoteExtensions(),
         PersistentWritingStyle.configure({ getStyle: () => store.get(writingStyleAtom) }),
       ],
-      content: note?.richContent,
       coreExtensionOptions: {
         clipboardTextSerializer: { blockSeparator: "\n" },
       },
@@ -39,14 +39,7 @@ export function useNoteEditor() {
       immediatelyRender: false,
       shouldRerenderOnTransaction: false,
       editorProps: {
-        clipboardTextParser: (text, context, _plain, view) => {
-          const { schema } = view.state;
-          const marks = context.marks();
-          const paragraphs = text.split(/\r\n?|\n/).map((line) =>
-            schema.nodes.paragraph.create(null, line ? schema.text(line, marks) : null),
-          );
-          return Slice.maxOpen(Fragment.fromArray(paragraphs));
-        },
+        ...noteClipboard,
         attributes: {
           role: "textbox",
           "aria-label": t("Note content"),
@@ -55,7 +48,7 @@ export function useNoteEditor() {
         },
       },
       onUpdate: ({ editor, transaction }) => {
-        if (!note) return;
+        if (!note || !editor.isEditable) return;
 
         const richContent = editor.getJSON();
         synced.current = { editor, content: richContent };
@@ -86,13 +79,22 @@ export function useNoteEditor() {
       if (editor.isDestroyed || store.get(activeEditorNoteIdAtom) !== noteId) return;
       const richContent = store.get(notesAtom).find((item) => item.id === noteId)?.richContent;
       if (!richContent || (synced.current?.editor === editor && synced.current.content === richContent)) return;
-      const doc = editor.schema.nodeFromJSON(richContent);
-      if (!editor.state.doc.eq(doc)) editor.commands.setContent(doc, { emitUpdate: false });
       synced.current = { editor, content: richContent };
+      try {
+        const doc = editor.schema.nodeFromJSON(richContent);
+        doc.check();
+        if (!editor.state.doc.eq(doc)) editor.commands.setContent(doc, { emitUpdate: false });
+      } catch {
+        editor.setEditable(false, false);
+        setInvalidContentEditor(editor);
+        return;
+      }
+      editor.setEditable(true, false);
+      setInvalidContentEditor(null);
     };
     syncContent();
     return store.sub(notesAtom, syncContent);
   }, [editor, noteId, store]);
 
-  return editor;
+  return { editor, invalidContent: !!editor && invalidContentEditor === editor };
 }

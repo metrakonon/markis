@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { basename, join } from "node:path";
 import { lstatSync, mkdirSync, openSync, closeSync, unlinkSync, rmdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
-const shared = new Set(["markis-language", "markis-theme", "markis-custom-theme"]);
+const shared = new Set(["markis-language", "markis-theme"]);
 
 export function transaction(db: DatabaseSync, operation: () => void) {
   db.exec("BEGIN IMMEDIATE");

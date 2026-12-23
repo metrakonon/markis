@@ -1,25 +1,13 @@
-import { EditorToolbar } from "../editor/EditorToolbar";
-import { useAtomValue } from "jotai";
-import { activeDocumentAtom } from "../../store/layout-atoms";
-import { notesAtom, selectedNoteIdAtom } from "../../store/note-atoms";
-import { FocusModeButton } from "./FocusModeButton";
-import { FullscreenButton } from "./FullscreenButton";
+import { useCurrentEditor } from "@tiptap/react";
+import { NoteStyleControls } from "../editor/NoteStyleControls";
 
 export function AppHeader() {
-  const activeDocument = useAtomValue(activeDocumentAtom);
-  const noteId = useAtomValue(selectedNoteIdAtom);
-  const notes = useAtomValue(notesAtom);
-  const note = activeDocument === "note" ? notes.find((note) => note.id === noteId) : undefined;
-  return (
-    <header className="app-header grid h-12 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 border-b border-border bg-surface px-4">
-      <div className="app-editor-tools col-start-2 flex min-w-0 items-center overflow-x-auto sm:max-w-[65vw]">
-        <EditorToolbar />
-      </div>
+  const { editor } = useCurrentEditor();
+  if (!editor?.isEditable || editor.isDestroyed) return null;
 
-      <div className="col-start-3 flex items-center gap-1 justify-self-end">
-        {note && <FocusModeButton />}
-        <FullscreenButton />
-      </div>
+  return (
+    <header className="app-header-chrome relative z-[5] flex shrink-0 justify-center px-3 pt-3">
+      <NoteStyleControls />
     </header>
   );
 }

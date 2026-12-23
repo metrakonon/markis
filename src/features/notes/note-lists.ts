@@ -1,5 +1,6 @@
 import { InputRule } from "@tiptap/core";
-import { BulletList, OrderedList, TaskItem } from "@tiptap/extension-list";
+import { BulletList } from "@tiptap/extension-list/bullet-list";
+import { OrderedList } from "@tiptap/extension-list/ordered-list";
 
 function spaceRules(rules: InputRule[] | undefined, find: RegExp) {
   return rules?.map((rule) => new InputRule({ ...rule, find })) ?? [];
@@ -16,9 +17,3 @@ export const NoteOrderedList = OrderedList.extend({
     return spaceRules(this.parent?.(), /^(\d+)\. $/);
   },
 }).configure({ keepMarks: true });
-
-export const NoteTaskItem = TaskItem.extend({
-  addInputRules() {
-    return spaceRules(this.parent?.(), /^\s*(\[([ x])?\]) $/);
-  },
-}).configure({ nested: true });

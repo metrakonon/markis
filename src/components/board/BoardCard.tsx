@@ -36,7 +36,7 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
     <article
       ref={card}
       className={`board-card${selected ? " is-selected" : ""}${editing ? " is-editing" : ""}`}
-      style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, "--board-control-scale": 1 / zoom, "--board-note-title-size": `${note?.titleFontSize ?? 16}px` } as CSSProperties}
+      style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, "--board-control-scale": 1 / zoom } as CSSProperties}
       tabIndex={0}
       aria-label={note?.title || t(note ? "Untitled" : "Note unavailable")}
       onFocus={onSelect}
@@ -100,8 +100,8 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
         <div ref={content} className="board-card-document">
           <div className="board-card-note">
             {!(editing && note) && <h2
-              className="board-card-titlebar"
-              style={{ textAlign: note?.titleAlignment }}
+              className="note-title board-card-titlebar text-3xl font-bold"
+              style={{ fontSize: note?.titleFontSize, lineHeight: note?.titleFontSize ? 1.5 : undefined }}
               onPointerDown={(event) => {
                 if (event.button !== 0) return;
                 onSelect();

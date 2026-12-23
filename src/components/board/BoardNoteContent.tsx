@@ -4,7 +4,6 @@ import { EditorContent, useCurrentEditor, useEditor } from "@tiptap/react";
 import type { Note } from "../../features/notes/types";
 import { createNoteExtensions } from "../../features/notes/note-editor";
 import { NoteTitle } from "../editor/NoteTitle";
-import { useNoteImageDrop } from "../../hooks/use-note-image-drop";
 
 export function BoardNotePreview({ note }: { note: Note }) {
   const t = useTranslation();
@@ -26,9 +25,7 @@ export function BoardNotePreview({ note }: { note: Note }) {
 }
 
 export function BoardNoteEditor({ note }: { note: Note }) {
-  const t = useTranslation();
   const { editor } = useCurrentEditor();
-  const imageDrop = useNoteImageDrop(editor);
   const pendingFocus = useRef(false);
 
   useEffect(() => {
@@ -46,8 +43,7 @@ export function BoardNoteEditor({ note }: { note: Note }) {
   }, [editor]);
 
   return (
-    <div className="board-note-editor" {...imageDrop.handlers} onPointerDownCapture={() => { pendingFocus.current = false; }}>
-      {imageDrop.error && <p role="alert">{t(imageDrop.error)}</p>}
+    <div className="board-note-editor" onPointerDownCapture={() => { pendingFocus.current = false; }}>
       <NoteTitle note={note} />
       <EditorContent editor={editor} />
     </div>

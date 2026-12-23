@@ -26,7 +26,7 @@ export function BoardItem({ board, level, selected, editing, dragging, actions }
       onDragEnd={actions.dragEnd}
       onContextMenu={(event) => actions.openContextMenu(event, { id: board.id, type: "board" })}
       style={{ "--explorer-indent": `${level * 14 + 8}px` } as React.CSSProperties}
-      className={`explorer-row flex min-w-0 items-center rounded-md ${dragging ? "opacity-40" : selected ? "bg-surface-hover" : "hover:bg-surface-hover"} ${editing ? "" : "cursor-grab active:cursor-grabbing"}`}
+      className={`explorer-row flex min-w-0 items-center rounded-md ${dragging ? "opacity-40" : selected ? "bg-surface-active" : "hover:bg-surface-hover"} ${editing ? "" : "cursor-grab active:cursor-grabbing"}`}
     >
       <DocumentIcon type="board" />
       {editing ? <div className="flex min-w-0 flex-1 py-1 pr-2">

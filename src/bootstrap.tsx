@@ -19,7 +19,7 @@ export function mountApp(root: Root) {
     if (typeof saved.note === "string") store.set(selectedNoteIdAtom, saved.note);
     if (typeof saved.board === "string") store.set(selectedBoardIdAtom, saved.board);
     if (saved.document === "board") store.set(activeDocumentAtom, "board");
-    if (saved.panel === null || saved.panel === "appearance" || saved.panel === "search") store.set(activePanelAtom, saved.panel);
+    if (saved.panel === null || saved.panel === "search") store.set(activePanelAtom, saved.panel);
     if (typeof saved.width === "number") store.set(sidebarWidthAtom, Math.max(180, Math.min(saved.width, window.innerWidth - 240)));
     setDesktopFlush(() => {
       desktopSettingsStorage.setItem("workspace", {

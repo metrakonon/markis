@@ -1,7 +1,6 @@
 .note-layout {
   display: flex;
   justify-content: center;
-  min-height: 100%;
   padding: 2rem 1.5rem;
 }
 
@@ -10,39 +9,61 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 56rem;
+  max-width: 42rem;
   min-width: 0;
-  min-height: max(32rem, var(--drawing-min-height, 0px));
+  min-height: max(18rem, var(--drawing-min-height, 0px));
   padding: 2rem;
-  background: var(--note-background);
-  border: var(--note-border);
-  border-radius: var(--note-radius);
-  box-shadow: var(--note-shadow);
 }
 
-.note-title-section {
+.note-card > .note-title {
   flex-shrink: 0;
-  margin-bottom: 1rem;
-  padding: 0.625rem 0.875rem;
-  border-radius: 0.625rem;
-  background: color-mix(in srgb, var(--primary) 6%, transparent);
+  margin-bottom: 0.75rem;
 }
 
 .note-title:focus {
   outline: none;
 }
 
+.note-title::selection,
+.markis-editor::selection {
+  background-color: var(--note-selection-background);
+  color: var(--note-selection-foreground);
+}
+
+.note-formatting-button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--note-selection-background) 75%, var(--surface));
+  color: var(--note-selection-foreground);
+}
+
+:root[data-theme="dark"] .note-formatting-button[aria-pressed="true"] {
+  background: var(--surface-active);
+}
+
+.note-color-swatch:is([aria-pressed="true"], [data-active="true"]) > span {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+
+:root[data-theme="dark"] .note-color-swatch:is([aria-pressed="true"], [data-active="true"]) > span {
+  outline-color: var(--primary);
+}
+
 .markis-editor {
   flex: 1;
   min-height: 20rem;
   width: 100%;
-  font-family: "Inter", sans-serif;
-  font-size: 16px;
+  font-family: "Nunito", sans-serif;
+  font-size: 30px;
+  font-weight: 700;
   line-height: 1.75;
   color: var(--foreground);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   outline: none;
+}
+
+.note-card .markis-editor {
+  min-height: 12rem;
 }
 
 .markis-editor p {
@@ -73,7 +94,7 @@
 .markis-editor ul,
 .markis-editor ol {
   margin: 0;
-  padding-inline-start: var(--list-indent, 1.75rem);
+  padding-inline-start: var(--list-indent, 1.75em);
   list-style-position: outside;
 }
 
@@ -86,140 +107,11 @@
 }
 
 .markis-editor li {
-  padding-inline-start: calc(var(--list-marker-size, 16px) * 0.25);
+  padding-inline-start: calc(var(--list-marker-size, 1em) * 0.25);
 }
 
 .markis-editor li::marker {
-  font-size: var(--list-marker-size, 16px);
-}
-
-.note-image-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0.75rem;
-  margin-block: 0.75rem;
-  white-space: normal;
-}
-
-.node-noteImage {
-  min-width: 0;
-  max-width: 100%;
-}
-
-.note-image-row > .node-noteImage {
-  flex: 0 0 auto;
-}
-
-.note-image-row .note-image {
-  margin-block: 0;
-}
-
-.note-image {
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  margin-block: 0.75rem;
-  cursor: grab;
-  white-space: normal;
-  border-radius: 0.25rem;
-}
-
-.note-image:active {
-  cursor: grabbing;
-}
-
-.note-image-remove {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 0.25rem;
-  background: var(--surface);
-  color: var(--foreground);
-  font-size: 0.75rem;
-  line-height: 1.25rem;
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.note-image-remove:hover {
-  background: var(--surface-hover);
-  color: var(--color-red-500);
-}
-
-.note-image:hover .note-image-remove,
-.note-image.is-selected .note-image-remove,
-.note-image:focus-within .note-image-remove {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.note-image-remove:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.note-image img {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  border-radius: inherit;
-}
-
-.note-image-resize {
-  position: absolute;
-  z-index: 2;
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--primary);
-  border-radius: 2px;
-  background: var(--surface);
-  touch-action: none;
-}
-
-.note-image-resize.top-left {
-  top: -6px;
-  left: -6px;
-  cursor: nwse-resize;
-}
-
-.note-image-resize.top-right {
-  top: -6px;
-  right: -6px;
-  cursor: nesw-resize;
-}
-
-.note-image-resize.bottom-left {
-  bottom: -6px;
-  left: -6px;
-  cursor: nesw-resize;
-}
-
-.note-image-resize.bottom-right {
-  bottom: -6px;
-  right: -6px;
-  cursor: nwse-resize;
-}
-
-.note-image.is-selected {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
-}
-
-.note-image span {
-  display: block;
-  padding: 1rem;
-  color: var(--muted);
+  font-size: var(--list-marker-size, 1em);
 }
 
 .markis-editor ul ul {
@@ -236,62 +128,6 @@
   }
 
   .note-card {
-  position: relative;
     padding: 1.25rem;
   }
-}
-
-.note-title-field {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.note-title-field > button {
-  position: absolute;
-  right: 0;
-  visibility: hidden;
-}
-
-.note-title-field:focus-within > button {
-  visibility: visible;
-}
-
-.note-title-field:focus-within .note-title {
-  padding-inline: 2.25rem;
-}
-
-.markis-editor ul[data-type="taskList"] {
-  list-style: none;
-  padding-inline-start: 0;
-}
-
-.markis-editor li[data-checked] {
-  display: flex;
-  align-items: baseline;
-  gap: 0.55em;
-  padding-inline-start: 0;
-}
-
-.markis-editor li[data-checked] > label {
-  flex: none;
-  user-select: none;
-}
-
-.markis-editor li[data-checked] input {
-  width: 1em;
-  height: 1em;
-  vertical-align: middle;
-  accent-color: var(--primary);
-  cursor: pointer;
-}
-
-.markis-editor li[data-checked] > div {
-  flex: 1;
-  min-width: 0;
-}
-
-.markis-editor li[data-checked="true"] > div > p {
-  opacity: 0.6;
-  text-decoration: line-through;
 }

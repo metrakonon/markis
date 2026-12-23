@@ -105,7 +105,7 @@
 .board-drawing-tools button[aria-pressed="true"],
 .board-drawing-style button[aria-pressed="true"] {
   border-color: var(--primary);
-  background: var(--surface-hover);
+  background: var(--surface-active);
 }
 
 .board-drawing-tools button:disabled {
@@ -462,50 +462,43 @@
   pointer-events: none;
 }
 
-.board-card {
+.board-card,
+.board-image {
   position: absolute;
   display: flex;
-  flex-direction: column;
-  border: var(--note-border);
-  border-radius: var(--note-radius);
-  background: var(--note-background);
   color: var(--foreground);
   cursor: grab;
   outline: none;
 }
 
-.board-card:active {
-  cursor: grabbing;
+.board-card {
+  flex-direction: column;
+  border-radius: var(--note-radius);
+  background: var(--note-background);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 19%);
 }
 
-.board-card,
 .board-image {
-  box-shadow:
-    0 2px 5px rgb(0 0 0 / 36%),
-    0 1px 2px rgb(0 0 0 / 24%);
+  align-items: center;
+  justify-content: center;
+}
+
+.board-card:active,
+.board-image:active {
+  cursor: grabbing;
 }
 
 .board-card.is-selected,
 .board-image.is-selected {
-  box-shadow:
-    0 3px 7px rgb(0 0 0 / 48%),
-    0 1px 3px rgb(0 0 0 / 32%);
   z-index: 1;
 }
 
-.board-card h2,
+.board-card-titlebar,
 .board-note-editor .note-title {
   flex-shrink: 0;
-  height: calc(var(--board-note-title-size) * 1.5 + 1.25rem);
-  padding: 0.625rem 0.875rem;
-  border-radius: 0.625rem;
-  background: color-mix(in srgb, var(--primary) 6%, transparent);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--board-note-title-size);
-  line-height: 1.5;
-  font-weight: 600;
 }
 
 .board-card-titlebar {
@@ -556,10 +549,6 @@
   user-select: none;
 }
 
-.board-rich-preview .note-image {
-  cursor: default;
-}
-
 .board-minimap {
   position: absolute;
   bottom: 0.75rem;
@@ -603,25 +592,11 @@
   pointer-events: none;
 }
 
-.board-image {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.375rem;
-  cursor: grab;
-  outline: none;
-}
-
-.board-image:active {
-  cursor: grabbing;
-}
-
 .board-image img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  border-radius: inherit;
+  border-radius: var(--note-radius);
   pointer-events: none;
 }
 
@@ -631,30 +606,7 @@
   font-size: 0.875rem;
 }
 
-.board-image-remove {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 0.375rem;
-  background: var(--surface);
-  color: var(--foreground);
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-
-.board-image-remove:hover {
-  background: var(--surface-hover);
-  color: var(--color-red-500);
-}
-
-.board-note-actions {
+.board-placement-actions {
   position: absolute;
   bottom: calc(100% + 12px * var(--board-control-scale));
   left: 50%;
@@ -672,7 +624,7 @@
   cursor: default;
 }
 
-.board-note-actions button {
+.board-placement-actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -686,24 +638,21 @@
   cursor: pointer;
 }
 
-.board-note-actions button:hover,
-.board-note-actions button[aria-pressed="true"] {
+.board-placement-actions button:hover {
   background: var(--surface-hover);
   color: var(--primary);
 }
 
-.board-note-actions button:disabled {
+.board-placement-actions button[aria-pressed="true"] {
+  background: var(--surface-active);
+  color: var(--primary);
+}
+
+.board-placement-actions button:disabled {
   opacity: 0.35;
   cursor: default;
   background: transparent;
   color: var(--muted);
-}
-
-.board-note-action-divider {
-  height: 18px;
-  width: 1px;
-  margin: 0 4px;
-  background: var(--border);
 }
 
 .board-note-resize {
@@ -783,19 +732,21 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: calc(8px * var(--board-control-scale));
-  height: calc(8px * var(--board-control-scale));
-  border: calc(1px * var(--board-control-scale)) solid var(--muted);
+  width: calc(6px * var(--board-control-scale));
+  height: calc(6px * var(--board-control-scale));
   border-radius: calc(2px * var(--board-control-scale));
-  background: var(--surface);
+  background: var(--muted);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
 .board-note-resize:hover::after,
 .board-note-resize:focus-visible::after {
-  border-color: var(--primary);
   background: var(--primary);
+}
+
+.board-card .board-note-resize:is(.board-note-resize-n, .board-note-resize-s, .board-note-resize-e, .board-note-resize-w):not(:focus-visible)::after {
+  content: none;
 }
 
 .board-surface > .board-drawing .board-drawing-tools {
@@ -812,12 +763,13 @@
   color: var(--muted);
 }
 
-.board-surface > .board-drawing .board-drawing-tools button:hover,
-.board-surface
-  > .board-drawing
-  .board-drawing-tools
-  button[aria-pressed="true"] {
+.board-surface > .board-drawing .board-drawing-tools button:hover {
   background: var(--surface-hover);
+  color: var(--primary);
+}
+
+.board-surface > .board-drawing .board-drawing-tools button[aria-pressed="true"] {
+  background: var(--surface-active);
   color: var(--primary);
 }
 
@@ -840,7 +792,7 @@
 }
 
 .board-floating-panel .board-title-touch,
-.board-note-actions .board-touch-move {
+.board-placement-actions .board-touch-move {
   display: none;
 }
 
@@ -912,25 +864,18 @@
     width: min(28%, 7rem);
   }
 
-  .board-note-actions {
+  .board-placement-actions {
     bottom: calc(100% + 6px * var(--board-control-scale));
   }
 
-  .board-note-actions button {
+  .board-placement-actions button {
     width: 44px;
     height: 44px;
   }
 
-  .board-note-actions .board-touch-move {
+  .board-placement-actions .board-touch-move {
     display: inline-flex;
     cursor: grab;
-  }
-
-  .board-image-remove {
-    transform: scale(var(--board-control-scale));
-    transform-origin: top right;
-    width: 44px;
-    height: 44px;
   }
 
   .board-card .board-note-resize:not(.board-note-resize-se) {
@@ -946,8 +891,8 @@
   }
 
   .board-note-resize-se::after {
-    width: calc(16px * var(--board-control-scale));
-    height: calc(16px * var(--board-control-scale));
+    width: calc(10px * var(--board-control-scale));
+    height: calc(10px * var(--board-control-scale));
   }
 
   .board-note-search {

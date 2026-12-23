@@ -4,8 +4,7 @@ import { EditorContext } from "@tiptap/react";
 import { useAtom, useAtomValue } from "jotai";
 import { useEditHistoryShortcuts } from "../../hooks/use-edit-history-shortcuts";
 import { useNoteEditor } from "../../hooks/use-note-editor";
-import { useWriterMode } from "../../hooks/use-writer-mode";
-import { useFullscreen } from "../../hooks/use-fullscreen";
+import { useTranslation } from "../../hooks/use-translation";
 import { activePanelAtom, activeDocumentAtom, selectedBoardIdAtom } from "../../store/layout-atoms";
 import { BoardView } from "../board/BoardView";
 import { AppHeader } from "./AppHeader";
@@ -24,18 +23,16 @@ const subscribeToLayout = (notify: () => void) => {
 };
 
 export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
-  const editor = useNoteEditor();
+  const t = useTranslation();
+  const { editor, invalidContent } = useNoteEditor();
   useEditHistoryShortcuts();
   const editorContext = useMemo(() => ({ editor }), [editor]);
-  const writer = useWriterMode();
-  useFullscreen();
   const [activePanel, setActivePanel] = useAtom(activePanelAtom);
   const mobile = useSyncExternalStore(subscribeToLayout, isMobileLayout);
   const activeDocument = useAtomValue(activeDocumentAtom);
   const selectedBoardId = useAtomValue(selectedBoardIdAtom);
   const selectedNoteId = useAtomValue(selectedNoteIdAtom);
   const deletion = useDeleteItem();
-  const hidden = writer.active && !writer.visible;
 
   useEffect(() => {
     if (!mobile) return;
@@ -58,7 +55,7 @@ export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
 
   return (
     <EditorContext.Provider value={editorContext}>
-      <div className={`app-shell flex h-dvh flex-col overflow-hidden bg-background text-foreground${writer.active ? " is-writer-mode" : ""}`}
+      <div className="app-shell flex h-dvh flex-col overflow-hidden bg-background text-foreground"
         onKeyDownCapture={(event) => {
           if (event.defaultPrevented || event.nativeEvent.isComposing || event.repeat || event.key !== "Delete" || !event.ctrlKey || !event.shiftKey || event.metaKey || event.altKey) return;
           if (activeDocument !== "note" || !selectedNoteId || !(event.target instanceof Element)) return;
@@ -87,13 +84,12 @@ export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
         }}>
         {storageNotice}
         <div className="app-body flex min-h-0 flex-1">
-          <div className={`app-navigation${hidden ? " is-hidden" : ""}`} data-writer-chrome inert={hidden}>
+          <div className="app-navigation">
             <SidePanel />
           </div>
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col" inert={mobile && !!activePanel && !hidden}>
-            <div className={`app-header-chrome${hidden ? " is-hidden" : ""}`} data-writer-chrome inert={hidden}>
-              <AppHeader />
-            </div>
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col" inert={mobile && !!activePanel}>
+            <AppHeader />
+            {invalidContent && <p role="alert" className="px-4 py-2 text-sm">{t("Unsupported note content")}</p>}
             <div className="flex min-h-0 min-w-0 flex-1">
               {activeDocument === "board" ? <BoardView key={selectedBoardId} /> : <MainContent />}
             </div>

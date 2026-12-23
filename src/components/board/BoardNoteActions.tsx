@@ -19,7 +19,7 @@ export function BoardNoteActions({ available, editing, onMove, onOpen, onEdit, o
   const t = useTranslation();
 
   return (
-    <div className="board-note-actions" role="group" aria-label={t("Note controls")} onPointerDown={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}>
+    <div className="board-placement-actions" role="group" aria-label={t("Note controls")} onPointerDown={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}>
       <button type="button" className="board-touch-move" aria-label={t("Move")} onPointerDown={onMove}>
         <ActionIcon><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" /></ActionIcon>
       </button>
@@ -31,7 +31,6 @@ export function BoardNoteActions({ available, editing, onMove, onOpen, onEdit, o
           <ActionIcon>{editing ? <path d="m5 12 4 4L19 6" /> : <path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z" />}</ActionIcon>
         </button>
       </>}
-      <span className="board-note-action-divider" />
       <button type="button" className="board-note-remove" aria-label={t("Remove from board")} title={t("Remove from board")} onClick={onRemove}><TrashIcon /></button>
     </div>
   );

@@ -27,9 +27,9 @@ export function BoardNoteActions({ available, editing, onMove, onOpen, onEdit, o
         <button type="button" aria-label={t("Open note")} title={t("Open note")} onClick={onOpen}>
           <ActionIcon><path d="M14 3h7v7M21 3l-10 10M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5" /></ActionIcon>
         </button>
-        <button type="button" aria-label={t(editing ? "Done editing" : "Edit note")} title={t(editing ? "Done editing" : "Edit note")} aria-pressed={editing} onClick={onEdit}>
-          <ActionIcon>{editing ? <path d="m5 12 4 4L19 6" /> : <path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z" />}</ActionIcon>
-        </button>
+        {!editing && <button type="button" aria-label={t("Edit note")} title={t("Edit note")} onClick={onEdit}>
+          <ActionIcon><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z" /></ActionIcon>
+        </button>}
       </>}
       <button type="button" className="board-note-remove" aria-label={t("Remove from board")} title={t("Remove from board")} onClick={onRemove}><TrashIcon /></button>
     </div>

@@ -57,15 +57,34 @@ export const boardEditingNoteIdAtom = atom((get) => {
   return placement && "noteId" in placement ? placement.noteId : null;
 });
 
+const defaultPlacementWidth = 300;
+
+export const addChecklistAtom = atom(null, (get, set, center: { x: number; y: number }) => {
+  const board = get(boardAtom);
+  if (!board) return;
+  const placement = {
+    id: crypto.randomUUID(),
+    x: center.x - defaultPlacementWidth / 2,
+    y: center.y - 50,
+    width: defaultPlacementWidth,
+    height: 100,
+    autoHeight: true,
+    items: [{ id: crypto.randomUUID(), text: "", done: false }],
+  };
+  set(changeBoardContentAtom, { placements: [...board.placements, placement] });
+  set(selectedPlacementIdAtom, placement.id);
+  set(editingPlacementIdAtom, null);
+});
+
 export const addNotePlacementAtom = atom(null, (get, set, noteId: string, center: { x: number; y: number }) => {
   const board = get(boardAtom);
   if (!board || !get(notesAtom).some((note) => note.id === noteId)) return;
   const placement: NotePlacement = {
     id: crypto.randomUUID(),
     noteId,
-    x: center.x - 140,
+    x: center.x - defaultPlacementWidth / 2,
     y: center.y - 100,
-    width: 280,
+    width: defaultPlacementWidth,
     height: 200,
     autoHeight: true,
   };
@@ -112,7 +131,7 @@ export const createBoardNoteAtom = atom(null, (get, set, center: { x: number; y:
 export const addImagePlacementAtom = atom(null, (get, set, image: { imageId: string; alt: string; width: number; height: number }, center: { x: number; y: number }) => {
   const board = get(boardAtom);
   if (!board) return;
-  const scale = Math.min(1, 360 / image.width, 280 / image.height);
+  const scale = Math.min(1, defaultPlacementWidth / image.width, defaultPlacementWidth / image.height);
   const width = image.width * scale;
   const height = image.height * scale;
   const placement: ImagePlacement = {
@@ -135,7 +154,7 @@ export const updatePlacementAtom = atom(null, (get, set, placement: BoardPlaceme
   const previous = board.placements.find((item) => item.id === placement.id);
   if (!previous || Object.entries(placement).every(([key, value]) => previous[key as keyof BoardPlacement] === value)) return;
   const placements = board.placements.map((item) => item.id === placement.id ? placement : item);
-  const automaticHeight = "noteId" in placement && "noteId" in previous && placement.autoHeight && previous.autoHeight &&
+  const automaticHeight = "autoHeight" in placement && "autoHeight" in previous && placement.autoHeight && previous.autoHeight &&
     Object.entries(placement).every(([key, value]) => key === "height" || previous[key as keyof BoardPlacement] === value);
   if (automaticHeight) set(boardAtom, { ...board, placements });
   else set(changeBoardContentAtom, { placements });

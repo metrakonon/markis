@@ -3,6 +3,7 @@ import type { themes } from "./presets";
 export type ThemeId = keyof typeof themes;
 
 type ThemeColors = {
+  boardBackground: string;
   background: string;
   surface: string;
   surfaceHover: string;
@@ -14,8 +15,8 @@ type ThemeColors = {
 };
 
 type NoteAppearance = {
+  gloss: string;
   background: string;
-  radius: string;
   selectionBackground: string;
   selectionForeground: string;
   inkRed: string;

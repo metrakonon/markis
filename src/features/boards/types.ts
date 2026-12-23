@@ -12,9 +12,14 @@ type PlacementFrame = {
   height: number;
 };
 
-export type NotePlacement = PlacementFrame & { noteId: string; autoHeight: boolean };
-export type ImagePlacement = PlacementFrame & { imageId: string; alt: string };
-export type BoardPlacement = NotePlacement | ImagePlacement;
+export type NotePlacement = PlacementFrame & {
+  noteId: string;
+  autoHeight: boolean;
+};
+export type ChecklistItem = { id: string; text: string; done: boolean };
+export type ChecklistPlacement = PlacementFrame & { items: ChecklistItem[]; autoHeight: boolean };
+export type ImagePlacement = PlacementFrame & { imageId: string; alt: string; caption?: string; framed?: boolean };
+export type BoardPlacement = NotePlacement | ImagePlacement | ChecklistPlacement;
 
 export type DrawingPoint = { x: number; y: number };
 export type DrawingTool = "select" | "pen" | "eraser" | "rectangle" | "line";

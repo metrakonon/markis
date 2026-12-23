@@ -76,7 +76,7 @@ export function BoardMinimap({ placements, viewport, size, minimapArea, onNaviga
           y={placement.y * map.scale + map.y}
           width={Math.max(1, placement.width * map.scale)}
           height={Math.max(1, placement.height * map.scale)}
-          className={"noteId" in placement ? "minimap-note" : "minimap-image"}
+          className={"imageId" in placement ? "minimap-image" : "minimap-note"}
         />)}
         <rect x={area.x * map.scale + map.x} y={area.y * map.scale + map.y} width={area.width * map.scale} height={area.height * map.scale} className="minimap-viewport" />
       </svg>

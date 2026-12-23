@@ -88,7 +88,7 @@ export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
             <SidePanel />
           </div>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col" inert={mobile && !!activePanel}>
-            <AppHeader />
+            {activeDocument !== "board" && <AppHeader />}
             {invalidContent && <p role="alert" className="px-4 py-2 text-sm">{t("Unsupported note content")}</p>}
             <div className="flex min-h-0 min-w-0 flex-1">
               {activeDocument === "board" ? <BoardView key={selectedBoardId} /> : <MainContent />}

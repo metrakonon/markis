@@ -7,6 +7,7 @@ export const themes = {
     colorScheme: "dark",
     colors: {
       background: "#121212",
+      boardBackground: "#18181b",
       surface: "#232329",
       surfaceHover: "#2e2d39",
       surfaceActive: "#403e6a",
@@ -16,8 +17,8 @@ export const themes = {
       border: "#373641",
     },
     note: {
-      background: "linear-gradient(180deg, #29282e, #1d1c21 3.5rem, #151517 8rem)",
-      radius: "0.625rem",
+      background: "#29282b",
+      gloss: "radial-gradient(ellipse 85% 42% at 50% 0%, #414158, #272730)",
       selectionBackground: "var(--surface-active)",
       selectionForeground: "#f1efff",
       inkRed: "#ff8787",
@@ -32,6 +33,7 @@ export const themes = {
     colorScheme: "light",
     colors: {
       background: "#f7f7f9",
+      boardBackground: "#ecedef",
       surface: "#ffffff",
       surfaceHover: "#eeeeF3",
       surfaceActive: "var(--surface-hover)",
@@ -41,8 +43,8 @@ export const themes = {
       border: "#dfe2e9",
     },
     note: {
-      background: "var(--surface)",
-      radius: "0.625rem",
+      background: "#fcfaf6",
+      gloss: "radial-gradient(ellipse 85% 42% at 50% 0%, #fffdfa, #f2eee8)",
       selectionBackground: "#f3d489",
       selectionForeground: "#4b2d16",
       inkRed: "#b42338",

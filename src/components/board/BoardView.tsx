@@ -1,13 +1,15 @@
 import { useTranslation } from "../../hooks/use-translation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { pendingBoardNoteAtom, openBoardNoteAtom, boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removePlacementAtom } from "../../store/board-atoms";
+import { addChecklistAtom, pendingBoardNoteAtom, openBoardNoteAtom, boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removePlacementAtom } from "../../store/board-atoms";
 import { notesAtom, notesReadyAtom } from "../../store/note-atoms";
 import { boardPoint, DEFAULT_BOARD_ZOOM, isPlacementVisible, MAX_BOARD_ZOOM, MIN_BOARD_ZOOM, nextBoardZoom, zoomBoard } from "../../features/boards/board-utils";
 import { EXPLORER_DRAG_TYPE, NOTE_DRAG_TYPE } from "../../features/explorer/drag-data";
 import { useBoardWheel } from "../../hooks/use-board-wheel";
 import type { BoardViewport } from "../../features/boards/types";
 import { useBoardGesture } from "../../hooks/use-board-gesture";
+import { NoteStyleControls } from "../editor/NoteStyleControls";
+import { BoardChecklist } from "./BoardChecklist";
 import { BoardCard } from "./BoardCard";
 import { BoardNoteSearch } from "./BoardNoteSearch";
 import { ContextMenu } from "../ui/ContextMenu";
@@ -36,6 +38,7 @@ export function BoardView() {
   const notesReady = useAtomValue(notesReadyAtom);
   const openNote = useSetAtom(openBoardNoteAtom);
   const addPlacement = useSetAtom(addNotePlacementAtom);
+  const addChecklist = useSetAtom(addChecklistAtom);
   const createBoardNote = useSetAtom(createBoardNoteAtom);
   const updatePlacement = useSetAtom(updatePlacementAtom);
   const removePlacement = useSetAtom(removePlacementAtom);
@@ -103,7 +106,7 @@ export function BoardView() {
         aria-label={t("Board surface")}
         data-pattern={board.background?.pattern ?? "dots"}
         style={{
-          backgroundColor: board.background?.color ?? "var(--background)",
+          backgroundColor: board.background?.color ?? "var(--board-background)",
           backgroundPosition: `${viewport.x}px ${viewport.y}px`,
         }}
         {...gesture.handlers}
@@ -195,40 +198,37 @@ export function BoardView() {
           <button type="button" aria-label={t("Zoom out")} disabled={viewport.zoom <= MIN_BOARD_ZOOM} onClick={() => changeZoom(nextBoardZoom(viewport.zoom, "out"))}>−</button>
           <span>{Math.round(viewport.zoom * 100)}%</span>
           <button type="button" aria-label={t("Zoom in")} disabled={viewport.zoom >= MAX_BOARD_ZOOM} onClick={() => changeZoom(nextBoardZoom(viewport.zoom, "in"))}>+</button>
-          <button type="button" onClick={() => commitViewport({ x: 0, y: 0, zoom: DEFAULT_BOARD_ZOOM })} aria-label={t("Reset view")} title={t("Reset view (50%)")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7" /></svg></button>
+          <button type="button" onClick={() => commitViewport({ x: 0, y: 0, zoom: DEFAULT_BOARD_ZOOM })} aria-label={t("Reset view")} title={t("Reset view (100%)")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7" /></svg></button>
         </div>
-        {!board.placements.length && !board.strokes.length && <p className="board-empty">{t("Add a note or image.")}</p>}
+        {!board.placements.length && !board.strokes.length && <p className="board-empty">{t("Add a note, checklist or image.")}</p>}
         <div className="board-world" style={{ transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})` }}>
           {placements.filter((placement) => placement.id === selected || placement.id === editing || placement.id === gesture.preview.placement?.id || isPlacementVisible(placement, viewport, size)).map((placement) => {
             const select = () => {
               setSelected(placement.id);
               if (editing !== placement.id) setEditing(null);
             };
-            return "noteId" in placement ? <BoardCard
-            key={placement.id}
-            placement={placement}
-            note={notesById.get(placement.noteId)}
-            selected={selected === placement.id}
-            editing={editing === placement.id}
-            zoom={viewport.zoom}
-            measuring={gesture.preview.placement?.id !== placement.id}
-            onSelect={select}
-            onEdit={() => { setSelected(placement.id); setEditing(placement.id); }}
-            onDone={() => setEditing(null)}
-            onOpen={() => openNote(placement.id)}
-            onRemove={() => removePlacement(placement.id)}
-            onStart={gesture.start}
-            onChange={updatePlacement}
-          /> : <BoardImage
-            key={placement.id}
-            placement={placement}
-            selected={selected === placement.id}
-            zoom={viewport.zoom}
-            onSelect={select}
-            onRemove={() => removePlacement(placement.id)}
-            onStart={gesture.start}
-            onChange={updatePlacement}
-          />;
+            const shared = {
+              selected: selected === placement.id,
+              zoom: viewport.zoom,
+              onSelect: select,
+              onRemove: () => removePlacement(placement.id),
+              onStart: gesture.start,
+              onChange: updatePlacement,
+            };
+            if ("imageId" in placement) return <BoardImage key={placement.id} placement={placement} {...shared} />;
+            const measuring = gesture.preview.placement?.id !== placement.id;
+            if ("items" in placement) return <BoardChecklist key={placement.id} placement={placement} measuring={measuring} {...shared} />;
+            return <BoardCard
+              key={placement.id}
+              {...shared}
+              placement={placement}
+              note={notesById.get(placement.noteId)}
+              editing={editing === placement.id}
+              measuring={measuring}
+              onEdit={() => { setSelected(placement.id); setEditing(placement.id); }}
+              onDone={() => setEditing(null)}
+              onOpen={() => openNote(placement.id)}
+            />;
           })}
         </div>
         <BoardDrawing key={`drawing:${board.id}`} editingNote={Boolean(editing)} strokes={board.strokes} viewport={viewport} onActivate={() => { setSelected(null); setEditing(null); closeAddMenu(); closeNoteSearch(); }}>
@@ -256,6 +256,9 @@ export function BoardView() {
         </button>
           <span className="board-controls-divider" aria-hidden="true" />
         </BoardDrawing>
+        {editing && <div className="board-writing-dock" data-board-overlay onPointerDown={(event) => event.stopPropagation()}>
+          <NoteStyleControls />
+        </div>}
         <BoardMinimap placements={placements} viewport={viewport} size={size} minimapArea={board.minimapArea} onNavigate={commitViewport} />
       </div>
       {addMenu && <ContextMenu
@@ -264,6 +267,7 @@ export function BoardView() {
         onClose={closeAddMenu}
         items={[
           { label: "New note", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H5v18h14V8zM14 3v5h5M8 14h8M12 10v8" /></svg>, onClick: () => createBoardNote(addMenu.point) },
+          { label: "Checklist", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m2 6 3 3 5-6M12 7h10M2 14h6v6H2zM12 17h10" /></svg>, onClick: () => addChecklist(addMenu.point) },
           { label: "Existing note…", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>, onClick: () => setNoteSearch({ ...addMenu, compact: !addMenu.includeImage }) },
           ...(addMenu.includeImage && !imagePending ? [{ label: "Add image", onClick: () => openImagePicker(addMenu.point) }] : []),
         ]}

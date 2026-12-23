@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
-import type { NotePlacement } from "../features/boards/types";
+import type { ChecklistPlacement, NotePlacement } from "../features/boards/types";
 import { compactCardHeight } from "../features/boards/board-utils";
 
-export function useBoardCardHeight(placement: NotePlacement, editing: boolean, measuring: boolean, onChange: (placement: NotePlacement) => void, drawingExtent = 0) {
+export function useBoardCardHeight<T extends NotePlacement | ChecklistPlacement>(placement: T, editing: boolean, measuring: boolean, onChange: (placement: T) => void, drawingExtent = 0) {
   const card = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
 

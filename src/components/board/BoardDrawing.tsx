@@ -38,10 +38,10 @@ export function BoardDrawing({ editingNote, strokes, viewport, onActivate, child
         removeSelection();
       }
     }}>
-      {!editingNote && <BoardDrawingTools leadingControls={activeSelection ? <>{children}<button type="button" aria-label={t("Delete stroke")} onClick={removeSelection}><TrashIcon /></button></> : children} tool={tool} color={color} width={width} busy={drawing.busy} onToolChange={(value) => {
+      <BoardDrawingTools leadingControls={activeSelection ? <>{children}<button type="button" aria-label={t("Delete stroke")} onClick={removeSelection}><TrashIcon /></button></> : children} tool={tool} color={color} width={width} busy={drawing.busy} onToolChange={(value) => {
         drawing.cancel(); setTool(value); setSelected(null);
         if (value !== "select") onActivate();
-      }} onColorChange={setColor} onWidthChange={setWidth} />}
+      }} onColorChange={setColor} onWidthChange={setWidth} />
       <svg className={`board-drawing-layer${tool !== "select" ? " is-drawing" : ""}`} aria-label={t("Board drawings")} tabIndex={editingNote ? -1 : 0}
         data-board-overlay={drawing.busy ? "true" : undefined}
         onPointerDown={(event) => {

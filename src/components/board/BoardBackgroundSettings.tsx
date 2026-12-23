@@ -52,7 +52,7 @@ export function BoardBackgroundSettings() {
             <span style={{ backgroundColor: value }} aria-hidden="true" />
           </button>)}
         </div>
-        <ColorField key={board.id} label="Custom" value={background.color ?? theme.colors.background} onChange={(color) => update({ color })} />
+        <ColorField key={board.id} label="Custom" value={background.color ?? theme.colors.boardBackground} onChange={(color) => update({ color })} />
       </div>
       <div className="board-background-actions">
         <button type="button" disabled={background.color === null} onClick={() => update({ color: null })}>{t("Use theme")}</button>

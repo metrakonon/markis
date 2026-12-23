@@ -1,9 +1,9 @@
 import type { BoardViewport, BoardPlacement, MinimapArea } from "./types";
 
-export const DEFAULT_BOARD_ZOOM = 0.5;
+export const DEFAULT_BOARD_ZOOM = 1;
 export const MIN_BOARD_ZOOM = 0.15;
 export const MAX_BOARD_ZOOM = 2;
-const BOARD_ZOOM_STEPS = [MIN_BOARD_ZOOM, 0.2, 0.25, 0.35, DEFAULT_BOARD_ZOOM, 0.75, 1, 1.5, MAX_BOARD_ZOOM];
+const BOARD_ZOOM_STEPS = [MIN_BOARD_ZOOM, 0.2, 0.25, 0.35, 0.5, 0.75, DEFAULT_BOARD_ZOOM, 1.5, MAX_BOARD_ZOOM];
 
 export function nextBoardZoom(zoom: number, direction: "in" | "out"): number {
   return direction === "in"

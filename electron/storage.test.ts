@@ -22,7 +22,11 @@ function setup(t: TestContext) {
 test("projects isolate documents, images and workspace while sharing appearance", t => {
   const { personal, root, preferences, projects } = setup(t);
   const notes = [{ id: "one", richContent: { type: "doc", content: [] } }];
-  const boards = [{ id: "board", placements: [{ noteId: "one" }] }];
+  const boards = [{ id: "board", placements: [
+    { noteId: "one" },
+    { imageId: "photo", caption: "Dusk", framed: true },
+    { items: [{ id: "item", text: "Check tide table", done: true }] },
+  ] }];
   personal.save("notes", notes);
   personal.save("boards", boards);
   personal.saveSettings({ workspace: { note: "one" }, "markis-theme": "light" });

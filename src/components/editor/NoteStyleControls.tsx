@@ -193,7 +193,7 @@ export function NoteStyleControls() {
         </FormattingButton>
 
       </div>
-      <div role="group" aria-label={t("Text color")} className="flex max-w-full flex-wrap justify-center">
+      <div role="group" aria-label={t("Text color")} className="note-color-options flex max-w-full flex-wrap justify-center">
         {textColors.map(({ label, value }) => (
           <button
             key={label}

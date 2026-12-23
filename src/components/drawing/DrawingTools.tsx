@@ -1,5 +1,5 @@
 import { useTranslation } from "../../hooks/use-translation";
-import { useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { DrawingTool } from "../../features/boards/types";
 import { DrawingToolIcon } from "./DrawingToolIcon";
 import { drawingShortcuts, useDrawingShortcuts } from "../../hooks/use-drawing-shortcuts";
@@ -41,13 +41,12 @@ const colors = [
 
 export function DrawingTools({ leadingControls, trailingControls, history, tool, color, width, busy, onToolChange, onColorChange, onWidthChange }: Props) {
   const t = useTranslation();
-  const toolbar = useRef<HTMLDivElement>(null);
-  useDrawingShortcuts(toolbar, onToolChange);
+  useDrawingShortcuts(onToolChange);
   const showStyle = tool === "pen" || tool === "rectangle" || tool === "line";
 
   return (
     <>
-      <div ref={toolbar} className="board-drawing-tools" data-board-overlay role="group" aria-label={t("Drawing tools")} onPointerDown={(event) => event.stopPropagation()}>
+      <div className="board-drawing-tools" data-board-overlay role="group" aria-label={t("Drawing tools")} onPointerDown={(event) => event.stopPropagation()}>
         {leadingControls}
         {tools.map((item) => <button key={item.value} type="button" aria-label={t(item.label)} aria-keyshortcuts={drawingShortcuts[item.value]} title={`${t(item.label)} (${drawingShortcuts[item.value].toUpperCase()})${"hint" in item ? ` · ${t(item.hint)}` : ""}`} aria-pressed={tool === item.value} onClick={() => onToolChange(item.value)}>
           <DrawingToolIcon tool={item.value} />

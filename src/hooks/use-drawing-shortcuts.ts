@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import type { RefObject } from "react";
 import type { DrawingTool } from "../features/boards/types";
 
 export const drawingShortcuts = {
@@ -10,16 +9,19 @@ export const drawingShortcuts = {
   line: "l",
 } satisfies Record<DrawingTool, string>;
 
-export function useDrawingShortcuts(toolbar: RefObject<HTMLDivElement | null>, onToolChange: (tool: DrawingTool) => void) {
+export function useDrawingShortcuts(onToolChange: (tool: DrawingTool) => void) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       if (!(event.target instanceof Element)) return;
-      if (event.target.closest("input, textarea, select, [contenteditable], [role=dialog], [role=alertdialog], [role=menu]")) return;
-      if (document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]')) return;
-      const board = toolbar.current?.closest(".board-view");
-      if (!board?.contains(event.target) || event.target.closest(".board-card.is-editing")) return;
-      const tool = event.key === "Escape" ? "select" : (Object.keys(drawingShortcuts) as DrawingTool[]).find((tool) => drawingShortcuts[tool] === event.key.toLowerCase());
+      if (event.target.closest("input, textarea, select, [contenteditable=true], [role=textbox], .board-card.is-editing")) return;
+      if (document.querySelector('dialog[open], :popover-open, [role="dialog"]:not(dialog, [popover], [hidden]), [role="alertdialog"]:not(dialog, [popover], [hidden]), [role="menu"]:not([popover], [hidden])')) return;
+
+      const key = event.key.toLowerCase();
+      const shortcut = /^[a-z]$/.test(key) ? key : event.code?.replace(/^Key/, "").toLowerCase();
+      const tool = key === "escape" && event.target.closest(".board-view")
+        ? "select"
+        : (Object.keys(drawingShortcuts) as DrawingTool[]).find((tool) => drawingShortcuts[tool] === shortcut);
       if (!tool) return;
       event.preventDefault();
       onToolChange(tool);
@@ -27,5 +29,5 @@ export function useDrawingShortcuts(toolbar: RefObject<HTMLDivElement | null>, o
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [toolbar, onToolChange]);
+  }, [onToolChange]);
 }

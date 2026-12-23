@@ -3,16 +3,10 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { boardAtom } from "../../store/board-state-atoms";
 import { changeBoardContentAtom } from "../../store/board-history-atoms";
 import { resolvedThemeAtom } from "../../store/theme-atoms";
-import type { BoardBackground } from "../../features/boards/types";
 import { ColorField } from "../appearance/ColorField";
 
-const patterns = [
-  { value: "none", label: "None" },
-  { value: "dots", label: "Dots" },
-  { value: "grid", label: "Grid" },
-] as const;
-
 const colors = [
+  { label: "Default", value: null },
   { label: "Charcoal", value: "#22252b" },
   { label: "Plum", value: "#4a3544" },
   { label: "Cream", value: "#f3eedf" },
@@ -27,36 +21,23 @@ export function BoardBackgroundSettings() {
   const theme = useAtomValue(resolvedThemeAtom);
   if (!board) return null;
 
-  const background = board.background ?? { pattern: "dots", color: null };
-  const update = (changes: Partial<BoardBackground>) => {
-    if (Object.entries(changes).every(([key, value]) => background[key as keyof BoardBackground] === value)) return;
-    changeBoard({ background: { ...background, ...changes } }, board.id);
+  const selectedColor = board.background?.color?.toLowerCase() ?? null;
+  const selectColor = (color: string | null) => {
+    if (selectedColor === color) return;
+    changeBoard({ background: color === null ? undefined : { color } }, board.id);
   };
 
   return (
     <section aria-label={t("Board background")} className="board-background-settings">
       <h2 className="text-xs font-semibold text-foreground">{t("Board background")}</h2>
       <div>
-        <h3 className="mb-2 text-xs text-muted">{t("Pattern")}</h3>
-        <div className="board-background-patterns" role="group" data-background-patterns aria-label={t("Background pattern")}>
-          {patterns.map(({ value, label }) => <button key={value} type="button" aria-pressed={background.pattern === value} onClick={() => update({ pattern: value })}>
-            <span className="board-background-preview" data-pattern={value} aria-hidden="true" />
-            {t(label)}
-          </button>)}
-        </div>
-      </div>
-      <div>
         <h3 className="mb-2 text-xs text-muted">{t("Colour")}</h3>
         <div className="board-background-presets" role="group" aria-label={t("Background colour presets")}>
-          {colors.map(({ label, value }) => <button key={value} type="button" aria-label={t(label)} title={t(label)} aria-pressed={background.color?.toLowerCase() === value} onClick={() => update({ color: value })}>
-            <span style={{ backgroundColor: value }} aria-hidden="true" />
+          {colors.map(({ label, value }) => <button key={label} type="button" aria-label={t(label)} title={t(label)} aria-pressed={selectedColor === value} onClick={() => selectColor(value)}>
+            <span style={{ backgroundColor: value ?? theme.colors.background }} aria-hidden="true" />
           </button>)}
         </div>
-        <ColorField key={board.id} label="Custom" value={background.color ?? theme.colors.boardBackground} onChange={(color) => update({ color })} />
-      </div>
-      <div className="board-background-actions">
-        <button type="button" disabled={background.color === null} onClick={() => update({ color: null })}>{t("Use theme")}</button>
-        <button type="button" disabled={background.pattern === "dots" && background.color === null} onClick={() => changeBoard({ background: undefined }, board.id)}>{t("Reset")}</button>
+        <ColorField key={board.id} label="Custom" value={selectedColor ?? theme.colors.background} onChange={selectColor} />
       </div>
     </section>
   );

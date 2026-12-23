@@ -104,11 +104,7 @@ export function BoardView() {
         className={`board-surface${dragOver ? " is-drop-target" : ""}${gesture.panning ? " is-panning" : ""}`}
         tabIndex={0}
         aria-label={t("Board surface")}
-        data-pattern={board.background?.pattern ?? "dots"}
-        style={{
-          backgroundColor: board.background?.color ?? "var(--board-background)",
-          backgroundPosition: `${viewport.x}px ${viewport.y}px`,
-        }}
+        style={{ backgroundColor: board.background?.color ?? "var(--background)" }}
         {...gesture.handlers}
         onPointerDownCapture={(event) => {
           if (event.target instanceof Element && event.target.closest("[data-board-overlay]")) return;

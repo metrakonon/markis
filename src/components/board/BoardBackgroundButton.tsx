@@ -19,7 +19,9 @@ export function BoardBackgroundButton() {
       left: Math.max(8, Math.min(anchor.left, window.innerWidth - bounds.width - 8)),
       top: Math.max(8, Math.min(anchor.bottom + 8, window.innerHeight - bounds.height - 8)),
     });
-    panel.current.querySelector<HTMLButtonElement>('[data-background-patterns] button[aria-pressed="true"]')?.focus();
+    const swatch = panel.current.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')
+      ?? panel.current.querySelector<HTMLButtonElement>("button");
+    swatch?.focus();
   }, [open]);
 
   useEffect(() => {

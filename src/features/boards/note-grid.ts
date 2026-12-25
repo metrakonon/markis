@@ -6,7 +6,7 @@ import { compactCardHeight } from "./board-utils";
 import type { DrawingPoint } from "./types";
 
 const CARD_PADDING = 42;
-const BOARD_TEXT_SCALE = 16 / 30;
+const BOARD_TEXT_SCALE = 16 / Number.parseFloat(DEFAULT_WRITING_SIZE);
 
 function largestFontSize(node: JSONContent): number {
   const sizes = (node.marks ?? []).map((mark) => Number.parseFloat(mark.attrs?.fontSize)).filter(Number.isFinite);

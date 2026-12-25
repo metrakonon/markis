@@ -53,7 +53,7 @@
                     "attrs": {
                       "color": "var(--note-ink-green)",
                       "fontFamily": null,
-                      "fontSize": "30px"
+                      "fontSize": "23px"
                     }
                   }
                 ]
@@ -136,7 +136,7 @@
                     "attrs": {
                       "color": "var(--note-ink-amber)",
                       "fontFamily": null,
-                      "fontSize": "30px"
+                      "fontSize": "23px"
                     }
                   }
                 ]
@@ -200,7 +200,7 @@
                     "attrs": {
                       "color": "var(--note-ink-amber)",
                       "fontFamily": null,
-                      "fontSize": "30px"
+                      "fontSize": "23px"
                     }
                   }
                 ]
@@ -242,7 +242,7 @@
                             "attrs": {
                               "color": "var(--note-ink-amber)",
                               "fontFamily": null,
-                              "fontSize": "30px"
+                              "fontSize": "23px"
                             }
                           }
                         ]
@@ -373,7 +373,7 @@
                             "attrs": {
                               "color": "var(--note-ink-green)",
                               "fontFamily": null,
-                              "fontSize": "30px"
+                              "fontSize": "23px"
                             }
                           }
                         ]
@@ -449,7 +449,7 @@
                     "attrs": {
                       "color": "var(--note-ink-amber)",
                       "fontFamily": null,
-                      "fontSize": "30px"
+                      "fontSize": "23px"
                     }
                   }
                 ]
@@ -490,7 +490,7 @@
                     "attrs": {
                       "color": null,
                       "fontFamily": null,
-                      "fontSize": "26px"
+                      "fontSize": "20px"
                     }
                   }
                 ]
@@ -531,7 +531,7 @@
                     "attrs": {
                       "color": null,
                       "fontFamily": null,
-                      "fontSize": "26px"
+                      "fontSize": "20px"
                     }
                   }
                 ]
@@ -572,7 +572,7 @@
                     "attrs": {
                       "color": null,
                       "fontFamily": null,
-                      "fontSize": "26px"
+                      "fontSize": "20px"
                     }
                   }
                 ]
@@ -613,7 +613,7 @@
                     "attrs": {
                       "color": null,
                       "fontFamily": null,
-                      "fontSize": "26px"
+                      "fontSize": "20px"
                     }
                   }
                 ]
@@ -695,7 +695,7 @@
           "x": 0,
           "y": 932,
           "width": 500,
-          "height": 294,
+          "height": 306,
           "noteId": "f3f39257-efa2-4433-a339-44872ca6cd91",
           "autoHeight": true
         },

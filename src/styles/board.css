@@ -605,7 +605,7 @@ input.board-label {
 }
 
 .board-card-content .markis-editor {
-  zoom: calc(16 / 30);
+  zoom: calc(16 / 23);
   line-height: 1.5;
   min-height: 1.5em;
 }

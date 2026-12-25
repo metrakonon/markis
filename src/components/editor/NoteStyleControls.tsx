@@ -6,19 +6,19 @@ import { useAtom } from "jotai";
 import { useCurrentEditor, useEditorState } from "@tiptap/react";
 import { lastCustomWritingColorAtom, writingStyleAtom } from "../../store/writing-style-atoms";
 import { ColorSwatches } from "../appearance/ColorSwatches";
-import { DEFAULT_WRITING_FONT, DEFAULT_WRITING_SIZE } from "../../features/notes/writing-style";
+import { CODE_FONT, DEFAULT_WRITING_FONT, HANDWRITTEN_FONT, restyleSelection, sizeStep, withFont, withSizeStep } from "../../features/notes/writing-style";
 
 const fonts = [
-  { family: "Caveat", label: "Handwritten", icon: "m4 20 2-8 7-7 6 6-7 7-8 2Zm0 0 5.5-5.5m3.5-9.5 2-2 6 6-2 2M12 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" },
+  { family: HANDWRITTEN_FONT, label: "Handwritten", icon: "m4 20 2-8 7-7 6 6-7 7-8 2Zm0 0 5.5-5.5m3.5-9.5 2-2 6 6-2 2M12 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" },
   { family: DEFAULT_WRITING_FONT, label: "Normal", icon: "m5 19 7-14 7 14M8 14h8" },
-  { family: '"Comic Shanns", monospace', label: "Code", icon: "m8 7-5 5 5 5m8-10 5 5-5 5m-2-12-4 14" },
+  { family: CODE_FONT, label: "Code", icon: "m8 7-5 5 5 5m8-10 5 5-5 5m-2-12-4 14" },
 ];
 
 const sizes = [
-  { label: "S", name: "Small", value: "26px" },
-  { label: "M", name: "Medium", value: DEFAULT_WRITING_SIZE },
-  { label: "L", name: "Large", value: "34px" },
-  { label: "XL", name: "Extra large", value: "48px" },
+  { label: "S", name: "Small" },
+  { label: "M", name: "Medium" },
+  { label: "L", name: "Large" },
+  { label: "XL", name: "Extra large" },
 ];
 
 const textColors: { label: string; value: string | null }[] = [
@@ -111,17 +111,17 @@ export function NoteStyleControls() {
   };
 
   const applyFont = (family: string) => {
-    setWritingStyle((style) => ({ ...style, fontFamily: family }));
-    editor.commands.setFontFamily(family);
+    setWritingStyle((style) => ({ ...style, ...withFont(style, family) }));
+    restyleSelection(editor, (style) => withFont(style, family));
   };
 
-  const applySize = (value: string) => {
-    setWritingStyle((style) => ({ ...style, fontSize: value }));
-    editor.commands.setFontSize(value);
+  const applySize = (step: number) => {
+    setWritingStyle((style) => ({ ...style, ...withSizeStep(style, step) }));
+    restyleSelection(editor, (style) => withSizeStep(style, step));
   };
 
   const selectedFont = fonts.find((font) => font.family === (writingStyle.fontFamily ?? DEFAULT_WRITING_FONT)) ?? fonts[1];
-  const selectedSize = sizes.find((size) => size.value === writingStyle.fontSize) ?? sizes[1];
+  const selectedSize = sizes[sizeStep(writingStyle)];
   const colorOptions = {
     presets: textColors,
     value: writingStyle.color,
@@ -144,8 +144,8 @@ export function NoteStyleControls() {
           </button>)}
         </ToolbarMenu>
         <ToolbarMenu label="Size" icon={<span aria-hidden="true" className="text-xs font-medium">{selectedSize.label}</span>}>
-          {(close) => sizes.map((size) => <button key={size.value} type="button" className="popup-row" aria-pressed={size === selectedSize}
-            onClick={() => { applySize(size.value); close(); }}>
+          {(close) => sizes.map((size, step) => <button key={size.label} type="button" className="popup-row" aria-pressed={size === selectedSize}
+            onClick={() => { applySize(step); close(); }}>
             <span aria-hidden="true" className="w-5 text-center font-medium">{size.label}</span>
             <span>{t(size.name)}</span>
           </button>)}
@@ -158,7 +158,7 @@ export function NoteStyleControls() {
         </div>
         {divider}
         <div role="group" aria-label={t("Size")}>
-          {sizes.map((size) => <FormattingButton key={size.value} label={size.name} active={writingStyle.fontSize === size.value} onClick={() => applySize(size.value)}>
+          {sizes.map((size, step) => <FormattingButton key={size.label} label={size.name} active={size === selectedSize} onClick={() => applySize(step)}>
             <span aria-hidden="true" className="text-xs font-medium">{size.label}</span>
           </FormattingButton>)}
         </div>

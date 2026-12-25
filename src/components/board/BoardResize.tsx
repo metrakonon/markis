@@ -1,22 +1,22 @@
 import type { PointerEvent } from "react";
-import type { ChecklistPlacement, NotePlacement } from "../../features/boards/types";
+import type { BoardPlacement } from "../../features/boards/types";
 import { changePlacement, type ResizeDirection } from "../../features/boards/board-utils";
 import { useTranslation } from "../../hooks/use-translation";
 
-export function BoardResize<T extends NotePlacement | ChecklistPlacement>({ placement, onStart, onChange }: {
+export function BoardResize<T extends BoardPlacement>({ placement, onStart, onChange }: {
   placement: T;
   onStart: (event: PointerEvent<HTMLElement>, placement: T, resize: ResizeDirection) => void;
   onChange: (placement: T) => void;
 }) {
   return <BoardResizeHandles
-    label={"items" in placement ? "Resize checklist {direction}" : "Resize note {direction}"}
+    label={"items" in placement ? "Resize checklist {direction}" : "imageId" in placement ? "Resize image {direction}" : "Resize note {direction}"}
     onStart={(event, direction) => onStart(event, placement, direction)}
     onStep={(direction, dx, dy) => onChange(changePlacement(placement, dx, dy, 1, direction))}
   />;
 }
 
 export function BoardResizeHandles({ label, onStart, onStep }: {
-  label: "Resize checklist {direction}" | "Resize note {direction}" | "Resize group {direction}";
+  label: "Resize checklist {direction}" | "Resize note {direction}" | "Resize image {direction}" | "Resize group {direction}";
   onStart: (event: PointerEvent<HTMLElement>, direction: ResizeDirection) => void;
   onStep: (direction: ResizeDirection, dx: number, dy: number) => void;
 }) {

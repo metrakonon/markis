@@ -24,7 +24,7 @@ test("projects isolate documents, images and workspace while sharing appearance"
   const notes = [{ id: "one", richContent: { type: "doc", content: [] } }];
   const boards = [{ id: "board", placements: [
     { noteId: "one" },
-    { imageId: "photo", caption: "Dusk", framed: true },
+    { imageId: "photo", title: "Dusk" },
     { items: [{ id: "item", text: "Check tide table", done: true }] },
   ] }];
   personal.save("notes", notes);

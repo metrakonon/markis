@@ -2,13 +2,18 @@ import { useTranslation } from "../../hooks/use-translation";
 import type { ComponentProps } from "react";
 import { useEditHistory } from "../../hooks/use-edit-history";
 import { DrawingTools } from "../drawing/DrawingTools";
-import { BoardBackgroundButton } from "./BoardBackgroundButton";
+import { useAtomValue, useSetAtom } from "jotai";
+import { boardAtom } from "../../store/board-state-atoms";
+import { changeBoardContentAtom } from "../../store/board-history-atoms";
+import { BackgroundColorButton } from "../appearance/BackgroundColorButton";
 
 type Props = Omit<ComponentProps<typeof DrawingTools>, "history" | "panControl"> & { onPan: () => void };
 
 export function BoardDrawingTools({ onPan, ...props }: Props) {
   const t = useTranslation();
   const history = useEditHistory();
+  const board = useAtomValue(boardAtom);
+  const changeBoard = useSetAtom(changeBoardContentAtom);
   return <DrawingTools {...props} panControl={
     <button type="button" aria-label={t("Pan")} title={t("Pan (hold Space)")} aria-pressed={props.panning} onClick={onPan}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
@@ -17,7 +22,11 @@ export function BoardDrawingTools({ onPan, ...props }: Props) {
     </button>
   } trailingControls={<>
     <span className="board-controls-divider" aria-hidden="true" />
-    <BoardBackgroundButton />
+    <BackgroundColorButton
+      value={board?.background?.color}
+      onChange={(color) => { if (color !== board?.background?.color) changeBoard({ background: { color } }); }}
+      onReset={() => changeBoard({ background: undefined })}
+    />
     <span className="board-controls-divider" aria-hidden="true" />
   </>} history={history} />;
 }

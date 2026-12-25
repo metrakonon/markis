@@ -14,10 +14,11 @@ type PlacementFrame = {
 export type NotePlacement = PlacementFrame & {
   noteId: string;
   autoHeight: boolean;
+  color?: string;
 };
 export type ChecklistItem = { id: string; text: string; done: boolean };
-export type ChecklistPlacement = PlacementFrame & { items: ChecklistItem[]; autoHeight: boolean };
-export type ImagePlacement = PlacementFrame & { imageId: string; alt: string; caption?: string; framed?: boolean };
+export type ChecklistPlacement = PlacementFrame & { items: ChecklistItem[]; autoHeight: boolean; title?: string; color?: string };
+export type ImagePlacement = PlacementFrame & { imageId: string; title: string };
 export type BoardPlacement = NotePlacement | ImagePlacement | ChecklistPlacement;
 
 export type DrawingPoint = { x: number; y: number };
@@ -31,7 +32,7 @@ export type BoardStroke = {
 };
 
 export type GroupMargins = Record<"top" | "right" | "bottom" | "left", number>;
-export type BoardGroup = { id: string; name: string; color: string; members: string[]; margins?: GroupMargins };
+export type BoardGroup = { id: string; title: string; color: string; members: string[]; margins?: GroupMargins };
 export type ConnectionSide = "top" | "right" | "bottom" | "left";
 export type BoardConnection = { id: string; from: string; to: string; fromSide?: ConnectionSide; toSide?: ConnectionSide };
 

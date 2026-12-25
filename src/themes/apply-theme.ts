@@ -1,25 +1,38 @@
+import type { CSSProperties } from "react";
+import { themes } from "./presets";
 import type { Theme } from "./types";
 
-function applyVariables(
-  root: HTMLElement,
-  values: Record<string, string>,
-  prefix = "",
-) {
-  for (const [key, value] of Object.entries(values)) {
-    const property = key.replace(
-      /[A-Z]/g,
-      (letter) => `-${letter.toLowerCase()}`,
-    );
+function cssVariables(values: Record<string, string>, prefix = "") {
+  return Object.fromEntries(Object.entries(values).map(([key, value]) => [
+    `--${prefix}${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`,
+    value,
+  ]));
+}
 
-    root.style.setProperty(`--${prefix}${property}`, value);
-  }
+function themeVariables(theme: Theme) {
+  return { ...cssVariables(theme.colors), ...cssVariables(theme.note, "note-") };
+}
+
+function luminance(color: string) {
+  const [red, green, blue] = [1, 3, 5].map((index) => {
+    const channel = parseInt(color.slice(index, index + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return red * 0.2126 + green * 0.7152 + blue * 0.0722;
+}
+
+export function contrastingThemeStyle(background: string): CSSProperties {
+  const equalContrastLuminance = 0.19;
+  const theme = luminance(background) > equalContrastLuminance ? themes.light : themes.dark;
+  return { ...themeVariables(theme), colorScheme: theme.colorScheme } as CSSProperties;
 }
 
 export function applyTheme(theme: Theme) {
   const root = document.documentElement;
 
-  applyVariables(root, theme.colors);
-  applyVariables(root, theme.note, "note-");
+  for (const [property, value] of Object.entries(themeVariables(theme))) {
+    root.style.setProperty(property, value);
+  }
 
   root.dataset.theme = theme.id;
   root.style.colorScheme = theme.colorScheme;

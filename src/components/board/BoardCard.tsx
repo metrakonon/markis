@@ -1,14 +1,18 @@
 import { useTranslation } from "../../hooks/use-translation";
 import { useRef, type ReactNode, type CSSProperties, type PointerEvent } from "react";
 import { useCurrentEditor } from "@tiptap/react";
+import { useSetAtom } from "jotai";
+import { updateNoteAtom } from "../../store/note-atoms";
 import type { Note } from "../../features/notes/types";
 import type { NotePlacement } from "../../features/boards/types";
 import { BoardNoteEditor, BoardNotePreview } from "./BoardNoteContent";
 import { useBoardCardHeight } from "../../hooks/use-board-card-height";
 import { BoardResize } from "./BoardResize";
 import type { ResizeDirection } from "../../features/boards/board-utils";
-import { NoteTitle } from "../editor/NoteTitle";
+import { useBoardRename } from "../../hooks/use-board-rename";
+import { BoardHeading } from "./BoardHeading";
 import { BoardNoteActions } from "./BoardNoteActions";
+import { contrastingThemeStyle } from "../../themes/apply-theme";
 
 type BoardCardProps = {
   placement: NotePlacement;
@@ -23,13 +27,15 @@ type BoardCardProps = {
   onSelect: () => void;
   onOpen: () => void;
   onRemove: () => void;
-  onStart: (event: PointerEvent<HTMLElement>, placement: NotePlacement, resize?: boolean | ResizeDirection) => void;
+  onStart: (event: PointerEvent<HTMLElement>, placement: NotePlacement, resize?: ResizeDirection) => void;
   onChange: (placement: NotePlacement) => void;
 };
 
 export function BoardCard({ connectionHandles, placement, note, selected, highlighted, editing, measuring, zoom, onEdit, onSelect, onOpen, onRemove, onStart, onChange }: BoardCardProps) {
   const t = useTranslation();
   const { editor } = useCurrentEditor();
+  const updateNote = useSetAtom(updateNoteAtom);
+  const rename = useBoardRename();
   const bodyClick = useRef<{ x: number; y: number } | null>(null);
   const { card, content } = useBoardCardHeight(placement, editing, measuring, onChange);
   return (
@@ -37,7 +43,7 @@ export function BoardCard({ connectionHandles, placement, note, selected, highli
       data-board-placement={placement.id}
       ref={card}
       className={`board-card${highlighted ? " is-highlighted" : ""}${selected ? " is-selected" : ""}${editing ? " is-editing" : ""}`}
-      style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, "--board-control-scale": 1 / zoom } as CSSProperties}
+      style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, background: placement.color, "--board-control-scale": 1 / zoom } as CSSProperties}
       tabIndex={0}
       aria-label={note?.title || t(note ? "Untitled" : "Note unavailable")}
       onFocus={onSelect}
@@ -50,17 +56,21 @@ export function BoardCard({ connectionHandles, placement, note, selected, highli
         }
       }}
       onDoubleClick={(event) => {
-        if (!note || editing || (event.target instanceof Element && event.target.closest("button"))) return;
-        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        if (!note || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        if (rename.startFromLabel(event)) return;
+        if (editing || (event.target instanceof Element && event.target.closest("button"))) return;
         event.preventDefault();
         event.stopPropagation();
-        onOpen();
+        onEdit();
       }}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) return;
         if (event.key === "Enter" && note) {
           event.preventDefault();
           onEdit();
+        } else if (event.key === "F2" && note) {
+          event.preventDefault();
+          rename.start();
         } else if (event.key === "Delete" || event.key === "Backspace") {
           event.preventDefault();
           onRemove();
@@ -74,21 +84,30 @@ export function BoardCard({ connectionHandles, placement, note, selected, highli
         }
       }}
     >
-      <div className="board-card-heading" data-board-overlay
-        onPointerDown={(event) => event.stopPropagation()}
-        onDoubleClick={(event) => event.stopPropagation()}>
-        {note ? <NoteTitle note={note} canvas /> : t("Note unavailable")}
-        {selected && <BoardNoteActions
+      <BoardHeading
+        title={note?.title ?? ""}
+        label={t("Title")}
+        placeholder={t(note ? "Untitled Note" : "Note unavailable")}
+        controlsLabel={t("Note controls")}
+        selected={selected}
+        renaming={rename.renaming}
+        onRename={(title) => { if (note) updateNote(note.id, { title }); }}
+        onRenameEnd={rename.end}
+      >
+        <BoardNoteActions
           available={!!note}
           editing={editing}
+          color={placement.color}
+          onColorChange={(color) => onChange({ ...placement, color })}
           onMove={(event) => onStart(event, placement)}
           onOpen={onOpen}
           onEdit={onEdit}
           onRemove={onRemove}
-        />}
-      </div>
+        />
+      </BoardHeading>
       <div
         className="board-card-content"
+        style={placement.color ? contrastingThemeStyle(placement.color) : undefined}
         data-board-editor={editing ? "true" : undefined}
         onPointerDown={(event) => {
           bodyClick.current = null;

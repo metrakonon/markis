@@ -135,7 +135,7 @@ export const createBoardNoteAtom = atom(null, (get, set, center: { x: number; y:
   if (placementId) set(editingPlacementIdAtom, placementId);
 });
 
-export const addImagePlacementAtom = atom(null, (get, set, image: { imageId: string; alt: string; width: number; height: number }, center: { x: number; y: number }, source?: ConnectionSource) => {
+export const addImagePlacementAtom = atom(null, (get, set, image: { imageId: string; title: string; width: number; height: number }, center: { x: number; y: number }, source?: ConnectionSource) => {
   const board = get(boardAtom);
   if (!board || (source && !board.placements.some((item) => item.id === source.from))) return;
   const scale = Math.min(1, defaultPlacementWidth / image.width, defaultPlacementWidth / image.height);
@@ -144,7 +144,7 @@ export const addImagePlacementAtom = atom(null, (get, set, image: { imageId: str
   const placement: ImagePlacement = {
     id: crypto.randomUUID(),
     imageId: image.imageId,
-    alt: image.alt,
+    title: image.title,
     x: center.x - width / 2,
     y: center.y - height / 2,
     width,

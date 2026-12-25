@@ -53,7 +53,7 @@ export function useBoardImagePicker() {
           failureMessage = "Could not save image.";
           const imageId = await saveImage(file);
           if (!isCurrent()) return;
-          addImage({ imageId, alt: file.name, ...dimensions }, { x: target.point.x + index * 24, y: target.point.y + index * 24 }, target.source);
+          addImage({ imageId, title: file.name.replace(/\.[^.]+$/, ""), ...dimensions }, { x: target.point.x + index * 24, y: target.point.y + index * 24 }, target.source);
         }
       });
     } catch {

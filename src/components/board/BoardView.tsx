@@ -1,15 +1,15 @@
 import { useTranslation } from "../../hooks/use-translation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { addChecklistAtom, pendingBoardNoteAtom, openBoardNoteAtom, boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removeBoardItemsAtom } from "../../store/board-atoms";
 import { notesAtom, notesReadyAtom } from "../../store/note-atoms";
-import { boardPoint, DEFAULT_BOARD_ZOOM, isPlacementVisible, MAX_BOARD_ZOOM, MIN_BOARD_ZOOM, nextBoardZoom, zoomBoard } from "../../features/boards/board-utils";
+import { boardPoint, DEFAULT_BOARD_ZOOM, isPlacementVisible, MAX_BOARD_ZOOM, MIN_BOARD_ZOOM, nextBoardZoom, withPlacementFrame, zoomBoard } from "../../features/boards/board-utils";
 import { EXPLORER_DRAG_TYPE, NOTE_DRAG_TYPE } from "../../features/explorer/drag-data";
 import { connectionSides, curveIntersectsArea, placedConnection, placementAnchor } from "../../features/boards/connection-geometry";
 import { useBoardConnection } from "../../hooks/use-board-connection";
 import { useBoardSpacePan } from "../../hooks/use-board-space-pan";
 import { useBoardWheel } from "../../hooks/use-board-wheel";
-import type { BoardViewport, ConnectionSource, DrawingTool } from "../../features/boards/types";
+import type { BoardPlacement, BoardViewport, ConnectionSource, DrawingTool } from "../../features/boards/types";
 import { changeBoardContentAtom } from "../../store/board-history-atoms";
 import { BoardRelations } from "./BoardRelations";
 import { useBoardGesture, type GroupMove, type SelectionArea } from "../../hooks/use-board-gesture";
@@ -28,6 +28,9 @@ import { BoardNavigation } from "./BoardNavigation";
 import { BoardDrawing } from "./BoardDrawing";
 import { useEditHistory } from "../../hooks/use-edit-history";
 import { isFileDrop } from "../../features/images/file-drop";
+
+const isCanvasTarget = (event: SyntheticEvent) => event.target === event.currentTarget ||
+  (event.target instanceof Element && event.target.matches(".board-group"));
 
 type AddPosition = { x: number; y: number; point: { x: number; y: number } };
 
@@ -51,6 +54,7 @@ export function BoardView() {
   const [selection, setSelection] = useState<string[]>([]);
   const [lineSelection, setLineSelection] = useState<string[]>([]);
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
+  const [renamingGroup, setRenamingGroup] = useState<string | null>(null);
   const clearRelations = () => {
     setSelectedGroup(null);
     setSelection([]);
@@ -102,12 +106,16 @@ export function BoardView() {
     if (board) changeContent({ placements: board.placements.map((item) => move.members.includes(item.id)
       ? { ...item, x: item.x + move.dx, y: item.y + move.dy } : item) });
   };
-  const gesture = useBoardGesture(board?.viewport ?? { x: 0, y: 0, zoom: DEFAULT_BOARD_ZOOM }, commitViewport, updatePlacement, moveMembers, commitSelection);
+  const commitFrame = (frame: BoardPlacement) => {
+    const placement = board?.placements.find((item) => item.id === frame.id);
+    if (placement) updatePlacement(withPlacementFrame(placement, frame));
+  };
+  const gesture = useBoardGesture(board?.viewport ?? { x: 0, y: 0, zoom: DEFAULT_BOARD_ZOOM }, commitViewport, commitFrame, moveMembers, commitSelection);
   const viewport = gesture.preview.viewport ?? board?.viewport;
   const notesById = useMemo(() => new Map(notes.map((note) => [note.id, note])), [notes]);
   const placements = useMemo(() => board?.placements.map((placement) => {
     const { group, placement: active } = gesture.preview;
-    if (active?.id === placement.id) return active;
+    if (active?.id === placement.id) return withPlacementFrame(placement, active);
     if (group?.members.includes(placement.id)) return { ...placement, x: placement.x + group.dx, y: placement.y + group.dy };
     return placement;
   }) ?? [], [board?.placements, gesture.preview]);
@@ -167,8 +175,11 @@ export function BoardView() {
   const canGroup = members.length >= 2 && !board.groups?.some((group) => group.members.some((id) => members.includes(id)));
   const createGroup = () => {
     if (!canGroup) return;
-    changeContent({ groups: [...(board.groups ?? []), { id: crypto.randomUUID(), members, name: t("Group"), color: "#7096bd" }] });
+    const id = crypto.randomUUID();
+    changeContent({ groups: [...(board.groups ?? []), { id, members, title: t("Group"), color: "#7096bd" }] });
     clearRelations();
+    setSelectedGroup(id);
+    setRenamingGroup(id);
   };
   const changeZoom = (zoom: number) => {
     const bounds = surface.current?.getBoundingClientRect();
@@ -265,7 +276,7 @@ export function BoardView() {
               connection.start(event, id, side);
               return;
             }
-            if (id && event.target.closest(".board-card:not(.board-checklist) > .board-note-resize")) {
+            if (id && event.target.closest(".board-note-resize")) {
               clearRelations();
               setSelected(id);
               if (editing !== id) setEditing(null);
@@ -280,10 +291,10 @@ export function BoardView() {
             }
             if (activeTool === "select" && !editing && id && selectionCount > 1 && members.includes(id)) {
               event.currentTarget.focus({ preventScroll: true });
-              gesture.start(event, undefined, false, members);
+              gesture.start(event, undefined, null, members);
               return;
             }
-            if (!event.target.closest(".board-connection-hit")) clearRelations();
+            if (!event.target.closest(".board-connection-hit") && !(event.shiftKey && isCanvasTarget(event))) clearRelations();
           }
         }}
         onClickCapture={(event) => {
@@ -307,7 +318,7 @@ export function BoardView() {
             setSelectionMenu({ x: event.clientX, y: event.clientY });
             return;
           }
-          if (event.target !== event.currentTarget || !notesReady) return;
+          if (!isCanvasTarget(event) || !notesReady) return;
           event.preventDefault();
           const bounds = event.currentTarget.getBoundingClientRect();
           closeNoteSearch();
@@ -365,7 +376,7 @@ export function BoardView() {
           addPlacement(event.dataTransfer.getData(NOTE_DRAG_TYPE), boardPoint(viewport, { x: event.clientX - bounds.left, y: event.clientY - bounds.top }));
         }}
         onPointerDown={(event) => {
-          if (event.target !== event.currentTarget || event.button !== 0 || activeTool !== "select") return;
+          if (!isCanvasTarget(event) || event.button !== 0 || activeTool !== "select") return;
           setLineSelectionBase(event.shiftKey ? selectedLines : []);
           setSelectionBase(event.shiftKey ? (selectedPlacement ? [selectedPlacement.id] : members) : []);
           if (!event.shiftKey) {
@@ -394,7 +405,7 @@ export function BoardView() {
         </div>}
         {!board.placements.length && !board.strokes.length && <p className="board-empty">{t("Add a note, checklist or image.")}</p>}
         <div className="board-world" style={{ transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})` }}>
-          <BoardRelations selectedGroup={selectedGroup} zoom={viewport.zoom}
+          <BoardRelations selectedGroup={selectedGroup} renamingGroup={renamingGroup} onRenamingGroup={setRenamingGroup} zoom={viewport.zoom}
             onSelectGroup={(id) => { clearRelations(); setSelected(null); setEditing(null); setSelectedGroup(id); }}
             onDeleteGroup={(group) => { removeBoardItems(group.members); setSelectedGroup(null); }}
             detachedLine={connection.drag?.detach?.id} preview={source && connection.drag ? { start: placementAnchor(source, connection.drag.fromSide), end: connection.drag.end, fromSide: connection.drag.fromSide, toSide: connection.drag.toSide, reversed: connection.drag.detach?.reversed } : undefined} board={board} placements={placements} selectedLines={selectedLines}
@@ -405,7 +416,7 @@ export function BoardView() {
               surface.current?.focus();
             }}
             onGroups={(groups) => changeContent({ groups })}
-            onMove={(event, group) => gesture.start(event, undefined, false, group.members)} />
+            onMove={(event, group) => gesture.start(event, undefined, null, group.members)} />
           {placements.filter((placement) => placement.id === selected || placement.id === editing || placement.id === gesture.preview.placement?.id || isPlacementVisible(placement, viewport, size)).map((placement) => {
             const select = () => {
               setSelected(placement.id);

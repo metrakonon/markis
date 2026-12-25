@@ -69,7 +69,7 @@ export function useBoardConnection(placements: BoardPlacement[], wires: BoardCon
       save(drag.detach?.reversed
         ? { id, from: socket.id, fromSide: socket.side, to: drag.from, toSide: drag.fromSide }
         : { id, from: drag.from, fromSide: drag.fromSide, to: socket.id, toSide: socket.side });
-    } else if (hit === surface) {
+    } else if (hit === surface || hit?.matches(".board-group")) {
       if (drag.detach) remove(drag.detach.id);
       else openMenu({ x: event.clientX, y: event.clientY, point }, { from: drag.from, fromSide: drag.fromSide });
     }

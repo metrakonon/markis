@@ -17,7 +17,7 @@ type Gesture = {
   placement?: BoardPlacement;
   members?: string[];
   selectionStart?: Point;
-  resize: boolean | ResizeDirection;
+  resize: ResizeDirection | null;
 };
 
 type Pinch = {
@@ -53,7 +53,7 @@ export function useBoardGesture(
   const [preview, setPreview] = useState<Preview>({});
   const [panning, setPanning] = useState(false);
 
-  const start = (event: PointerEvent<HTMLElement>, placement?: BoardPlacement, resize: boolean | ResizeDirection = false, members?: string[], selectionStart?: Point) => {
+  const start = (event: PointerEvent<HTMLElement>, placement?: BoardPlacement, resize: ResizeDirection | null = null, members?: string[], selectionStart?: Point) => {
     if ((event.button !== 0 && (event.button !== 1 || placement)) || gesture.current) return;
     event.preventDefault();
     event.stopPropagation();
@@ -162,7 +162,7 @@ export function useBoardGesture(
     preview,
     panning,
     start,
-    startSelection: (event: PointerEvent<HTMLElement>, origin: Point) => start(event, undefined, false, undefined, origin),
+    startSelection: (event: PointerEvent<HTMLElement>, origin: Point) => start(event, undefined, null, undefined, origin),
     startPinch,
     cancel,
     handlers: { onPointerMove: move, onPointerUp: finish, onPointerCancel: cancelPointer, onLostPointerCapture: cancelPointer },

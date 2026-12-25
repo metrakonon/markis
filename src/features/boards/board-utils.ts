@@ -31,17 +31,27 @@ export function zoomBoard(viewport: BoardViewport, zoom: number, anchor: { x: nu
 
 export type ResizeDirection = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
 
-export function changePlacement<T extends BoardPlacement>(placement: T, dx: number, dy: number, zoom: number, resize: boolean | ResizeDirection): T {
-  if (resize && "imageId" in placement) {
-    const ratio = placement.width / placement.height;
-    const delta = (dx / zoom + dy / zoom / ratio) / (1 + 1 / ratio ** 2);
-    const width = Math.max(Math.min(48, placement.width), placement.width + delta);
-    return { ...placement, width, height: width / ratio };
-  }
-  if (!resize) return { ...placement, x: placement.x + dx / zoom, y: placement.y + dy / zoom };
-  const direction = resize === true ? "se" : resize;
+export function changePlacement<T extends BoardPlacement>(placement: T, dx: number, dy: number, zoom: number, direction: ResizeDirection | null): T {
+  if (!direction) return { ...placement, x: placement.x + dx / zoom, y: placement.y + dy / zoom };
   const west = direction.includes("w");
   const north = direction.includes("n");
+  if ("imageId" in placement) {
+    const horizontal = west || direction.includes("e");
+    const vertical = north || direction.includes("s");
+    const ratio = placement.width / placement.height;
+    const growX = (west ? -dx : dx) / zoom;
+    const growY = (north ? -dy : dy) / zoom;
+    const delta = !vertical ? growX : !horizontal ? growY * ratio : (growX + growY / ratio) / (1 + 1 / ratio ** 2);
+    const width = Math.max(Math.min(48, placement.width), placement.width + delta);
+    const height = width / ratio;
+    return {
+      ...placement,
+      x: placement.x + (placement.width - width) * (west ? 1 : horizontal ? 0 : 0.5),
+      y: placement.y + (placement.height - height) * (north ? 1 : vertical ? 0 : 0.5),
+      width,
+      height,
+    };
+  }
   const width = Math.max(200, placement.width + (west ? -dx : direction.includes("e") ? dx : 0) / zoom);
   const height = Math.max(88, placement.height + (north ? -dy : direction.includes("s") ? dy : 0) / zoom);
   return {
@@ -52,6 +62,11 @@ export function changePlacement<T extends BoardPlacement>(placement: T, dx: numb
     height,
     autoHeight: false,
   };
+}
+
+export function withPlacementFrame(placement: BoardPlacement, frame: BoardPlacement): BoardPlacement {
+  const { x, y, width, height } = frame;
+  return { ...placement, x, y, width, height, ...("autoHeight" in frame && { autoHeight: frame.autoHeight }) };
 }
 
 export type SurfaceSize = { width: number; height: number };

@@ -1,5 +1,7 @@
 import { useTranslation } from "../../hooks/use-translation";
 import type { ReactNode } from "react";
+import { useMobileLayout } from "../../hooks/use-mobile-layout";
+import { ToolbarMenu } from "../ui/ToolbarMenu";
 import { useAtom } from "jotai";
 import { useCurrentEditor, useEditorState } from "@tiptap/react";
 import { lastCustomWritingColorAtom, writingStyleAtom } from "../../store/writing-style-atoms";
@@ -55,8 +57,15 @@ function FormattingButton({
   );
 }
 
+function FontIcon({ path }: { path: string }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <path d={path} />
+  </svg>;
+}
+
 export function NoteStyleControls() {
   const t = useTranslation();
+  const mobile = useMobileLayout();
   const { editor } = useCurrentEditor();
   const [writingStyle, setWritingStyle] = useAtom(writingStyleAtom);
   const [customColor, setCustomColor] = useAtom(lastCustomWritingColorAtom);
@@ -101,43 +110,59 @@ export function NoteStyleControls() {
       .run();
   };
 
+  const applyFont = (family: string) => {
+    setWritingStyle((style) => ({ ...style, fontFamily: family }));
+    editor.commands.setFontFamily(family);
+  };
+
+  const applySize = (value: string) => {
+    setWritingStyle((style) => ({ ...style, fontSize: value }));
+    editor.commands.setFontSize(value);
+  };
+
+  const selectedFont = fonts.find((font) => font.family === (writingStyle.fontFamily ?? DEFAULT_WRITING_FONT)) ?? fonts[1];
+  const selectedSize = sizes.find((size) => size.value === writingStyle.fontSize) ?? sizes[1];
+  const colorOptions = {
+    presets: textColors,
+    value: writingStyle.color,
+    lastCustom: customColor,
+    onCustomChange: (color: string) => {
+      setCustomColor(color);
+      applyColor(color);
+    },
+  };
   const divider = <span className="board-controls-divider" aria-hidden="true" />;
 
   return (
     <div role="group" aria-label={t("Style")} className="tool-options">
-      <div role="group" aria-label={t("Font")}>
-        {fonts.map(({ family, label, icon }) => (
-          <FormattingButton
-            key={family}
-            label={label}
-            active={(writingStyle.fontFamily ?? DEFAULT_WRITING_FONT) === family}
-            onClick={() => {
-              setWritingStyle((style) => ({ ...style, fontFamily: family }));
-              editor.commands.setFontFamily(family);
-            }}
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-              <path d={icon} />
-            </svg>
-          </FormattingButton>
-        ))}
-      </div>
-      {divider}
-      <div role="group" aria-label={t("Size")}>
-        {sizes.map(({ label, name, value }) => (
-          <FormattingButton
-            key={label}
-            label={name}
-            active={writingStyle.fontSize === value}
-            onClick={() => {
-              setWritingStyle((style) => ({ ...style, fontSize: value }));
-              editor.commands.setFontSize(value);
-            }}
-          >
-            <span aria-hidden="true" className="text-xs font-medium">{label}</span>
-          </FormattingButton>
-        ))}
-      </div>
+      {mobile ? <>
+        <ToolbarMenu label="Font" icon={<FontIcon path={selectedFont.icon} />}>
+          {(close) => fonts.map((font) => <button key={font.family} type="button" className="popup-row" aria-pressed={font === selectedFont}
+            onClick={() => { applyFont(font.family); close(); }}>
+            <FontIcon path={font.icon} />
+            <span style={{ fontFamily: font.family }}>{t(font.label)}</span>
+          </button>)}
+        </ToolbarMenu>
+        <ToolbarMenu label="Size" icon={<span aria-hidden="true" className="text-xs font-medium">{selectedSize.label}</span>}>
+          {(close) => sizes.map((size) => <button key={size.value} type="button" className="popup-row" aria-pressed={size === selectedSize}
+            onClick={() => { applySize(size.value); close(); }}>
+            <span aria-hidden="true" className="w-5 text-center font-medium">{size.label}</span>
+            <span>{t(size.name)}</span>
+          </button>)}
+        </ToolbarMenu>
+      </> : <>
+        <div role="group" aria-label={t("Font")}>
+          {fonts.map((font) => <FormattingButton key={font.family} label={font.label} active={font === selectedFont} onClick={() => applyFont(font.family)}>
+            <FontIcon path={font.icon} />
+          </FormattingButton>)}
+        </div>
+        {divider}
+        <div role="group" aria-label={t("Size")}>
+          {sizes.map((size) => <FormattingButton key={size.value} label={size.name} active={writingStyle.fontSize === size.value} onClick={() => applySize(size.value)}>
+            <span aria-hidden="true" className="text-xs font-medium">{size.label}</span>
+          </FormattingButton>)}
+        </div>
+      </>}
       {divider}
       <div role="group" aria-label={t("Lists")}>
         <FormattingButton
@@ -198,12 +223,13 @@ export function NoteStyleControls() {
 
       </div>
       {divider}
-      <div role="group" aria-label={t("Text color")}>
-        <ColorSwatches presets={textColors} value={writingStyle.color} lastCustom={customColor} onChange={applyColor} onCustomChange={(color) => {
-          setCustomColor(color);
-          applyColor(color);
-        }} />
-      </div>
+      {mobile ? <ToolbarMenu label="Text color" icon={<span aria-hidden="true" className="size-5 rounded-full" style={{ backgroundColor: writingStyle.color ?? "var(--foreground)" }} />}>
+        {(close) => <div className="toolbar-menu-colors">
+          <ColorSwatches {...colorOptions} onChange={(color) => { applyColor(color); close(); }} />
+        </div>}
+      </ToolbarMenu> : <div role="group" aria-label={t("Text color")}>
+        <ColorSwatches {...colorOptions} onChange={applyColor} />
+      </div>}
     </div>
   );
 }

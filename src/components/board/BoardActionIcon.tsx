@@ -5,6 +5,10 @@ export function BoardActionIcon({ children }: { children: ReactNode }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
 }
 
+export function ExportIcon() {
+  return <BoardActionIcon><path d="M12 15V4M8 8l4-4 4 4M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></BoardActionIcon>;
+}
+
 export function UngroupIcon() {
   return <BoardActionIcon><rect x="3" y="3" width="8" height="8" rx="2" /><rect x="13" y="13" width="8" height="8" rx="2" /></BoardActionIcon>;
 }

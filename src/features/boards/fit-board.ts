@@ -1,18 +1,28 @@
 import { DEFAULT_BOARD_ZOOM, MIN_BOARD_ZOOM, type SurfaceSize } from "./board-utils";
+import { curvePoint, placedConnection } from "./connection-geometry";
 import { groupFrame } from "./group-utils";
 import type { Board, BoardViewport } from "./types";
 
 const TITLE_HEIGHT = 32;
+const CURVE_STEPS = 32;
 const INSETS = { top: 80, right: 48, bottom: 80, left: 48 };
 
-function contentBounds(board: Board) {
+export function contentBounds(board: Board) {
+  const byId = new Map(board.placements.map((item) => [item.id, item]));
   const frames = [
     ...board.placements.map(({ x, y, width, height }) => ({ x, y: y - TITLE_HEIGHT, width, height: height + TITLE_HEIGHT })),
     ...(board.groups ?? []).flatMap((group) => {
       const members = board.placements.filter((item) => group.members.includes(item.id));
       return members.length ? [groupFrame(members, group.margins)] : [];
     }),
-    ...board.strokes.flatMap((stroke) => stroke.points.map(({ x, y }) => ({ x, y, width: 0, height: 0 }))),
+    ...(board.connections ?? []).flatMap((line) => {
+      const from = byId.get(line.from);
+      const to = byId.get(line.to);
+      if (!from || !to) return [];
+      const { curve } = placedConnection(line, from, to);
+      return Array.from({ length: CURVE_STEPS + 1 }, (_, index) => ({ ...curvePoint(curve, index / CURVE_STEPS), width: 0, height: 0 }));
+    }),
+    ...board.strokes.flatMap((stroke) => stroke.points.map(({ x, y }) => ({ x: x - stroke.width / 2, y: y - stroke.width / 2, width: stroke.width, height: stroke.width }))),
   ];
   if (!frames.length) return null;
   const bounds = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };

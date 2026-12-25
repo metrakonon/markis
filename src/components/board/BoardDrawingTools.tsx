@@ -1,5 +1,6 @@
 import { useTranslation } from "../../hooks/use-translation";
 import type { ComponentProps } from "react";
+import { useMobileLayout } from "../../hooks/use-mobile-layout";
 import { useEditHistory } from "../../hooks/use-edit-history";
 import { DrawingTools } from "../drawing/DrawingTools";
 import { useAtomValue, useSetAtom } from "jotai";
@@ -11,6 +12,7 @@ type Props = Omit<ComponentProps<typeof DrawingTools>, "history" | "panControl">
 
 export function BoardDrawingTools({ onPan, ...props }: Props) {
   const t = useTranslation();
+  const mobile = useMobileLayout();
   const history = useEditHistory();
   const board = useAtomValue(boardAtom);
   const changeBoard = useSetAtom(changeBoardContentAtom);
@@ -21,12 +23,14 @@ export function BoardDrawingTools({ onPan, ...props }: Props) {
       </svg>
     </button>
   } trailingControls={<>
-    <span className="board-controls-divider" aria-hidden="true" />
-    <ColorButton
-      value={board?.background?.color}
-      onChange={(color) => { if (color !== board?.background?.color) changeBoard({ background: { color } }); }}
-      onReset={() => changeBoard({ background: undefined })}
-    />
+    {!mobile && <>
+      <span className="board-controls-divider" aria-hidden="true" />
+      <ColorButton
+        value={board?.background?.color}
+        onChange={(color) => { if (color !== board?.background?.color) changeBoard({ background: { color } }); }}
+        onReset={() => changeBoard({ background: undefined })}
+      />
+    </>}
     <span className="board-controls-divider" aria-hidden="true" />
   </>} history={history} />;
 }

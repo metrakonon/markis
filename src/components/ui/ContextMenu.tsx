@@ -94,6 +94,7 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
     <div
       ref={menuRef}
       role="menu"
+      data-board-overlay
       aria-label={t("Item actions")}
       style={{
         position: "fixed",

@@ -80,7 +80,7 @@ export function BoardImage({ connectionPorts, placement, selected, highlighted, 
     >
       {source && !failed ? !cropping && <div className="board-image-frame">
         <img src={source} alt={placement.title} draggable={false} style={croppedImageStyle(placement.crop)} onError={markFailed} />
-      </div> : <span role="status">{failed ? t("Image unavailable") : t("Loading image…")}</span>}
+      </div> : <span role="status" aria-busy={!failed}>{failed ? t("Image unavailable") : t("Loading image…")}</span>}
       {cropping && source && <BoardImageCrop placement={placement} source={source} zoom={zoom} onChange={onChange} onEnd={onEditEnd} />}
       {!cropping && <BoardHeading
         title={placement.title}

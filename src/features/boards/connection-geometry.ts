@@ -48,6 +48,20 @@ export function placedConnection(line: BoardConnection, from: BoardPlacement, to
   return { fromSide, toSide, curve };
 }
 
+export function connectionEnds(placements: BoardPlacement[], connections: BoardConnection[] = []) {
+  const byId = new Map(placements.map((item) => [item.id, item]));
+  return connections.flatMap((wire) => {
+    const from = byId.get(wire.from);
+    const to = byId.get(wire.to);
+    if (!from || !to) return [];
+    const { fromSide, toSide, curve } = placedConnection(wire, from, to);
+    return [
+      { wire, placement: wire.from, side: fromSide, point: curve[0], fixed: wire.to, fixedSide: toSide, reversed: true },
+      { wire, placement: wire.to, side: toSide, point: curve[3], fixed: wire.from, fixedSide: fromSide, reversed: false },
+    ];
+  });
+}
+
 export function curvePath([start, first, last, end]: Curve) {
   return `M ${start.x} ${start.y} C ${first.x} ${first.y} ${last.x} ${last.y} ${end.x} ${end.y}`;
 }
@@ -67,7 +81,7 @@ export function connectionShape([from, first, last, to]: Curve) {
   };
 }
 
-function curvePoint([a, b, c, d]: Curve, t: number): BoardPoint {
+export function curvePoint([a, b, c, d]: Curve, t: number): BoardPoint {
   const u = 1 - t;
   const at = (axis: "x" | "y") => u ** 3 * a[axis] + 3 * u ** 2 * t * b[axis] + 3 * u * t ** 2 * c[axis] + t ** 3 * d[axis];
   return { x: at("x"), y: at("y") };

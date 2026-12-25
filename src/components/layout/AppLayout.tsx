@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo } from "react";
 import type { ReactNode } from "react";
 import { EditorContext } from "@tiptap/react";
 import { useAtom, useAtomValue } from "jotai";
@@ -14,13 +14,7 @@ import { useDeleteItems } from "../../hooks/use-delete-items";
 import { selectedNoteIdAtom } from "../../store/note-atoms";
 import { DeleteItemsDialog } from "../ui/DeleteItemsDialog";
 
-import { mobileLayoutQuery, isMobileLayout } from "../../features/layout/mobile-layout";
-
-const subscribeToLayout = (notify: () => void) => {
-  const media = window.matchMedia(mobileLayoutQuery);
-  media.addEventListener("change", notify);
-  return () => media.removeEventListener("change", notify);
-};
+import { useMobileLayout } from "../../hooks/use-mobile-layout";
 
 export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
   const t = useTranslation();
@@ -28,7 +22,7 @@ export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
   useEditHistoryShortcuts();
   const editorContext = useMemo(() => ({ editor }), [editor]);
   const [activePanel, setActivePanel] = useAtom(activePanelAtom);
-  const mobile = useSyncExternalStore(subscribeToLayout, isMobileLayout);
+  const mobile = useMobileLayout();
   const activeDocument = useAtomValue(activeDocumentAtom);
   const selectedBoardId = useAtomValue(selectedBoardIdAtom);
   const selectedNoteId = useAtomValue(selectedNoteIdAtom);

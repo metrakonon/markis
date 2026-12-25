@@ -10,7 +10,7 @@ import { boundsOf, type SnapGuide } from "../../features/boards/snap-guides";
 import { insertClipAtom } from "../../store/board-clip-atoms";
 import { nextConnectionColor } from "../../features/appearance/color-presets";
 import { draggedNoteIds, EXPLORER_DRAG_TYPE, NOTE_DRAG_TYPE } from "../../features/explorer/drag-data";
-import { connectionSides, curveIntersectsArea, placedConnection, placementAnchor } from "../../features/boards/connection-geometry";
+import { connectionEnds, connectionSides, curveIntersectsArea, placedConnection, placementAnchor } from "../../features/boards/connection-geometry";
 import { useBoardConnection } from "../../hooks/use-board-connection";
 import { useBoardSpacePan } from "../../hooks/use-board-space-pan";
 import { useBoardWheel } from "../../hooks/use-board-wheel";
@@ -207,19 +207,7 @@ export function BoardView() {
       return placement;
     }) ?? [];
   }, [shownBoard?.placements, gesture.preview]);
-  const wireEnds = useMemo(() => {
-    const byId = new Map(placements.map((item) => [item.id, item]));
-    return (shownBoard?.connections ?? []).flatMap((wire) => {
-      const from = byId.get(wire.from);
-      const to = byId.get(wire.to);
-      if (!from || !to) return [];
-      const { fromSide, toSide, curve } = placedConnection(wire, from, to);
-      return [
-        { wire, placement: wire.from, side: fromSide, point: curve[0], fixed: wire.to, fixedSide: toSide, reversed: true },
-        { wire, placement: wire.to, side: toSide, point: curve[3], fixed: wire.from, fixedSide: fromSide, reversed: false },
-      ];
-    });
-  }, [shownBoard?.connections, placements]);
+  const wireEnds = useMemo(() => connectionEnds(placements, shownBoard?.connections), [shownBoard?.connections, placements]);
   const removeLine = (id: string) => {
     removeBoardItems([], [id]);
     setLineSelection([]);

@@ -57,16 +57,15 @@ test("opening a project removes only unused images", t => {
   const removed = personal.saveImage(bytes);
   const images = join(personal.directory, "images");
   writeFileSync(join(images, "reference.png"), "");
-  personal.save("boards", [
-    { id: "first", placements: [{ imageId: image }, { noteId: "one" }] },
-    { id: "second", placements: [{ imageId: image }] },
-  ]);
+  const first = { id: "first", placements: [{ imageId: image }, { noteId: "one" }] };
+  const second = { id: "second", placements: [{ imageId: image }] };
+  personal.save("boards", [first, second]);
   assert.deepEqual(personal.loadImage(removed), bytes);
   projects.create(root, "Novel");
   projects.open(personal.directory);
   assert.deepEqual(readdirSync(images).sort(), [image, "reference.png"].sort());
 
-  projects.active!.save("boards", [{ id: "second", placements: [{ imageId: image }] }]);
+  projects.active!.save("boards", [second]);
   projects.open(personal.directory);
   assert.deepEqual(projects.active!.loadImage(image), bytes);
 

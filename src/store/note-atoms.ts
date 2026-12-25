@@ -19,7 +19,7 @@ export const notesReadyAtom = atom(false);
 
 export const createNoteAtom = atom(
   null,
-  (get, set, parentGroupId: string | null = null, content = "") => {
+  (get, set, parentGroupId: string | null = null, content: string = "") => {
     if (!get(notesReadyAtom)) return;
 
     const now = Date.now();

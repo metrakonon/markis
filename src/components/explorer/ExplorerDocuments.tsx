@@ -2,8 +2,8 @@ import { useTranslation } from "../../hooks/use-translation";
 import type { Board } from "../../features/boards/types";
 import type { Note } from "../../features/notes/types";
 import type { EditingItem, ExplorerActions, ExplorerItem } from "../../features/explorer/types";
-import { BoardItem } from "./BoardItem";
-import { NoteItem } from "./NoteItem";
+import { includesItem } from "../../features/explorer/tree-utils";
+import { ExplorerRow } from "./ExplorerRow";
 
 type ExplorerDocumentsProps = {
   boards: Board[];
@@ -12,35 +12,50 @@ type ExplorerDocumentsProps = {
   selectedBoardId: string | null;
   selectedNoteId: string | null;
   editingItem: EditingItem | null;
-  draggedItem: ExplorerItem | null;
+  draggedItems: ExplorerItem[];
+  selection: ExplorerItem[];
   actions: ExplorerActions;
 };
 
-export function ExplorerDocuments({ boards, notes, level, selectedBoardId, selectedNoteId, editingItem, draggedItem, actions }: ExplorerDocumentsProps) {
+export function ExplorerDocuments({ boards, notes, level, selectedBoardId, selectedNoteId, editingItem, draggedItems, selection, actions }: ExplorerDocumentsProps) {
   const t = useTranslation();
   const showLabels = boards.length > 0 && notes.length > 0;
-  const labelStyle = { paddingLeft: level * 14 + 12 };
+  const labelStyle = { paddingLeft: level * 14 + 24 };
 
   return <>
-    {showLabels && <div style={labelStyle} className="pt-3 pb-1 text-xs font-medium text-muted">{t("Boards")}</div>}
-    {boards.map((board) => <BoardItem
-      key={board.id}
-      board={board}
-      level={level}
-      selected={board.id === selectedBoardId}
-      editing={editingItem?.type === "board" && editingItem.id === board.id}
-      dragging={draggedItem?.type === "board" && draggedItem.id === board.id}
-      actions={actions}
-    />)}
-    {showLabels && <div style={labelStyle} className="pt-3 pb-1 text-xs font-medium text-muted">{t("Notes")}</div>}
-    {notes.map((note) => <NoteItem
-      key={note.id}
-      note={note}
-      level={level}
-      selected={note.id === selectedNoteId}
-      editing={editingItem?.type === "note" && editingItem.id === note.id}
-      dragging={draggedItem?.type === "note" && draggedItem.id === note.id}
-      actions={actions}
-    />)}
+    {showLabels && <div style={labelStyle} className="explorer-section-label">{t("Boards")}</div>}
+    {boards.map((board) => {
+      const item: ExplorerItem = { id: board.id, type: "board" };
+      return <ExplorerRow
+        key={board.id}
+        item={item}
+        title={board.title}
+        placeholder="Untitled Board"
+        level={level}
+        open={board.id === selectedBoardId}
+        selected={includesItem(selection, item)}
+        editing={editingItem !== null && includesItem([editingItem], item)}
+        dragging={includesItem(draggedItems, item)}
+        actions={actions}
+        onOpen={() => actions.selectBoard(board.id)}
+      />;
+    })}
+    {showLabels && <div style={labelStyle} className="explorer-section-label">{t("Notes")}</div>}
+    {notes.map((note) => {
+      const item: ExplorerItem = { id: note.id, type: "note" };
+      return <ExplorerRow
+        key={note.id}
+        item={item}
+        title={note.title}
+        placeholder="Untitled Note"
+        level={level}
+        open={note.id === selectedNoteId}
+        selected={includesItem(selection, item)}
+        editing={editingItem !== null && includesItem([editingItem], item)}
+        dragging={includesItem(draggedItems, item)}
+        actions={actions}
+        onOpen={() => actions.selectNote(note.id)}
+      />;
+    })}
   </>;
 }

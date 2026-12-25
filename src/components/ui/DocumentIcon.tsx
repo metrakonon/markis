@@ -12,7 +12,7 @@ export function DocumentIcon({ type, expanded = false, create = false, className
         <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
         <path d="M14 3v6h6M8 13h8M8 17h6" />
       </>)}
-      {type === "group" && (expanded ? <>
+      {type === "group" && (create ? <path d="M3 8V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2M3 11h11M3 11v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M19 10v8M15 14h8" /> : expanded ? <>
         <path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h6a2 2 0 0 1 2 2v2" />
         <path d="M3 20h15a2 2 0 0 0 1.9-1.4L22 12H7l-2.1 6.6A2 2 0 0 1 3 20z" />
       </> : <path d="M3 7V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />)}

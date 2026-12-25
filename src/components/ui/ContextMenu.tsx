@@ -4,7 +4,8 @@ import { createPortal } from "react-dom";
 
 export type ContextMenuAction = {
   label: string;
-  icon?: ReactNode;
+  icon: ReactNode;
+  shortcut?: string;
   onClick: () => void;
   danger?: boolean;
   separator?: boolean;
@@ -15,10 +16,9 @@ type ContextMenuProps = {
   y: number;
   items: ContextMenuAction[];
   onClose: () => void;
-  compact?: boolean;
 };
 
-export function ContextMenu({ x, y, items, onClose, compact = false }: ContextMenuProps) {
+export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
   const t = useTranslation();
   const menuRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ x, y });
@@ -101,25 +101,20 @@ export function ContextMenu({ x, y, items, onClose, compact = false }: ContextMe
         top: position.y,
       }}
       onContextMenu={(event) => event.preventDefault()}
-      className={`app-context-menu z-50 max-w-[calc(100vw-16px)] overflow-y-auto rounded-lg border border-border bg-surface p-1 shadow-xl ${compact ? "min-w-36" : "min-w-48"}`}
+      className="popup app-context-menu z-50 min-w-44 max-w-[calc(100vw-16px)] overflow-y-auto p-1.5"
     >
       {items.map((item, index) => (
         <div key={`${t(item.label)}-${index}`}>
-          {item.separator && <div className="my-1 h-px bg-border" />}
+          {item.separator && <div className="popup-divider" />}
 
-          <button
-            type="button"
-            role="menuitem"
+          <button type="button" role="menuitem" className="popup-row" data-danger={item.danger || undefined}
             onClick={() => {
               onClose();
               item.onClick();
-            }}
-            className={`flex w-full cursor-pointer items-center gap-3 rounded-md text-left transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none ${compact ? "px-2 py-1.5 text-xs" : "px-3 py-2 text-sm"} ${
-              item.danger ? "text-red-400" : "text-foreground"
-            }`}
-          >
-            {item.icon && <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center text-muted">{item.icon}</span>}
-            {t(item.label)}
+            }}>
+            {item.icon}
+            <span>{t(item.label)}</span>
+            {item.shortcut && <span className="popup-shortcut" aria-hidden="true">{item.shortcut}</span>}
           </button>
         </div>
       ))}

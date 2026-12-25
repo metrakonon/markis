@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { useTranslation } from "../../hooks/use-translation";
-import { LeaveGroupIcon } from "./BoardActionIcon";
 import { BoardLabel } from "./BoardLabel";
+import { BoardPlacementActions } from "./BoardPlacementActions";
 
 type BoardHeadingProps = {
   title: string;
@@ -18,7 +17,6 @@ type BoardHeadingProps = {
 };
 
 export function BoardHeading({ title, label, placeholder, controlsLabel, selected, hideEmpty = false, renaming, onRename, onRenameEnd, onLeaveGroup, children }: BoardHeadingProps) {
-  const t = useTranslation();
   return (
     <div className="board-heading">
       {(title || selected || renaming || !hideEmpty) && <BoardLabel
@@ -29,12 +27,7 @@ export function BoardHeading({ title, label, placeholder, controlsLabel, selecte
         onRename={onRename}
         onRenameEnd={onRenameEnd}
       />}
-      {selected && <div className="board-placement-actions" role="group" aria-label={controlsLabel} data-board-overlay
-        onPointerDown={(event) => event.stopPropagation()}
-        onDoubleClick={(event) => event.stopPropagation()}>
-        {onLeaveGroup && <button type="button" aria-label={t("Remove from group")} title={t("Remove from group")} onClick={onLeaveGroup}><LeaveGroupIcon /></button>}
-        {children}
-      </div>}
+      {selected && <BoardPlacementActions label={controlsLabel} onLeaveGroup={onLeaveGroup}>{children}</BoardPlacementActions>}
     </div>
   );
 }

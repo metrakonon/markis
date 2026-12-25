@@ -18,8 +18,10 @@ export type NotePlacement = PlacementFrame & {
 };
 export type ChecklistItem = { id: string; text: string; done: boolean };
 export type ChecklistPlacement = PlacementFrame & { items: ChecklistItem[]; autoHeight: boolean; title?: string; color?: string };
-export type ImagePlacement = PlacementFrame & { imageId: string; title: string };
-export type BoardPlacement = NotePlacement | ImagePlacement | ChecklistPlacement;
+export type ImageCrop = { x: number; y: number; width: number; height: number };
+export type ImagePlacement = PlacementFrame & { imageId: string; title: string; crop?: ImageCrop };
+export type TextPlacement = PlacementFrame & { text: string; fontSize: number; autoWidth: boolean; color?: string };
+export type BoardPlacement = NotePlacement | ImagePlacement | ChecklistPlacement | TextPlacement;
 
 export type DrawingPoint = { x: number; y: number };
 export type DrawingTool = "select" | "pen" | "eraser";

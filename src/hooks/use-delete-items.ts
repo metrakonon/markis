@@ -6,31 +6,33 @@ import { groupsAtom, deleteGroupTreeAtom } from "../store/group-atoms";
 import { boardsAtom } from "../store/board-library-atoms";
 import { deleteBoardAtom } from "../store/board-atoms";
 
-export function useDeleteItem() {
-  const [itemToDelete, setItemToDelete] = useState<ExplorerItem | null>(null);
+export function useDeleteItems() {
+  const [itemsToDelete, setItemsToDelete] = useState<ExplorerItem[]>([]);
   const notes = useAtomValue(notesAtom);
   const groups = useAtomValue(groupsAtom);
   const boards = useAtomValue(boardsAtom);
   const deleteNote = useSetAtom(deleteNoteAtom);
   const deleteBoard = useSetAtom(deleteBoardAtom);
   const deleteGroupTree = useSetAtom(deleteGroupTreeAtom);
-  const deleteTargetName = itemToDelete?.type === "group"
-    ? groups.find((group) => group.id === itemToDelete.id)?.name
-    : itemToDelete?.type === "board"
-      ? boards.find((board) => board.id === itemToDelete.id)?.title
-      : notes.find((note) => note.id === itemToDelete?.id)?.title;
+  const [first] = itemsToDelete;
+  const deleteTargetName = first?.type === "group"
+    ? groups.find((group) => group.id === first.id)?.name
+    : first?.type === "board"
+      ? boards.find((board) => board.id === first.id)?.title
+      : notes.find((note) => note.id === first?.id)?.title;
 
   return {
-    itemToDelete,
+    itemsToDelete,
     deleteTargetName,
-    requestDelete: setItemToDelete,
-    cancelDelete: () => setItemToDelete(null),
+    requestDelete: setItemsToDelete,
+    cancelDelete: () => setItemsToDelete([]),
     confirmDelete: () => {
-      if (!itemToDelete) return;
-      if (itemToDelete.type === "group") deleteGroupTree(itemToDelete.id);
-      else if (itemToDelete.type === "board") deleteBoard(itemToDelete.id);
-      else deleteNote(itemToDelete.id);
-      setItemToDelete(null);
+      for (const { id, type } of itemsToDelete) {
+        if (type === "group") deleteGroupTree(id);
+        else if (type === "board") deleteBoard(id);
+        else deleteNote(id);
+      }
+      setItemsToDelete([]);
     },
   };
 }

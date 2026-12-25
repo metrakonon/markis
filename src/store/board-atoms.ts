@@ -1,5 +1,6 @@
 import { atom } from "jotai";
-import type { Board, ConnectionSource, DrawingPoint, BoardPlacement, NotePlacement, ImagePlacement } from "../features/boards/types";
+import { DEFAULT_TEXT_SIZE, isTextPlacement } from "../features/boards/board-utils";
+import type { Board, ConnectionSource, DrawingPoint, BoardPlacement, NotePlacement, ImagePlacement, TextPlacement } from "../features/boards/types";
 import { notesAtom, createNoteAtom, notesReadyAtom, selectedNoteIdAtom } from "./note-atoms";
 import { activeDocumentAtom, selectedBoardIdAtom, noteBoardOriginAtom } from "./layout-atoms";
 import { boardsAtom, boardsReadyAtom } from "./board-library-atoms";
@@ -9,6 +10,7 @@ import { boardAtom, selectedPlacementIdAtom, editingPlacementIdAtom } from "./bo
 import { changeBoardContentAtom } from "./board-history-atoms";
 import { boardPoint, expandMinimapArea } from "../features/boards/board-utils";
 import { nextConnectionColor } from "../features/appearance/color-presets";
+import { arrangeNotes } from "../features/boards/note-grid";
 import { groupAt, joinGroup, leaveGroup } from "../features/boards/group-utils";
 
 export { boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom } from "./board-state-atoms";
@@ -73,60 +75,55 @@ export const addChecklistAtom = atom(null, (get, set, center: { x: number; y: nu
     autoHeight: true,
     items: [{ id: crypto.randomUUID(), text: "", done: false }],
   };
-  set(changeBoardContentAtom, appendPlacement(board, placement, center));
+  set(changeBoardContentAtom, appendPlacements(board, [placement], center));
   set(selectedPlacementIdAtom, placement.id);
   set(editingPlacementIdAtom, null);
 });
 
-function appendPlacement(board: Board, placement: BoardPlacement, point: DrawingPoint, source?: ConnectionSource) {
+function appendPlacements(board: Board, added: BoardPlacement[], point: DrawingPoint, source?: ConnectionSource) {
   const groups = board.groups ?? [];
   const target = groupAt(groups, board.placements, point);
   return {
-    placements: [...board.placements, placement],
-    ...(target && { groups: joinGroup(groups, target.id, [placement.id]) }),
-    ...(source && { connections: [...(board.connections ?? []), { ...source, id: crypto.randomUUID(), to: placement.id, color: nextConnectionColor(board.connections) }] }),
+    placements: [...board.placements, ...added],
+    ...(target && { groups: joinGroup(groups, target.id, added.map((item) => item.id)) }),
+    ...(source && { connections: [...(board.connections ?? []), ...added.map((item) => ({ ...source, id: crypto.randomUUID(), to: item.id, color: nextConnectionColor(board.connections) }))] }),
   };
 }
 
-export const addNotePlacementAtom = atom(null, (get, set, noteId: string, center: { x: number; y: number }, source?: ConnectionSource) => {
+export const addNotePlacementsAtom = atom(null, (get, set, noteIds: string[], center: { x: number; y: number }, source?: ConnectionSource) => {
   const board = get(boardAtom);
-  if (!board || (source && !board.placements.some((item) => item.id === source.from)) || !get(notesAtom).some((note) => note.id === noteId)) return;
-  const placement: NotePlacement = {
-    id: crypto.randomUUID(),
-    noteId,
-    x: center.x - defaultPlacementWidth / 2,
-    y: center.y - 100,
-    width: defaultPlacementWidth,
-    height: 200,
-    autoHeight: true,
-  };
-  set(changeBoardContentAtom, appendPlacement(board, placement, center, source));
-  set(selectedPlacementIdAtom, placement.id);
+  if (!board || (source && !board.placements.some((item) => item.id === source.from))) return [];
+  const byId = new Map(get(notesAtom).map((note) => [note.id, note]));
+  const notes = noteIds.flatMap((id) => byId.get(id) ?? []);
+  if (!notes.length) return [];
+  const added = arrangeNotes(notes, center, defaultPlacementWidth).map((frame): NotePlacement => ({ ...frame, id: crypto.randomUUID(), autoHeight: true }));
+  set(changeBoardContentAtom, appendPlacements(board, added, center, source));
+  set(selectedPlacementIdAtom, added.length === 1 ? added[0].id : null);
   set(editingPlacementIdAtom, null);
-  return placement.id;
+  return added.map((item) => item.id);
 });
 
-const pendingPlacementAtom = atom<{ boardId: string; noteId: string } | null>(null);
+const pendingPlacementsAtom = atom<{ boardId: string; noteIds: string[] } | null>(null);
 
-export const addNoteToBoardAtom = atom(null, (get, set, noteId: string, destination: string | null) => {
-  const note = get(notesAtom).find((item) => item.id === noteId);
+export const addNotesToBoardAtom = atom(null, (get, set, noteIds: string[], destination: string | null) => {
+  const note = get(notesAtom).find((item) => noteIds.includes(item.id));
   if (!note || !get(boardsReadyAtom)) return;
   const boardId = destination ?? set(createBoardAtom, note.parentGroupId);
   if (!boardId) return;
   if (destination) set(selectBoardAtom, boardId);
   if (get(boardAtom)?.id !== boardId) return;
-  set(pendingPlacementAtom, { boardId, noteId });
+  set(pendingPlacementsAtom, { boardId, noteIds });
 });
 
-export const pendingBoardNoteAtom = atom(
-  (get) => get(pendingPlacementAtom),
+export const pendingBoardNotesAtom = atom(
+  (get) => get(pendingPlacementsAtom),
   (get, set, width: number, height: number) => {
-    const pending = get(pendingPlacementAtom);
+    const pending = get(pendingPlacementsAtom);
     const board = get(boardAtom);
-    if (!pending || pending.boardId !== board?.id || !width || !height) return;
-    set(pendingPlacementAtom, null);
+    if (!pending || pending.boardId !== board?.id || !width || !height) return [];
+    set(pendingPlacementsAtom, null);
     const center = boardPoint(board.viewport, { x: width / 2, y: height / 2 });
-    set(addNotePlacementAtom, pending.noteId, center);
+    return set(addNotePlacementsAtom, pending.noteIds, center);
   },
 );
 
@@ -135,7 +132,7 @@ export const createBoardNoteAtom = atom(null, (get, set, center: { x: number; y:
   if (!board || (source && !board.placements.some((item) => item.id === source.from)) || !get(notesReadyAtom)) return;
   const noteId = set(createNoteAtom, board.parentGroupId, content);
   if (!noteId) return;
-  const placementId = set(addNotePlacementAtom, noteId, center, source);
+  const [placementId] = set(addNotePlacementsAtom, [noteId], center, source);
   set(activeDocumentAtom, "board");
   if (placementId && !content) set(editingPlacementIdAtom, placementId);
 });
@@ -155,10 +152,24 @@ export const addImagePlacementAtom = atom(null, (get, set, image: { imageId: str
     width,
     height,
   };
-  set(changeBoardContentAtom, appendPlacement(board, placement, center, source));
+  set(changeBoardContentAtom, appendPlacements(board, [placement], center, source));
   set(selectedPlacementIdAtom, placement.id);
   set(editingPlacementIdAtom, null);
 });
+
+export const addTextAtom = atom(null, (get, set, frame: Pick<TextPlacement, "text" | "x" | "y" | "width" | "height">, point: DrawingPoint, source?: ConnectionSource) => {
+  const board = get(boardAtom);
+  if (!board || (source && !board.placements.some((item) => item.id === source.from))) return;
+  const placement: TextPlacement = { ...frame, id: crypto.randomUUID(), fontSize: DEFAULT_TEXT_SIZE, autoWidth: true };
+  set(changeBoardContentAtom, appendPlacements(board, [placement], point, source));
+  set(selectedPlacementIdAtom, placement.id);
+  set(editingPlacementIdAtom, null);
+});
+
+const measuredKeys = (placement: BoardPlacement, previous: BoardPlacement) => {
+  if (isTextPlacement(placement)) return placement.autoWidth ? ["width", "height"] : ["height"];
+  return "autoHeight" in placement && "autoHeight" in previous && placement.autoHeight && previous.autoHeight ? ["height"] : [];
+};
 
 export const updatePlacementAtom = atom(null, (get, set, placement: BoardPlacement) => {
   const board = get(boardAtom);
@@ -166,9 +177,10 @@ export const updatePlacementAtom = atom(null, (get, set, placement: BoardPlaceme
   const previous = board.placements.find((item) => item.id === placement.id);
   if (!previous || Object.entries(placement).every(([key, value]) => previous[key as keyof BoardPlacement] === value)) return;
   const placements = board.placements.map((item) => item.id === placement.id ? placement : item);
-  const automaticHeight = "autoHeight" in placement && "autoHeight" in previous && placement.autoHeight && previous.autoHeight &&
-    Object.entries(placement).every(([key, value]) => key === "height" || previous[key as keyof BoardPlacement] === value);
-  if (automaticHeight) set(boardAtom, { ...board, placements });
+  const measured = measuredKeys(placement, previous);
+  const automaticSize = measured.length > 0 &&
+    Object.entries(placement).every(([key, value]) => measured.includes(key) || previous[key as keyof BoardPlacement] === value);
+  if (automaticSize) set(boardAtom, { ...board, placements });
   else set(changeBoardContentAtom, { placements });
 });
 

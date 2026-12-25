@@ -36,7 +36,7 @@ export function ProjectSwitcher() {
       </button>
       <div id="folder-switcher" popover="auto" role={visible ? "dialog" : undefined} ref={popup} aria-label={t("Folders")}
         onToggle={event => setVisible(event.newState === "open")}
-        className="fixed inset-auto m-0 max-h-[70dvh] w-[300px] max-w-[calc(100vw-16px)] overflow-y-auto rounded-xl border border-border bg-surface p-3 text-foreground shadow-xl">
+        className="popup fixed inset-auto m-0 max-h-[70dvh] w-[300px] max-w-[calc(100vw-16px)] overflow-y-auto p-1.5">
         {visible && <Folders close={() => popup.current?.hidePopover()} />}
       </div>
     </>
@@ -57,8 +57,7 @@ export function ProjectWelcome() {
   );
 }
 
-const button = "rounded-lg px-3 py-2 hover:bg-surface-hover disabled:opacity-50";
-const action = "flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium hover:bg-surface-hover";
+const welcomeAction = "flex items-center gap-3 rounded-lg bg-surface px-3 py-4 font-medium hover:bg-surface-hover";
 
 function Folders({ close }: { close?: () => void }) {
   const [managing, setManaging] = useState(false);
@@ -123,14 +122,14 @@ function Folders({ close }: { close?: () => void }) {
     : location;
 
   return (
-    <fieldset className="min-w-0 space-y-3 text-sm" disabled={busy}>
+    <fieldset className={`min-w-0 text-sm ${quick ? "" : "space-y-3"}`} disabled={busy}>
       {mode === "list" ? <>
-        {quick && <ul className="max-h-[35dvh] overflow-y-auto border-b border-border pb-2">
+        {quick && <ul className="max-h-[35dvh] overflow-y-auto">
           {entries.map(entry => (
             <li key={entry.id}>
               <button title={entry.path} disabled={!entry.available} aria-current={entry.current}
                 onClick={() => entry.current ? close?.() : void change({ type: "select", id: entry.id })}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left hover:bg-surface-hover disabled:opacity-50">
+                className="popup-row">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{entry.name}</span>
                   {entries.some(other => other.id !== entry.id && other.name === entry.name) &&
@@ -144,8 +143,9 @@ function Folders({ close }: { close?: () => void }) {
             </li>
           ))}
         </ul>}
+        {quick && <div className="popup-divider" />}
         <div className={close ? "grid" : "grid gap-3 sm:grid-cols-2"}>
-          <button className={action + (close ? "" : " bg-surface py-4")} onClick={() => {
+          <button className={close ? "popup-row" : welcomeAction} onClick={() => {
             setName("");
             setLocation("");
             setError("");
@@ -154,14 +154,16 @@ function Folders({ close }: { close?: () => void }) {
           }}>
             <FolderIcon create />{t("Create folder")}
           </button>
-          <button className={action + (close ? "" : " bg-surface py-4")} onClick={() => void choose(false)}>
+          <button className={close ? "popup-row" : welcomeAction} onClick={() => void choose(false)}>
             <FolderIcon />{t("Open folder")}
           </button>
         </div>
-        {close && <button type="button" className="w-full border-t border-border px-3 pt-3 text-left text-muted hover:text-foreground"
-          onClick={() => { setManaging(!managing); setExpanded(null); }}>
-          {t(managing ? "Back" : "Manage folders")}
-        </button>}
+        {close && <>
+          <div className="popup-divider" />
+          <button type="button" className="popup-row" onClick={() => { setManaging(!managing); setExpanded(null); }}>
+            {t(managing ? "Back" : "Manage folders")}
+          </button>
+        </>}
         {!quick && entries.length > 0 && <section className="border-t border-border pt-3">
           <h2 className="mb-1 px-3 text-xs font-medium text-muted">{t("Recent folders")}</h2>
           <ul>
@@ -178,17 +180,17 @@ function Folders({ close }: { close?: () => void }) {
                     aria-label={t("Folder actions") + " · " + entry.name}
                     onClick={() => setExpanded(expanded === entry.id ? null : entry.id)}>•••</button>
                 </div>
-                {expanded === entry.id && <div className="mx-2 grid rounded-lg bg-background p-1 text-left text-xs [&>button]:text-left">
-                  {entry.current && <button className={button} onClick={() => {
+                {expanded === entry.id && <div className="mx-2 grid rounded-lg bg-background p-1">
+                  {entry.current && <button className="popup-row" onClick={() => {
                     setName(entry.name);
                     setLocation(entry.path.slice(0, -entry.name.length));
                     setMode("rename");
                     setError("");
                   }}>{t("Rename")}</button>}
-                  {entry.available && <button className={button} onClick={() => {
+                  {entry.available && <button className="popup-row" onClick={() => {
                     void window.markis.openFolder(entry.id).catch(() => setError("Could not open folder."));
                   }}>{t("Show in file manager")}</button>}
-                  <button className={button} onClick={() => void forget(entry)}>{t("Remove from list")}</button>
+                  <button className="popup-row" onClick={() => void forget(entry)}>{t("Remove from list")}</button>
                 </div>}
               </li>
             ))}
@@ -211,14 +213,14 @@ function Folders({ close }: { close?: () => void }) {
               <div className="mt-1.5 flex items-center rounded-lg border border-border bg-background">
                 <input id="folder-location" readOnly value={location} title={location} placeholder={t("Choose location")}
                   className="min-w-0 flex-1 truncate bg-transparent px-3 py-2 text-muted" />
-                {mode === "create" && <button type="button" className={button + " text-primary"} onClick={() => void choose(true)}>{t("Browse")}</button>}
+                {mode === "create" && <button type="button" className="popup-button mr-1" onClick={() => void choose(true)}>{t("Browse")}</button>}
               </div>
             </div>
           </>}
           {location && (mode === "initialize" || name.trim()) && <output className="block break-all text-xs text-muted">{mode === "initialize" ? location : destination}</output>}
           <div className="flex justify-end gap-2">
-            <button className={button} type="button" onClick={() => { setMode("list"); setError(""); }}>{t("Cancel")}</button>
-            <button className="rounded-lg bg-primary px-4 py-2 font-medium text-background disabled:opacity-50"
+            <button className="popup-button" type="button" onClick={() => { setMode("list"); setError(""); }}>{t("Cancel")}</button>
+            <button className="popup-button" data-tone="primary"
               disabled={mode !== "initialize" && (!name.trim() || !location)}>
               {t(mode === "initialize" ? "Use folder" : mode === "rename" ? "Rename" : "Create")}
             </button>

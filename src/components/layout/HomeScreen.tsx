@@ -3,6 +3,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { createBoardAtom, selectBoardAtom } from "../../store/board-atoms";
 import { boardsAtom, boardsReadyAtom } from "../../store/board-library-atoms";
 import { groupsReadyAtom } from "../../store/group-atoms";
+import { DocumentIcon } from "../ui/DocumentIcon";
 import { createNoteAtom, notesAtom, notesReadyAtom, selectedNoteIdAtom } from "../../store/note-atoms";
 
 type DocumentListProps = {
@@ -14,6 +15,7 @@ type DocumentListProps = {
 
 function DocumentList({ label, documents, ready, onOpen }: DocumentListProps) {
   const t = useTranslation();
+  if (ready && !documents.length) return null;
   const sortedDocuments = [...documents].sort((a, b) => a.title.localeCompare(b.title));
 
   return (
@@ -21,8 +23,6 @@ function DocumentList({ label, documents, ready, onOpen }: DocumentListProps) {
       <h2 className="mb-3 text-sm font-medium text-muted">{t(label)}</h2>
       {!ready ? (
         <p role="status" className="text-sm text-muted">{t("Loading…")}</p>
-      ) : sortedDocuments.length === 0 ? (
-        <p className="text-sm text-muted">{t(label === "Notes" ? "No notes yet." : "No boards yet.")}</p>
       ) : (
         <ul className="space-y-1">
           {sortedDocuments.map((document) => (
@@ -64,9 +64,11 @@ export function HomeScreen() {
               type="button"
               disabled={!notesReady}
               onClick={() => createNote()}
-              className="cursor-pointer rounded-lg border border-border bg-surface px-5 py-3 text-sm font-medium text-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
+              className="home-create"
             >
-              {t("New note")}</button>
+              <DocumentIcon type="note" create className="size-6" />
+              {t("New note")}
+            </button>
             <DocumentList label="Notes" documents={notes} ready={notesReady} onOpen={selectNote} />
           </div>
           <div className="flex min-w-0 flex-col gap-6">
@@ -74,9 +76,11 @@ export function HomeScreen() {
               type="button"
               disabled={!boardsReady || !groupsReady}
               onClick={() => createBoard()}
-              className="cursor-pointer rounded-lg border border-border bg-surface px-5 py-3 text-sm font-medium text-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
+              className="home-create"
             >
-              {t("New board")}</button>
+              <DocumentIcon type="board" create className="size-6" />
+              {t("New board")}
+            </button>
             <DocumentList label="Boards" documents={boards} ready={boardsReady} onOpen={selectBoard} />
           </div>
         </div>

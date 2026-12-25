@@ -3,6 +3,7 @@
 @import "./editor.css";
 @import "./board.css";
 @import "./layout.css";
+@import "./popups.css";
 
 @theme inline {
   --color-background: var(--background);

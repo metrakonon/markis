@@ -39,7 +39,7 @@ type PanelButtonProps = {
 function PanelButton({ icon, label, active, onClick }: PanelButtonProps) {
   return (
     <button type="button" title={label} aria-label={label} aria-pressed={active} onClick={onClick}
-      className="grid size-8 shrink-0 place-items-center rounded-md text-muted hover:bg-surface-hover hover:text-foreground aria-pressed:bg-surface-active aria-pressed:text-foreground">
+      className="grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-hover hover:text-foreground aria-pressed:bg-surface-active aria-pressed:text-foreground">
       {icon === "EN" || icon === "UA" ? (
         <span aria-hidden="true" className="text-xs font-semibold">{icon}</span>
       ) : (

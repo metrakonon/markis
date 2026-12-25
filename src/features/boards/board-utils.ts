@@ -1,4 +1,4 @@
-import type { BoardViewport, BoardPlacement, MinimapArea } from "./types";
+import type { BoardViewport, BoardPlacement, MinimapArea, TextPlacement } from "./types";
 
 export const DEFAULT_BOARD_ZOOM = 1;
 export const MIN_BOARD_ZOOM = 0.15;
@@ -31,18 +31,38 @@ export function zoomBoard(viewport: BoardViewport, zoom: number, anchor: { x: nu
 
 export type ResizeDirection = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
 
+export const textSizes = [
+  { label: "S", name: "Small", value: 24 },
+  { label: "M", name: "Medium", value: 40 },
+  { label: "L", name: "Large", value: 64 },
+  { label: "XL", name: "Extra large", value: 96 },
+] as const;
+
+export const DEFAULT_TEXT_SIZE = 40;
+const MIN_TEXT_SIZE = 12;
+const MIN_SCALED_WIDTH = 48;
+
+export function isTextPlacement(placement: BoardPlacement): placement is TextPlacement {
+  return "fontSize" in placement;
+}
+
+export function keepsRatio(placement: BoardPlacement, direction: ResizeDirection) {
+  return "imageId" in placement || (isTextPlacement(placement) && direction.length === 2);
+}
+
 export function changePlacement<T extends BoardPlacement>(placement: T, dx: number, dy: number, zoom: number, direction: ResizeDirection | null): T {
   if (!direction) return { ...placement, x: placement.x + dx / zoom, y: placement.y + dy / zoom };
   const west = direction.includes("w");
   const north = direction.includes("n");
-  if ("imageId" in placement) {
+  if (keepsRatio(placement, direction)) {
     const horizontal = west || direction.includes("e");
     const vertical = north || direction.includes("s");
     const ratio = placement.width / placement.height;
     const growX = (west ? -dx : dx) / zoom;
     const growY = (north ? -dy : dy) / zoom;
     const delta = !vertical ? growX : !horizontal ? growY * ratio : (growX + growY / ratio) / (1 + 1 / ratio ** 2);
-    const width = Math.max(Math.min(48, placement.width), placement.width + delta);
+    const minimum = isTextPlacement(placement) ? placement.width * MIN_TEXT_SIZE / placement.fontSize : MIN_SCALED_WIDTH;
+    const width = Math.max(Math.min(minimum, placement.width), placement.width + delta);
     const height = width / ratio;
     return {
       ...placement,
@@ -50,7 +70,12 @@ export function changePlacement<T extends BoardPlacement>(placement: T, dx: numb
       y: placement.y + (placement.height - height) * (north ? 1 : vertical ? 0 : 0.5),
       width,
       height,
+      ...(isTextPlacement(placement) && { fontSize: placement.fontSize * width / placement.width }),
     };
+  }
+  if (isTextPlacement(placement)) {
+    const width = Math.max(MIN_SCALED_WIDTH, placement.width + (west ? -dx : dx) / zoom);
+    return { ...placement, x: west ? placement.x + placement.width - width : placement.x, width, autoWidth: false };
   }
   const width = Math.max(200, placement.width + (west ? -dx : direction.includes("e") ? dx : 0) / zoom);
   const height = Math.max(88, placement.height + (north ? -dy : direction.includes("s") ? dy : 0) / zoom);
@@ -66,7 +91,11 @@ export function changePlacement<T extends BoardPlacement>(placement: T, dx: numb
 
 export function withPlacementFrame(placement: BoardPlacement, frame: BoardPlacement): BoardPlacement {
   const { x, y, width, height } = frame;
-  return { ...placement, x, y, width, height, ...("autoHeight" in frame && { autoHeight: frame.autoHeight }) };
+  return {
+    ...placement, x, y, width, height,
+    ...("autoHeight" in frame && { autoHeight: frame.autoHeight }),
+    ...(isTextPlacement(frame) && { fontSize: frame.fontSize, autoWidth: frame.autoWidth }),
+  };
 }
 
 export type SurfaceSize = { width: number; height: number };
@@ -75,7 +104,7 @@ export function visibleBoardArea(viewport: BoardViewport, size: SurfaceSize) {
   return { x: -viewport.x / viewport.zoom, y: -viewport.y / viewport.zoom, width: size.width / viewport.zoom, height: size.height / viewport.zoom };
 }
 
-export function isPlacementVisible(placement: BoardPlacement, viewport: BoardViewport, size: SurfaceSize, margin = 200) {
+export function isPlacementVisible(placement: Pick<BoardPlacement, "x" | "y" | "width" | "height">, viewport: BoardViewport, size: SurfaceSize, margin = 200) {
   const area = visibleBoardArea(viewport, size);
   const padding = margin / viewport.zoom;
   return placement.x + placement.width >= area.x - padding && placement.x <= area.x + area.width + padding &&

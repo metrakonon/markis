@@ -1,6 +1,6 @@
 import { useTranslation } from "../../hooks/use-translation";
 import { useEffect, useRef, useState } from "react";
-import type { MouseEvent } from "react";
+import type { KeyboardEvent, MouseEvent } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { expandedGroupIdsAtom, vaultCreationGroupIdAtom } from "../../store/group-atoms";
 import {
@@ -8,15 +8,19 @@ import {
   vaultRevealGroupIdAtom,
 } from "../../store/layout-atoms";
 import { useExplorer } from "../../hooks/use-explorer";
-import { DeleteItemDialog } from "../ui/DeleteItemDialog";
+import { DeleteItemsDialog } from "../ui/DeleteItemsDialog";
 import { ContextMenu } from "../ui/ContextMenu";
 import type { ContextMenuAction } from "../ui/ContextMenu";
-import type { ExplorerItem } from "../../features/explorer/types";
+import { DeleteDropZone } from "./DeleteDropZone";
 import { AddToBoardDialog } from "./AddToBoardDialog";
-import { MoveItemDialog } from "./MoveItemDialog";
+import { MoveItemsDialog } from "./MoveItemsDialog";
+import { navigateTree } from "../../features/explorer/tree-keyboard";
+import type { ExplorerItem } from "../../features/explorer/types";
 import { GroupItem } from "./GroupItem";
 import { ExplorerDocuments } from "./ExplorerDocuments";
 import { DocumentIcon } from "../ui/DocumentIcon";
+import { MenuIcon } from "../ui/MenuIcon";
+import { TrashIcon } from "../ui/TrashIcon";
 
 type BackgroundMenu = {
   x: number;
@@ -30,8 +34,8 @@ export function ExplorerTree() {
   const vaultRevealGroupId = useAtomValue(vaultRevealGroupIdAtom);
   const [creationParentId, setCreationGroupId] = useAtom(vaultCreationGroupIdAtom);
 
-  const [boardNoteId, setBoardNoteId] = useState<string | null>(null);
-  const [movingItem, setMovingItem] = useState<ExplorerItem | null>(null);
+  const [boardNoteIds, setBoardNoteIds] = useState<string[]>([]);
+  const [itemsToMove, setItemsToMove] = useState<ExplorerItem[]>([]);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const [backgroundMenu, setBackgroundMenu] = useState<BackgroundMenu | null>(
@@ -48,15 +52,20 @@ export function ExplorerTree() {
     selectedBoardId,
     expandedIds,
     editingItem,
-    draggedItem,
+    draggedItems,
+    selection,
+    clearSelection,
+    selectAll,
     dropTargetId,
     rootHighlighted,
     contextMenu,
-    itemToDelete,
+    itemsToDelete,
     deleteTargetName,
     actions,
     closeContextMenu,
-    moveItem,
+    groupItems,
+    moveItems,
+    moveTargets,
     requestDelete,
     confirmDelete,
     cancelDelete,
@@ -111,84 +120,122 @@ export function ExplorerTree() {
     });
   };
 
-  const itemMenuActions: ContextMenuAction[] = [];
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || !(event.target instanceof Element) || !event.currentTarget.contains(event.target) || event.target.closest("input")) return;
+    if (event.code === "KeyA" && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) {
+      event.preventDefault();
+      selectAll();
+    } else if (selection.length && event.key === "Escape") {
+      event.preventDefault();
+      clearSelection();
+    } else if (selection.length && event.key === "Delete" && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+      event.preventDefault();
+      requestDelete(selection);
+    } else if (scrollContainerRef.current?.contains(event.target) && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey
+      && navigateTree(scrollContainerRef.current, event.target, event.key, actions.toggleGroup)) {
+      event.preventDefault();
+    }
+  };
 
-  if (contextMenu?.item.type === "group") {
-    const groupId = contextMenu.item.id;
+  const menuItems = contextMenu?.items ?? [];
+  const menuItem = menuItems.length === 1 ? menuItems[0] : undefined;
+  const itemMenuActions: ContextMenuAction[] = [];
+  const moveActions: ContextMenuAction[] = moveTargets(menuItems).length
+    ? [{ label: "Move", icon: <MenuIcon name="move" />, onClick: () => setItemsToMove(menuItems) }] : [];
+
+  if (menuItems.length > 1) {
+    const noteIds = menuItems.filter(({ type }) => type === "note").map(({ id }) => id);
+    itemMenuActions.push(
+      ...(boardsReady && noteIds.length ? [{ label: "Add to board", icon: <DocumentIcon type="board" create />, onClick: () => setBoardNoteIds(noteIds) }] : []),
+      { label: "New group from selection", icon: <DocumentIcon type="group" create />, onClick: () => groupItems(menuItems) },
+      ...moveActions,
+      ...(boardsReady ? [{ label: "Delete", icon: <TrashIcon />, shortcut: "Del", separator: true, danger: true, onClick: () => requestDelete(menuItems) }] : []),
+    );
+  } else if (menuItem?.type === "group") {
+    const groupId = menuItem.id;
 
     itemMenuActions.push(
       {
         label: "New Note",
+        icon: <DocumentIcon type="note" create />,
         onClick: () => actions.createNote(groupId),
       },
       {
         label: "New Board",
+        icon: <DocumentIcon type="board" create />,
         onClick: () => actions.createBoard(groupId),
       },
       {
         label: "New Group",
+        icon: <DocumentIcon type="group" create />,
         onClick: () => actions.createGroup(groupId),
       },
       {
         label: "Rename",
+        icon: <MenuIcon name="rename" />,
+        shortcut: "F2",
         separator: true,
         onClick: () => actions.rename(groupId, "group"),
       },
+      ...moveActions,
       ...(boardsReady ? [{
-        label: "Delete Group",
+        label: "Delete",
+        icon: <TrashIcon />,
+        shortcut: "Del",
         separator: true,
         danger: true,
-        onClick: () => requestDelete({ id: groupId, type: "group" }),
+        onClick: () => requestDelete([menuItem]),
       }] : []),
     );
-  } else if (contextMenu?.item.type === "note") {
-    const noteId = contextMenu.item.id;
+  } else if (menuItem?.type === "note") {
+    const noteId = menuItem.id;
 
     if (boardsReady) itemMenuActions.push({
       label: "Add to board",
-      onClick: () => setBoardNoteId(noteId),
+      icon: <DocumentIcon type="board" create />,
+      onClick: () => setBoardNoteIds([noteId]),
     });
 
     itemMenuActions.push(
       {
         label: "Rename",
+        icon: <MenuIcon name="rename" />,
+        shortcut: "F2",
         onClick: () => actions.rename(noteId, "note"),
       },
+      ...moveActions,
       {
-        label: "Delete Note",
+        label: "Delete",
+        icon: <TrashIcon />,
+        shortcut: "Del",
         separator: true,
         danger: true,
-        onClick: () => requestDelete({ id: noteId, type: "note" }),
+        onClick: () => requestDelete([menuItem]),
       },
     );
-  } else if (contextMenu?.item.type === "board") {
-    const boardId = contextMenu.item.id;
+  } else if (menuItem?.type === "board") {
+    const boardId = menuItem.id;
     itemMenuActions.push(
-      { label: "Rename", onClick: () => actions.rename(boardId, "board") },
-      { label: "Delete Board", separator: true, danger: true, onClick: () => requestDelete({ id: boardId, type: "board" }) },
+      { label: "Rename", icon: <MenuIcon name="rename" />, shortcut: "F2", onClick: () => actions.rename(boardId, "board") },
+      ...moveActions,
+      { label: "Delete", icon: <TrashIcon />, shortcut: "Del", separator: true, danger: true, onClick: () => requestDelete([menuItem]) },
     );
-  }
-
-  if (contextMenu) {
-    const item = contextMenu.item;
-    const deleteIndex = itemMenuActions.findIndex((action) => action.danger);
-    itemMenuActions.splice(deleteIndex < 0 ? itemMenuActions.length : deleteIndex, 0, {
-      label: "Move",
-      onClick: () => setMovingItem(item),
-    });
   }
 
   const backgroundMenuActions: ContextMenuAction[] = [
     {
       label: "New Note",
+      icon: <DocumentIcon type="note" create />,
       onClick: () => actions.createNote(rootId),
     },
     {
       label: "New Board",
+      icon: <DocumentIcon type="board" create />,
       onClick: () => actions.createBoard(rootId),
     },
     {
       label: "New Group",
+      icon: <DocumentIcon type="group" create />,
       onClick: () => actions.createGroup(rootId),
     },
   ];
@@ -196,25 +243,16 @@ export function ExplorerTree() {
   return (
     <div
       onContextMenu={handleBackgroundContextMenu}
+      onKeyDown={handleKeyDown}
       className="explorer-tree flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <div
-        onDragOver={(event) => actions.dragOver(event, rootId)}
-        onDragLeave={(event) => actions.dragLeave(event, rootId)}
-        onDrop={(event) => actions.drop(event, rootId)}
-        className={`flex min-h-10 shrink-0 items-center justify-center ${
-          rootHighlighted
-            ? "bg-primary/20 ring-1 ring-inset ring-primary"
-            : ""
-        }`}
-      >
-        <div className="explorer-create flex items-center gap-1" role="group" aria-label={t("Explorer")}>
+      <div className="flex min-h-10 shrink-0 items-center justify-center">
+        <div className="explorer-create" role="group" aria-label={t("Explorer")}>
           <button
             type="button"
             title={t("New Note")}
             aria-label={t("New Note")}
             onClick={() => actions.createNote(creationParentId)}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground"
           >
             <DocumentIcon type="note" create className="size-[18px]" />
           </button>
@@ -225,7 +263,6 @@ export function ExplorerTree() {
             aria-label={t("New Board")}
             disabled={!boardsReady}
             onClick={() => actions.createBoard(creationParentId)}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground disabled:cursor-default disabled:opacity-40"
           >
             <DocumentIcon type="board" create className="size-[18px]" />
           </button>
@@ -235,25 +272,10 @@ export function ExplorerTree() {
             title={t("New Group")}
             aria-label={t("New Group")}
             onClick={() => actions.createGroup(rootId)}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-hover hover:text-foreground"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <path d="M3 8V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2" />
-              <path d="M3 11h11M3 11v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4" />
-              <path d="M19 10v8M15 14h8" />
-            </svg>
+            <DocumentIcon type="group" create className="size-[18px]" />
           </button>
           <button type="button" title={t("Collapse all")} aria-label={t("Collapse all")}
-            className="grid size-7 place-items-center rounded text-muted hover:bg-surface-hover hover:text-foreground"
             onClick={() => {
               setExpanded([]);
               setCreationGroupId(null);
@@ -267,10 +289,17 @@ export function ExplorerTree() {
 
       <div
         ref={scrollContainerRef}
+        data-drop-target={rootHighlighted || undefined}
+        onDragOver={(event) => actions.dragOver(event, rootId)}
+        onDragLeave={(event) => actions.dragLeave(event, rootId)}
+        onDrop={(event) => actions.drop(event, rootId)}
         onClick={event => {
-          if (event.target === event.currentTarget) setCreationGroupId(null);
+          if (event.target !== event.currentTarget) return;
+          setCreationGroupId(null);
+          clearSelection();
         }}
-        className="min-h-0 flex-1 overflow-y-auto px-2 pb-2"
+        tabIndex={-1}
+        className="explorer-list min-h-0 flex-1 overflow-y-auto px-2 pb-12 outline-none"
       >
         {rootGroups.map((group) => (
           <GroupItem
@@ -285,7 +314,8 @@ export function ExplorerTree() {
             revealedGroupId={vaultRevealGroupId}
             expandedIds={expandedIds}
             editingItem={editingItem}
-            draggedItem={draggedItem}
+            draggedItems={draggedItems}
+            selection={selection}
             dropTargetId={dropTargetId}
             actions={actions}
           />
@@ -298,25 +328,18 @@ export function ExplorerTree() {
           selectedBoardId={selectedBoardId}
           selectedNoteId={selectedNoteId}
           editingItem={editingItem}
-          draggedItem={draggedItem}
+          draggedItems={draggedItems}
+          selection={selection}
           actions={actions}
         />
 
         {boardError && <p role="alert" className="px-3 py-2 text-xs text-muted">{t(boardError)}</p>}
-
-        {rootGroups.length === 0 && rootNotes.length === 0 && rootBoards.length === 0 && (
-          <div className="px-3 py-3 text-xs text-muted">#notehere</div>
-        )}
-
-        <div
-          onDragOver={(event) => actions.dragOver(event, rootId)}
-          onDragLeave={(event) => actions.dragLeave(event, rootId)}
-          onDrop={(event) => actions.drop(event, rootId)}
-          className={`mt-2 min-h-12 rounded-md ${
-            rootHighlighted ? "bg-primary/10" : ""
-          }`}
-        />
       </div>
+
+      {draggedItems.length > 0 && boardsReady && <DeleteDropZone onDelete={() => {
+        requestDelete(draggedItems);
+        actions.dragEnd();
+      }} />}
 
       {contextMenu && (
         <ContextMenu
@@ -336,13 +359,9 @@ export function ExplorerTree() {
         />
       )}
 
-      {boardNoteId && <AddToBoardDialog noteId={boardNoteId} onClose={() => setBoardNoteId(null)} />}
-      {movingItem && <MoveItemDialog item={movingItem} groups={groups}
-        currentParentId={(movingItem.type === "group" ? groups : movingItem.type === "note" ? notes : boards).find(({ id }) => id === movingItem.id)?.parentGroupId ?? null}
-        onClose={() => setMovingItem(null)}
-        onMove={(parentId) => { moveItem(movingItem, parentId); setMovingItem(null); }}
-      />}
-      <DeleteItemDialog item={itemToDelete} name={deleteTargetName} onConfirm={confirmDelete} onCancel={cancelDelete} />
+      {boardNoteIds.length > 0 && <AddToBoardDialog noteIds={boardNoteIds} onClose={() => setBoardNoteIds([])} />}
+      {itemsToMove.length > 0 && <MoveItemsDialog groups={groups} targets={moveTargets(itemsToMove)} onMove={(targetId) => moveItems(itemsToMove, targetId)} onClose={() => setItemsToMove([])} />}
+      <DeleteItemsDialog items={itemsToDelete} name={deleteTargetName} onConfirm={confirmDelete} onCancel={cancelDelete} />
     </div>
   );
 }

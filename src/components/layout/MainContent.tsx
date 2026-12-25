@@ -35,7 +35,7 @@ export function MainContent() {
         activeElement instanceof HTMLElement &&
         !editorElement.contains(activeElement) &&
         activeElement.matches(
-          'input, textarea, select, [contenteditable="true"]',
+          'input, textarea, select, [contenteditable="true"], .explorer-tree *',
         )
       ) {
         return;

@@ -1,0 +1,221 @@
+:root {
+  --danger: #b93b3b;
+}
+
+:root[data-theme="dark"] {
+  --danger: #f0908a;
+}
+
+.popup {
+  border: 1px solid var(--object-edge);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--object-shadow-hover);
+  animation: popup-enter 120ms ease-out;
+}
+
+@keyframes popup-enter {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+.popup-backdrop,
+dialog.popup::backdrop {
+  background: rgb(0 0 0 / 30%);
+  backdrop-filter: blur(3px);
+}
+
+.popup-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 9px;
+  color: var(--foreground);
+  cursor: pointer;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  outline: none;
+  text-align: left;
+}
+
+.popup-row:is(:hover, :focus-visible, [data-active]):not(:disabled) {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+.popup-row:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.popup-row > svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted);
+}
+
+.popup-row[data-danger],
+.popup-row[data-danger] > svg {
+  color: var(--danger);
+}
+
+.popup-row[data-danger]:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--danger) 13%, transparent);
+}
+
+.popup-shortcut {
+  margin-left: auto;
+  padding-left: 1.5rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+
+.popup-divider {
+  height: 1px;
+  margin: 0.25rem 0.625rem;
+  background: var(--object-edge);
+}
+
+.popup-title {
+  padding: 0.375rem 0.625rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.popup-button {
+  min-height: 2rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 999px;
+  color: var(--foreground);
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+.popup-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--foreground) 13%, transparent);
+}
+
+.popup-button:focus-visible {
+  outline: 2px solid var(--object-ring);
+  outline-offset: 2px;
+}
+
+.popup-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.popup-button[data-tone="primary"] {
+  background: var(--primary);
+  color: var(--background);
+}
+
+.popup-button[data-tone="primary"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 85%, var(--foreground));
+}
+
+.popup-button[data-tone="danger"] {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+
+.popup-button[data-tone="danger"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 26%, transparent);
+}
+
+.document-picker-search {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0.625rem 0.5rem;
+  color: var(--muted);
+}
+
+.document-picker-search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  outline: none;
+}
+
+.document-picker-search input::placeholder {
+  color: var(--muted);
+}
+
+.document-picker-results {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.document-picker-results .popup-row {
+  height: 44px;
+  padding-block: 0;
+}
+
+.document-picker-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.document-picker-text > span {
+  display: block;
+  overflow: hidden;
+  line-height: 1.125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.document-picker-text > span + span {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  line-height: 0.875rem;
+}
+
+.document-picker-empty {
+  padding: 0.5rem 0.625rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.inline-name-input {
+  flex: 1;
+  min-width: 0;
+  margin: 3px 4px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  background: color-mix(in srgb, #7096bd 16%, transparent);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  outline: none;
+}
+
+@media (max-width: 767px), (pointer: coarse) and (max-width: 950px) {
+  .popup-row,
+  .popup-button {
+    min-height: 44px;
+  }
+
+  .document-picker-search input {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup {
+    animation: none;
+  }
+}

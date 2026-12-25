@@ -3,6 +3,7 @@ import type { PointerEvent } from "react";
 import type { BoardViewport, BoardPlacement } from "../features/boards/types";
 import type { ResizeDirection } from "../features/boards/board-utils";
 import { boardPoint, changePlacement, zoomBoard } from "../features/boards/board-utils";
+import { snapMove, snapResize, type SnapFrame, type SnapGuide } from "../features/boards/snap-guides";
 
 type Point = { x: number; y: number };
 
@@ -16,6 +17,7 @@ type Gesture = {
   viewport: BoardViewport;
   placement?: BoardPlacement;
   members?: string[];
+  copyable?: string[];
   selectionStart?: Point;
   resize: ResizeDirection | null;
 };
@@ -34,11 +36,13 @@ const pointAt = (event: PointerEvent<HTMLElement>): Point => ({ x: event.clientX
 const midpoint = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const distanceBetween = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
-export type GroupMove = { members: string[]; dx: number; dy: number };
+export type GroupMove = { members: string[]; dx: number; dy: number; copy: boolean };
 
 export type SelectionArea = { x: number; y: number; width: number; height: number };
 
-type Preview = { point?: Point; area?: SelectionArea; group?: GroupMove; viewport?: BoardViewport; placement?: BoardPlacement };
+export type SnapScene = { frame: SnapFrame; targets: SnapFrame[] };
+
+type Preview = { guides?: SnapGuide[]; point?: Point; area?: SelectionArea; group?: GroupMove; viewport?: BoardViewport; placement?: BoardPlacement };
 
 export function useBoardGesture(
   viewport: BoardViewport,
@@ -46,6 +50,7 @@ export function useBoardGesture(
   commitPlacement: (placement: BoardPlacement, point?: Point) => void,
   commitGroup: (move: GroupMove, point?: Point) => void,
   commitSelection: (area: SelectionArea) => void,
+  snapScene: (ids: string[], copy: boolean) => SnapScene | null,
 ) {
   const gesture = useRef<Gesture | null>(null);
   const pinch = useRef<Pinch | null>(null);
@@ -58,7 +63,7 @@ export function useBoardGesture(
     event.preventDefault();
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
-    gesture.current = { target: event.currentTarget, pointerId: event.pointerId, pointerType: event.pointerType, point: pointAt(event), x: event.clientX, y: event.clientY, viewport, placement, resize, members, selectionStart };
+    gesture.current = { target: event.currentTarget, pointerId: event.pointerId, pointerType: event.pointerType, point: pointAt(event), x: event.clientX, y: event.clientY, viewport, placement, resize, members, copyable: members ?? (placement && !resize ? [placement.id] : undefined), selectionStart };
     latest.current = {};
     setPanning(!placement && !members && !selectionStart);
   };
@@ -126,11 +131,25 @@ export function useBoardGesture(
     if (!latest.current.group && !latest.current.placement && !latest.current.viewport && Math.hypot(dx, dy) < 4) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     const point = current.resize ? undefined : boardPoint(current.viewport, { x: event.clientX - bounds.left, y: event.clientY - bounds.top });
-    const next: Preview = current.members
-      ? { point, group: { members: current.members, dx: dx / current.viewport.zoom, dy: dy / current.viewport.zoom } }
-      : current.placement
-      ? { point, placement: changePlacement(current.placement, dx, dy, current.viewport.zoom, current.resize) }
-      : { viewport: { ...current.viewport, x: current.viewport.x + dx, y: current.viewport.y + dy } };
+    const copied = event.altKey ? current.copyable : undefined;
+    const members = copied ?? current.members;
+    const { zoom } = current.viewport;
+    const movedIds = members ?? (current.placement && [current.placement.id]);
+    const scene = movedIds && !event.ctrlKey && !event.metaKey ? snapScene(movedIds, Boolean(copied)) : null;
+    let next: Preview;
+    if (current.placement && current.resize) {
+      next = scene ? snapResize(current.placement, dx, dy, zoom, current.resize, scene.targets)
+        : { placement: changePlacement(current.placement, dx, dy, zoom, current.resize) };
+    } else if (movedIds) {
+      const snap = scene && snapMove({ ...scene.frame, x: scene.frame.x + dx / zoom, y: scene.frame.y + dy / zoom }, scene.targets, zoom);
+      const offset = { dx: dx / zoom + (snap?.dx ?? 0), dy: dy / zoom + (snap?.dy ?? 0) };
+      next = {
+        point,
+        guides: snap?.guides,
+        ...(members ? { group: { members, copy: Boolean(copied), ...offset } }
+          : current.placement && { placement: { ...current.placement, x: current.placement.x + offset.dx, y: current.placement.y + offset.dy } }),
+      };
+    } else next = { viewport: { ...current.viewport, x: current.viewport.x + dx, y: current.viewport.y + dy } };
     latest.current = next;
     setPreview(next);
   };

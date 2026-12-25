@@ -2,6 +2,7 @@ import { connectionCurve, curvePath, placedConnection, type BoardPoint } from ".
 import { BoardConnectionLine } from "./BoardConnectionLine";
 import { BoardGroupFrame } from "./BoardGroupFrame";
 import { UngroupIcon } from "./BoardActionIcon";
+import type { SnapFrame, SnapGuide } from "../../features/boards/snap-guides";
 import { BoardLabel } from "./BoardLabel";
 import { contrastingThemeStyle } from "../../themes/apply-theme";
 import { TrashIcon } from "../ui/TrashIcon";
@@ -26,9 +27,11 @@ type Props = {
   onLine: (id: string, additive: boolean) => void;
   onMove: (event: PointerEvent<HTMLElement>, group: BoardGroup) => void;
   onGroups: (groups: BoardGroup[]) => void;
+  snapTargets: (ids: string[]) => SnapFrame[];
+  onGuides: (guides: SnapGuide[]) => void;
 };
 
-export function BoardRelations({ board, placements, preview, detachedLine, selectedGroup, dropGroup, renamingGroup, onRenamingGroup, zoom, onSelectGroup, onDeleteGroup, selectedLines, onLine, onMove, onGroups }: Props) {
+export function BoardRelations({ board, placements, preview, detachedLine, selectedGroup, dropGroup, renamingGroup, onRenamingGroup, zoom, onSelectGroup, onDeleteGroup, selectedLines, onLine, onMove, onGroups, snapTargets, onGuides }: Props) {
   const t = useTranslation();
   const byId = new Map(placements.map((placement) => [placement.id, placement]));
   const groups = board.groups ?? [];
@@ -42,6 +45,8 @@ export function BoardRelations({ board, placements, preview, detachedLine, selec
       return <BoardGroupFrame key={group.id} group={group} members={members} selected={selectedGroup === group.id} dropTarget={dropGroup === group.id} zoom={zoom}
         onRename={() => onRenamingGroup(group.id)}
         onMove={(event) => { onSelectGroup(group.id); onMove(event, group); }}
+        snapTargets={() => snapTargets(group.members)}
+        onGuides={onGuides}
         onResize={(margins) => updateGroup(group.id, { margins })}>
         {selectedGroup === group.id && <div className="board-placement-actions board-group-actions" role="group" aria-label={t("Group actions")} data-board-overlay>
           <button type="button" title={t("Ungroup")} aria-label={t("Ungroup")} onClick={() => onGroups(groups.filter((item) => item.id !== group.id))}>

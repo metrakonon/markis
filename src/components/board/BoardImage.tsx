@@ -5,13 +5,19 @@ import { changePlacement, type ResizeDirection } from "../../features/boards/boa
 import { useStoredImage } from "../../hooks/use-stored-image";
 import { TrashIcon } from "../ui/TrashIcon";
 import { useBoardRename } from "../../hooks/use-board-rename";
+import { croppedImageStyle } from "../../features/boards/image-crop";
+import { MenuIcon } from "../ui/MenuIcon";
 import { BoardHeading } from "./BoardHeading";
+import { BoardImageCrop } from "./BoardImageCrop";
 import { BoardResize } from "./BoardResize";
 
 type BoardImageProps = {
   placement: ImagePlacement;
   connectionPorts: ReactNode;
   selected: boolean;
+  editing: boolean;
+  onEdit: () => void;
+  onEditEnd: () => void;
   highlighted: boolean;
   zoom: number;
   onSelect: () => void;
@@ -21,22 +27,23 @@ type BoardImageProps = {
   onChange: (placement: BoardPlacement) => void;
 };
 
-export function BoardImage({ connectionPorts, placement, selected, highlighted, zoom, onSelect, onRemove, onLeaveGroup, onStart, onChange }: BoardImageProps) {
+export function BoardImage({ connectionPorts, placement, selected, highlighted, editing, zoom, onEdit, onEditEnd, onSelect, onRemove, onLeaveGroup, onStart, onChange }: BoardImageProps) {
   const t = useTranslation();
   const preview = useRef<HTMLDialogElement>(null);
   const rename = useBoardRename();
   const { source, failed, markFailed } = useStoredImage(placement.imageId);
+  const cropping = editing && Boolean(source) && !failed;
 
   return (
     <figure
       data-board-placement={placement.id}
-      className={`board-image${highlighted ? " is-highlighted" : ""}${selected ? " is-selected" : ""}`}
+      className={`board-image${highlighted ? " is-highlighted" : ""}${selected ? " is-selected" : ""}${cropping ? " is-cropping" : ""}`}
       style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, "--board-control-scale": 1 / zoom } as CSSProperties}
       tabIndex={0}
       onDoubleClick={(event) => {
         if (rename.startFromLabel(event)) return;
         if (!source || failed || !(event.target instanceof Element) || event.target.closest("button,input,dialog")) return;
-        preview.current?.showModal();
+        onEdit();
       }}
       aria-label={placement.title || t("Image")}
       onFocus={onSelect}
@@ -50,7 +57,7 @@ export function BoardImage({ connectionPorts, placement, selected, highlighted, 
         if (event.target !== event.currentTarget) return;
         if (event.key === "Enter" && source && !failed) {
           event.preventDefault();
-          preview.current?.showModal();
+          onEdit();
           return;
         }
         if (event.key === "F2") {
@@ -71,8 +78,11 @@ export function BoardImage({ connectionPorts, placement, selected, highlighted, 
         onChange(changePlacement(placement, direction[0] * step, direction[1] * step, 1, null));
       }}
     >
-      {source && !failed ? <img src={source} alt={placement.title} draggable={false} onError={markFailed} /> : <span role="status">{failed ? t("Image unavailable") : t("Loading image…")}</span>}
-      <BoardHeading
+      {source && !failed ? !cropping && <div className="board-image-frame">
+        <img src={source} alt={placement.title} draggable={false} style={croppedImageStyle(placement.crop)} onError={markFailed} />
+      </div> : <span role="status">{failed ? t("Image unavailable") : t("Loading image…")}</span>}
+      {cropping && source && <BoardImageCrop placement={placement} source={source} zoom={zoom} onChange={onChange} onEnd={onEditEnd} />}
+      {!cropping && <BoardHeading
         title={placement.title}
         label={t("Title")}
         placeholder={t("Untitled Image")}
@@ -83,11 +93,12 @@ export function BoardImage({ connectionPorts, placement, selected, highlighted, 
         onRenameEnd={rename.end}
         onLeaveGroup={onLeaveGroup}
       >
+        <button type="button" title={t("Crop image")} aria-label={t("Crop image")} disabled={!source || failed} onClick={onEdit}><MenuIcon name="crop" /></button>
         <button type="button" title={t("Preview image")} aria-label={t("Preview image")} disabled={!source || failed} onClick={() => preview.current?.showModal()}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
         </button>
         <button type="button" aria-label={t("Remove from board")} title={t("Remove from board")} onClick={onRemove}><TrashIcon /></button>
-      </BoardHeading>
+      </BoardHeading>}
       {source && !failed && <dialog ref={preview} role="dialog" className="board-image-preview" data-board-overlay
         aria-label={t("Preview image")} onPointerDown={(event) => event.stopPropagation()}
         onKeyDown={(event) => event.stopPropagation()} onClick={(event) => {
@@ -97,8 +108,10 @@ export function BoardImage({ connectionPorts, placement, selected, highlighted, 
         <img src={source} alt={placement.title} />
         {placement.title && <p>{placement.title}</p>}
       </dialog>}
-      <BoardResize placement={placement} onStart={onStart} onChange={onChange} />
-      {connectionPorts}
+      {!cropping && <>
+        <BoardResize placement={placement} onStart={onStart} onChange={onChange} />
+        {connectionPorts}
+      </>}
     </figure>
   );
 }

@@ -57,7 +57,7 @@ export function InlineNameInput({
       onKeyDown={handleKeyDown}
       onBlur={save}
       onClick={(event) => event.stopPropagation()}
-      className="min-w-0 flex-1 rounded-sm border border-primary bg-background px-1 py-0.5 text-sm text-foreground outline-none"
+      className="inline-name-input"
     />
   );
 }

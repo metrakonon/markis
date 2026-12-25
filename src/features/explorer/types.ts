@@ -12,12 +12,13 @@ export type EditingItem = ExplorerItem & {
 };
 
 export type ContextMenuState = {
-  item: ExplorerItem;
+  items: ExplorerItem[];
   x: number;
   y: number;
 };
 
 export type ExplorerActions = {
+  select: (event: MouseEvent<HTMLElement>, item: ExplorerItem) => void;
   selectNote: (id: string) => void;
   selectBoard: (id: string) => void;
   createBoard: (parentId: string | null) => void;

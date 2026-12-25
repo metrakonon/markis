@@ -10,9 +10,9 @@ import { BoardView } from "../board/BoardView";
 import { AppHeader } from "./AppHeader";
 import { SidePanel } from "./SidePanel";
 import { MainContent } from "./MainContent";
-import { useDeleteItem } from "../../hooks/use-delete-item";
+import { useDeleteItems } from "../../hooks/use-delete-items";
 import { selectedNoteIdAtom } from "../../store/note-atoms";
-import { DeleteItemDialog } from "../ui/DeleteItemDialog";
+import { DeleteItemsDialog } from "../ui/DeleteItemsDialog";
 
 import { mobileLayoutQuery, isMobileLayout } from "../../features/layout/mobile-layout";
 
@@ -32,7 +32,7 @@ export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
   const activeDocument = useAtomValue(activeDocumentAtom);
   const selectedBoardId = useAtomValue(selectedBoardIdAtom);
   const selectedNoteId = useAtomValue(selectedNoteIdAtom);
-  const deletion = useDeleteItem();
+  const deletion = useDeleteItems();
 
   useEffect(() => {
     if (!mobile) return;
@@ -63,7 +63,7 @@ export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
           if (document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]')) return;
           event.preventDefault();
           event.stopPropagation();
-          deletion.requestDelete({ id: selectedNoteId, type: "note" });
+          deletion.requestDelete([{ id: selectedNoteId, type: "note" }]);
         }}
         onKeyDown={(event) => {
           if (mobile && activePanel && event.key === "Escape" && !event.defaultPrevented && !document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]')) {
@@ -76,10 +76,10 @@ export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
           const id = row?.dataset.deleteId;
           if (id && (type === "note" || type === "board" || type === "group")) {
             event.preventDefault();
-            deletion.requestDelete({ id, type });
+            deletion.requestDelete([{ id, type }]);
           } else if (event.target.closest("main") && activeDocument === "note" && selectedNoteId) {
             event.preventDefault();
-            deletion.requestDelete({ id: selectedNoteId, type: "note" });
+            deletion.requestDelete([{ id: selectedNoteId, type: "note" }]);
           }
         }}>
         {storageNotice}
@@ -95,7 +95,7 @@ export function AppLayout({ storageNotice }: { storageNotice: ReactNode }) {
             </div>
           </div>
         </div>
-        <DeleteItemDialog item={deletion.itemToDelete} name={deletion.deleteTargetName} onConfirm={deletion.confirmDelete} onCancel={deletion.cancelDelete} />
+        <DeleteItemsDialog items={deletion.itemsToDelete} name={deletion.deleteTargetName} onConfirm={deletion.confirmDelete} onCancel={deletion.cancelDelete} />
       </div>
     </EditorContext.Provider>
   );

@@ -82,7 +82,7 @@ export function ColorButton({ label = "Background color", presets = backgroundCo
         </svg>
       </button>
       {open && createPortal(
-        <div ref={panel} id={id} role="dialog" aria-label={t(label)} data-board-overlay className="color-button-panel" style={position}
+        <div ref={panel} id={id} role="dialog" aria-label={t(label)} data-board-overlay className="popup color-button-panel" style={position}
           onPointerDown={(event) => event.stopPropagation()}
           onKeyDown={(event) => {
             event.stopPropagation();

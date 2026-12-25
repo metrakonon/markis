@@ -16,7 +16,6 @@ import { BoardRelations } from "./BoardRelations";
 import { BoardText } from "./BoardText";
 
 const MARGIN = 64;
-const LIST_MARKER_STYLES = ".markis-editor li::marker { font-size: var(--list-marker-size, 1em); }";
 const ignore = () => {};
 
 export function BoardSnapshot({ board, onFinish }: { board: Board; onFinish: (image: Blob | null) => void }) {
@@ -46,7 +45,6 @@ export function BoardSnapshot({ board, onFinish }: { board: Board; onFinish: (im
   return createPortal(
     <div className="board-snapshot" inert>
       <div ref={snapshot} className="board-surface" style={{ width, height, backgroundColor: board.background?.color ?? "var(--background)" }}>
-        <style>{LIST_MARKER_STYLES}</style>
         <div className="board-world" style={{ transform: `translate(${-left}px, ${-top}px)` }}>
           <BoardRelations board={board} placements={placements} zoom={1} selectedGroup={null} renamingGroup={null} selectedLines={[]}
             onRenamingGroup={ignore} onSelectGroup={ignore} onDeleteGroup={ignore} onLine={ignore} onMove={ignore} onGroups={ignore}

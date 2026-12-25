@@ -34,10 +34,9 @@
   flex: 1;
   min-height: 20rem;
   width: 100%;
-  font-family: "Nunito", sans-serif;
-  font-size: 23px;
-  font-weight: 700;
-  line-height: 1.75;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.6;
   color: var(--foreground);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -49,7 +48,7 @@
 }
 
 .markis-editor p {
-  min-height: 1.75rem;
+  min-height: 1.6em;
   margin: 0;
 }
 
@@ -76,11 +75,7 @@
 }
 
 .markis-editor li {
-  padding-inline-start: calc(var(--list-marker-size, 1em) * 0.25);
-}
-
-.markis-editor li::marker {
-  font-size: var(--list-marker-size, 1em);
+  padding-inline-start: 0.25em;
 }
 
 .markis-editor ul ul {

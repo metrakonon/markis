@@ -1,4 +1,5 @@
 import type { CSSProperties, PointerEvent, ReactNode } from "react";
+import { DEFAULT_FONT, fontStyle, scaledFontSize } from "../../features/appearance/fonts";
 import { lineColors } from "../../features/appearance/color-presets";
 import { changePlacement, textSizes, type ResizeDirection } from "../../features/boards/board-utils";
 import type { TextPlacement } from "../../features/boards/types";
@@ -6,6 +7,8 @@ import { useBoardTextSize } from "../../hooks/use-board-text-size";
 import { useTranslation } from "../../hooks/use-translation";
 import { contrastingThemeStyle } from "../../themes/apply-theme";
 import { ColorButton } from "../appearance/ColorButton";
+import { FontOptions, FontSample } from "../appearance/FontOptions";
+import { ToolbarMenu } from "../ui/ToolbarMenu";
 import { TrashIcon } from "../ui/TrashIcon";
 import { BoardPlacementActions } from "./BoardPlacementActions";
 import { BoardResize } from "./BoardResize";
@@ -32,8 +35,8 @@ type BoardTextProps = {
 export function BoardText({ placement, connectionPorts, background, selected, highlighted, editing, measuring, zoom, onEdit, onEditEnd, onSelect, onRemove, onLeaveGroup, onStart, onChange }: BoardTextProps) {
   const t = useTranslation();
   const content = useBoardTextSize(placement, measuring && !editing, onChange);
-  const { text, fontSize, autoWidth, color } = placement;
-  const style = { ...(background && contrastingThemeStyle(background)), fontSize, color: color ?? "var(--foreground)" };
+  const { text, fontSize, autoWidth, font = DEFAULT_FONT, color } = placement;
+  const style = { ...(background && contrastingThemeStyle(background)), ...fontStyle(font), fontSize: scaledFontSize(font, fontSize), color: color ?? "var(--foreground)" };
 
   return (
     <article
@@ -79,6 +82,10 @@ export function BoardText({ placement, connectionPorts, background, selected, hi
         onEditEnd();
       }} /> : <div ref={content} className="board-text-content" data-auto-width={autoWidth || undefined} style={style}>{text}</div>}
       {selected && !editing && <BoardPlacementActions label={t("Text controls")} onLeaveGroup={onLeaveGroup}>
+        <ToolbarMenu label="Font" icon={<FontSample font={font} />}>
+          {(close) => <FontOptions value={font} onChange={(value) => { onChange({ ...placement, font: value }); close(); }} />}
+        </ToolbarMenu>
+        <span className="board-controls-divider" aria-hidden="true" />
         {textSizes.map(({ label, name, value }) => <button key={value} type="button" className="board-text-size" aria-label={t(name)} title={t(name)}
           aria-pressed={fontSize === value} onClick={() => onChange({ ...placement, fontSize: value })}>{label}</button>)}
         <span className="board-controls-divider" aria-hidden="true" />

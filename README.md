@@ -26,7 +26,7 @@ The browser version opens with a finished demo board. No account needed.
   <img src="docs/screenshots/editor-dark.png" alt="The note editor with a handwritten heading, colored text and a list" width="100%">
 </picture>
 
-- **Simple formatting.** Three fonts, four sizes, colors and lists.
+- **Simple formatting.** Four fonts, four sizes, colors and lists.
 - **One note, many boards.** Edit a note once and it updates everywhere.
 - **Quick to find.** Nested groups, drag and drop, and full-text search.
 

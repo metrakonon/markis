@@ -1,3 +1,4 @@
+import type { FontId } from "../appearance/fonts";
 import { DEFAULT_BOARD_ZOOM, DEFAULT_MINIMAP_AREA } from "./board-utils";
 
 export type BoardViewport = { x: number; y: number; zoom: number };
@@ -20,7 +21,7 @@ export type ChecklistItem = { id: string; text: string; done: boolean };
 export type ChecklistPlacement = PlacementFrame & { items: ChecklistItem[]; autoHeight: boolean; title?: string; color?: string };
 export type ImageCrop = { x: number; y: number; width: number; height: number };
 export type ImagePlacement = PlacementFrame & { imageId: string; title: string; crop?: ImageCrop };
-export type TextPlacement = PlacementFrame & { text: string; fontSize: number; autoWidth: boolean; color?: string };
+export type TextPlacement = PlacementFrame & { text: string; fontSize: number; autoWidth: boolean; font?: FontId; color?: string };
 export type BoardPlacement = NotePlacement | ImagePlacement | ChecklistPlacement | TextPlacement;
 
 export type DrawingPoint = { x: number; y: number };

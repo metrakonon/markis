@@ -531,6 +531,13 @@ textarea.board-text-content::placeholder {
   opacity: 0.35;
 }
 
+.board-placement-actions button.toolbar-menu-trigger {
+  gap: 0.25rem;
+  width: auto;
+  padding-inline: 0.5rem;
+  border-radius: 999px;
+}
+
 .board-placement-actions .board-text-size {
   font-size: 11px;
   font-weight: 600;
@@ -605,7 +612,7 @@ input.board-label {
 }
 
 .board-card-content .markis-editor {
-  zoom: calc(16 / 23);
+  zoom: calc(16 / 22);
   line-height: 1.5;
   min-height: 1.5em;
 }
@@ -876,7 +883,9 @@ input.board-label {
 .board-task input[type="text"] {
   min-width: 0;
   flex: 1;
-  font: 700 16px/1.5 Nunito, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
   outline: none;
   user-select: text;
 }

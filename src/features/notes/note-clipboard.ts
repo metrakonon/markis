@@ -1,11 +1,14 @@
-import { Fragment, Slice, type Schema } from "@tiptap/pm/model";
+import { Fragment, Slice, type Mark } from "@tiptap/pm/model";
 import type { EditorProps, EditorView } from "@tiptap/pm/view";
 
 const noteClipboardType = "application/x-markis-note";
 
-function plainTextSlice(text: string, schema: Schema) {
+function plainTextSlice(text: string, { state }: EditorView) {
+  const { schema, selection, storedMarks } = state;
+  const marks: readonly Mark[] = storedMarks ?? selection.$from.marks();
+  const styles = marks.filter((mark) => mark.type.name === "textStyle");
   const paragraphs = text.split(/\r\n?|\n/).map((line) =>
-    schema.nodes.paragraph.create(null, line ? schema.text(line) : null),
+    schema.nodes.paragraph.create(null, line ? schema.text(line, styles) : null),
   );
   return Slice.maxOpen(Fragment.fromArray(paragraphs));
 }
@@ -33,14 +36,14 @@ export const noteClipboard: Pick<EditorProps, "handleDOMEvents" | "clipboardText
     copy: copyNoteSelection,
     cut: copyNoteSelection,
   },
-  clipboardTextParser: (text, _context, _plain, view) => plainTextSlice(text, view.state.schema),
+  clipboardTextParser: (text, _context, _plain, view) => plainTextSlice(text, view),
   handlePaste: (view, event, slice) => {
     if (event.clipboardData?.getData(noteClipboardType) === "1") return false;
 
     const text = event.clipboardData?.getData("text/plain") || slice.content.textBetween(0, slice.content.size, "\n");
     if (text) {
       view.dispatch(view.state.tr
-        .replaceSelection(plainTextSlice(text, view.state.schema))
+        .replaceSelection(plainTextSlice(text, view))
         .setMeta("preventAutolink", true)
         .setMeta("uiEvent", "pastePlainText")
         .scrollIntoView());

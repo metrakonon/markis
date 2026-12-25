@@ -7,13 +7,14 @@ import { ListKeymap } from "@tiptap/extension-list/keymap";
 import { Paragraph } from "@tiptap/extension-paragraph";
 import { Strike } from "@tiptap/extension-strike";
 import { Text } from "@tiptap/extension-text";
-import { Color, FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
+import { Color, TextStyle } from "@tiptap/extension-text-style";
 import { Underline } from "@tiptap/extension-underline";
 import { Dropcursor } from "@tiptap/extensions/drop-cursor";
 import { Gapcursor } from "@tiptap/extensions/gap-cursor";
-import { ListMarkers } from "./list-markers";
+import { LineStyles } from "./line-styles";
 import { NoteBulletList, NoteOrderedList } from "./note-lists";
 import { NoteLinks } from "./note-links";
+import { FontAttributes } from "./writing-style";
 
 export function createNoteExtensions() {
   return [
@@ -36,10 +37,9 @@ export function createNoteExtensions() {
     NoteBulletList,
     NoteOrderedList,
     TextStyle,
-    FontFamily,
-    FontSize,
+    FontAttributes,
     Color,
-    ListMarkers,
+    LineStyles,
     NoteLinks,
   ];
 }

@@ -7,7 +7,7 @@ import { noteClipboard } from "../features/notes/note-clipboard";
 import { activeEditorNoteIdAtom } from "../store/editor-atoms";
 import { activeDocumentAtom } from "../store/layout-atoms";
 import { writingStyleAtom } from "../store/writing-style-atoms";
-import { PersistentWritingStyle } from "../features/notes/writing-style";
+import { WritingStyleMemory } from "../features/notes/writing-style";
 import { useTranslation } from "./use-translation";
 import {
   notesAtom,
@@ -30,7 +30,13 @@ export function useNoteEditor() {
     {
       extensions: [
         ...createNoteExtensions(),
-        PersistentWritingStyle.configure({ getStyle: () => store.get(writingStyleAtom) }),
+        WritingStyleMemory.configure({
+          getStyle: () => store.get(writingStyleAtom),
+          onChange: (style) => {
+            const { font, size, color } = store.get(writingStyleAtom);
+            if (style.font !== font || style.size !== size || style.color !== color) store.set(writingStyleAtom, style);
+          },
+        }),
       ],
       coreExtensionOptions: {
         clipboardTextSerializer: { blockSeparator: "\n" },

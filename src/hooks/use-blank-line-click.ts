@@ -46,7 +46,7 @@ export function useBlankLineClick(editor: Editor | null) {
 
     const lineHeight =
       Number.parseFloat(styles.lineHeight) ||
-      Number.parseFloat(styles.fontSize) * 1.75;
+      Number.parseFloat(styles.fontSize) * 1.6;
 
     if (!Number.isFinite(lineHeight) || lineHeight <= 0) return;
 

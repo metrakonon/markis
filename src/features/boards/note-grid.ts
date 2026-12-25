@@ -1,16 +1,17 @@
 import type { JSONContent } from "@tiptap/core";
 import type { Note } from "../notes/types";
-import { DEFAULT_WRITING_SIZE } from "../notes/writing-style";
+import { DEFAULT_FONT, DEFAULT_STEP, defaultFontSize, fonts, type FontId, type TextStep } from "../appearance/fonts";
 import { COLUMN_GAP, ROW_GAP } from "./arrange";
 import { compactCardHeight } from "./board-utils";
 import type { DrawingPoint } from "./types";
 
 const CARD_PADDING = 42;
-const BOARD_TEXT_SCALE = 16 / Number.parseFloat(DEFAULT_WRITING_SIZE);
+const BOARD_TEXT_SCALE = 16 / defaultFontSize;
 
 function largestFontSize(node: JSONContent): number {
-  const sizes = (node.marks ?? []).map((mark) => Number.parseFloat(mark.attrs?.fontSize)).filter(Number.isFinite);
-  return Math.max(Number.parseFloat(DEFAULT_WRITING_SIZE), ...sizes, ...(node.content ?? []).map(largestFontSize));
+  const attrs: { font?: FontId | null; size?: TextStep | null } | undefined = node.marks?.find((mark) => mark.type === "textStyle")?.attrs;
+  const size = fonts[attrs?.font ?? DEFAULT_FONT].sizes[attrs?.size ?? DEFAULT_STEP];
+  return Math.max(defaultFontSize, size, ...(node.content ?? []).map(largestFontSize));
 }
 
 function estimateNoteHeight(note: Note, width: number) {

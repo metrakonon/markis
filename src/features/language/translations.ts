@@ -44,6 +44,7 @@ const ukrainian: Record<string, string> = {
   "Numbered list": "Нумерований список",
   "Style": "Стиль",
   "Font": "Шрифт",
+  "Elegant": "Елегантний",
   "Handwritten": "Рукописний",
   "Normal": "Звичайний",
   "Code": "Код",

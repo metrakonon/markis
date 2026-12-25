@@ -5,6 +5,10 @@
 @import "./layout.css";
 @import "./popups.css";
 
+@theme {
+  --font-sans: "Nunito", sans-serif;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);

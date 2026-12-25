@@ -2,24 +2,15 @@ import { useTranslation } from "../../hooks/use-translation";
 import type { ReactNode } from "react";
 import { useMobileLayout } from "../../hooks/use-mobile-layout";
 import { ToolbarMenu } from "../ui/ToolbarMenu";
-import { useAtom } from "jotai";
+import { useAtom, useAtomValue } from "jotai";
 import { useCurrentEditor, useEditorState } from "@tiptap/react";
 import { lastCustomWritingColorAtom, writingStyleAtom } from "../../store/writing-style-atoms";
 import { ColorSwatches } from "../appearance/ColorSwatches";
-import { CODE_FONT, DEFAULT_WRITING_FONT, HANDWRITTEN_FONT, restyleSelection, sizeStep, withFont, withSizeStep } from "../../features/notes/writing-style";
+import { applyWritingStyle } from "../../features/notes/writing-style";
+import { fontIds, fonts, textSteps, type TextStep } from "../../features/appearance/fonts";
+import { FontOptions, FontSample } from "../appearance/FontOptions";
 
-const fonts = [
-  { family: HANDWRITTEN_FONT, label: "Handwritten", icon: "m4 20 2-8 7-7 6 6-7 7-8 2Zm0 0 5.5-5.5m3.5-9.5 2-2 6 6-2 2M12 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" },
-  { family: DEFAULT_WRITING_FONT, label: "Normal", icon: "m5 19 7-14 7 14M8 14h8" },
-  { family: CODE_FONT, label: "Code", icon: "m8 7-5 5 5 5m8-10 5 5-5 5m-2-12-4 14" },
-];
-
-const sizes = [
-  { label: "S", name: "Small" },
-  { label: "M", name: "Medium" },
-  { label: "L", name: "Large" },
-  { label: "XL", name: "Extra large" },
-];
+const stepNames: Record<TextStep, string> = { S: "Small", M: "Medium", L: "Large", XL: "Extra large" };
 
 const textColors: { label: string; value: string | null }[] = [
   { label: "Default", value: null },
@@ -57,17 +48,11 @@ function FormattingButton({
   );
 }
 
-function FontIcon({ path }: { path: string }) {
-  return <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-    <path d={path} />
-  </svg>;
-}
-
 export function NoteStyleControls() {
   const t = useTranslation();
   const mobile = useMobileLayout();
   const { editor } = useCurrentEditor();
-  const [writingStyle, setWritingStyle] = useAtom(writingStyleAtom);
+  const writingStyle = useAtomValue(writingStyleAtom);
   const [customColor, setCustomColor] = useAtom(lastCustomWritingColorAtom);
 
   const state = useEditorState({
@@ -84,11 +69,7 @@ export function NoteStyleControls() {
 
   if (!editor || !state || !editor.isEditable) return null;
 
-  const applyColor = (color: string | null) => {
-    setWritingStyle((style) => ({ ...style, color }));
-    if (color) editor.commands.setColor(color);
-    else editor.commands.unsetColor();
-  };
+  const applyColor = (color: string | null) => applyWritingStyle(editor, { color });
 
   const toggleList = (type: "bullet" | "numbered") => {
     const marks =
@@ -110,18 +91,6 @@ export function NoteStyleControls() {
       .run();
   };
 
-  const applyFont = (family: string) => {
-    setWritingStyle((style) => ({ ...style, ...withFont(style, family) }));
-    restyleSelection(editor, (style) => withFont(style, family));
-  };
-
-  const applySize = (step: number) => {
-    setWritingStyle((style) => ({ ...style, ...withSizeStep(style, step) }));
-    restyleSelection(editor, (style) => withSizeStep(style, step));
-  };
-
-  const selectedFont = fonts.find((font) => font.family === (writingStyle.fontFamily ?? DEFAULT_WRITING_FONT)) ?? fonts[1];
-  const selectedSize = sizes[sizeStep(writingStyle)];
   const colorOptions = {
     presets: textColors,
     value: writingStyle.color,
@@ -136,30 +105,26 @@ export function NoteStyleControls() {
   return (
     <div role="group" aria-label={t("Style")} className="tool-options">
       {mobile ? <>
-        <ToolbarMenu label="Font" icon={<FontIcon path={selectedFont.icon} />}>
-          {(close) => fonts.map((font) => <button key={font.family} type="button" className="popup-row" aria-pressed={font === selectedFont}
-            onClick={() => { applyFont(font.family); close(); }}>
-            <FontIcon path={font.icon} />
-            <span style={{ fontFamily: font.family }}>{t(font.label)}</span>
-          </button>)}
+        <ToolbarMenu label="Font" icon={<FontSample font={writingStyle.font} />}>
+          {(close) => <FontOptions value={writingStyle.font} onChange={(font) => { applyWritingStyle(editor, { font }); close(); }} />}
         </ToolbarMenu>
-        <ToolbarMenu label="Size" icon={<span aria-hidden="true" className="text-xs font-medium">{selectedSize.label}</span>}>
-          {(close) => sizes.map((size, step) => <button key={size.label} type="button" className="popup-row" aria-pressed={size === selectedSize}
-            onClick={() => { applySize(step); close(); }}>
-            <span aria-hidden="true" className="w-5 text-center font-medium">{size.label}</span>
-            <span>{t(size.name)}</span>
+        <ToolbarMenu label="Size" icon={<span aria-hidden="true" className="text-xs font-medium">{writingStyle.size}</span>}>
+          {(close) => textSteps.map((size) => <button key={size} type="button" className="popup-row" aria-pressed={size === writingStyle.size}
+            onClick={() => { applyWritingStyle(editor, { size }); close(); }}>
+            <span aria-hidden="true" className="w-5 text-center font-medium">{size}</span>
+            <span>{t(stepNames[size])}</span>
           </button>)}
         </ToolbarMenu>
       </> : <>
         <div role="group" aria-label={t("Font")}>
-          {fonts.map((font) => <FormattingButton key={font.family} label={font.label} active={font === selectedFont} onClick={() => applyFont(font.family)}>
-            <FontIcon path={font.icon} />
+          {fontIds.map((font) => <FormattingButton key={font} label={fonts[font].label} active={font === writingStyle.font} onClick={() => applyWritingStyle(editor, { font })}>
+            <FontSample font={font} />
           </FormattingButton>)}
         </div>
         {divider}
         <div role="group" aria-label={t("Size")}>
-          {sizes.map((size, step) => <FormattingButton key={size.label} label={size.name} active={size === selectedSize} onClick={() => applySize(step)}>
-            <span aria-hidden="true" className="text-xs font-medium">{size.label}</span>
+          {textSteps.map((size) => <FormattingButton key={size} label={stepNames[size]} active={size === writingStyle.size} onClick={() => applyWritingStyle(editor, { size })}>
+            <span aria-hidden="true" className="text-xs font-medium">{size}</span>
           </FormattingButton>)}
         </div>
       </>}

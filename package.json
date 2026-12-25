@@ -16,8 +16,10 @@
     "lint": "oxlint"
   },
   "dependencies": {
-    "@fontsource/caveat": "^5.3.0",
-    "@fontsource/nunito": "^5.3.1",
+    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource-variable/playfair-display": "^5.3.1",
     "@tiptap/core": "3.32.0",
     "@tiptap/extension-document": "3.32.0",
     "@tiptap/extension-hard-break": "3.32.0",

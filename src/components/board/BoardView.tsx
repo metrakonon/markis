@@ -1,13 +1,18 @@
 import { useTranslation } from "../../hooks/use-translation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { addChecklistAtom, pendingBoardNoteAtom, openBoardNoteAtom, boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removePlacementAtom } from "../../store/board-atoms";
+import { addChecklistAtom, pendingBoardNoteAtom, openBoardNoteAtom, boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removeBoardItemsAtom } from "../../store/board-atoms";
 import { notesAtom, notesReadyAtom } from "../../store/note-atoms";
 import { boardPoint, DEFAULT_BOARD_ZOOM, isPlacementVisible, MAX_BOARD_ZOOM, MIN_BOARD_ZOOM, nextBoardZoom, zoomBoard } from "../../features/boards/board-utils";
 import { EXPLORER_DRAG_TYPE, NOTE_DRAG_TYPE } from "../../features/explorer/drag-data";
+import { connectionSides, curveIntersectsArea, placedConnection, placementAnchor } from "../../features/boards/connection-geometry";
+import { useBoardConnection } from "../../hooks/use-board-connection";
+import { useBoardSpacePan } from "../../hooks/use-board-space-pan";
 import { useBoardWheel } from "../../hooks/use-board-wheel";
-import type { BoardViewport } from "../../features/boards/types";
-import { useBoardGesture } from "../../hooks/use-board-gesture";
+import type { BoardViewport, ConnectionSource, DrawingTool } from "../../features/boards/types";
+import { changeBoardContentAtom } from "../../store/board-history-atoms";
+import { BoardRelations } from "./BoardRelations";
+import { useBoardGesture, type GroupMove, type SelectionArea } from "../../hooks/use-board-gesture";
 import { NoteStyleControls } from "../editor/NoteStyleControls";
 import { BoardChecklist } from "./BoardChecklist";
 import { BoardCard } from "./BoardCard";
@@ -41,20 +46,98 @@ export function BoardView() {
   const addChecklist = useSetAtom(addChecklistAtom);
   const createBoardNote = useSetAtom(createBoardNoteAtom);
   const updatePlacement = useSetAtom(updatePlacementAtom);
-  const removePlacement = useSetAtom(removePlacementAtom);
+  const removeBoardItems = useSetAtom(removeBoardItemsAtom);
+  const changeContent = useSetAtom(changeBoardContentAtom);
+  const [selection, setSelection] = useState<string[]>([]);
+  const [lineSelection, setLineSelection] = useState<string[]>([]);
+  const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
+  const clearRelations = () => {
+    setSelectedGroup(null);
+    setSelection([]);
+    setLineSelection([]);
+  };
   const history = useEditHistory();
   const [dragOver, setDragOver] = useState(false);
-  const [addMenu, setAddMenu] = useState<(AddPosition & { includeImage: boolean }) | null>(null);
+  const [addMenu, setAddMenu] = useState<(AddPosition & { includeImage: boolean; source?: ConnectionSource }) | null>(null);
+  const [selectionMenu, setSelectionMenu] = useState<{ x: number; y: number } | null>(null);
+  const closeSelectionMenu = useCallback(() => setSelectionMenu(null), []);
   const [noteSearch, setNoteSearch] = useState<(AddPosition & { compact: boolean }) | null>(null);
   const closeAddMenu = useCallback(() => setAddMenu(null), []);
   const closeNoteSearch = useCallback(() => setNoteSearch(null), []);
   const surface = useRef<HTMLDivElement>(null);
+  const [tool, setTool] = useState<DrawingTool | "pan">("select");
+  const spaceHeld = useBoardSpacePan(surface);
+  const activeTool = editing ? "select" : tool;
+  const panActive = spaceHeld || activeTool === "pan";
+  const [selectionBase, setSelectionBase] = useState<string[]>([]);
+  const [lineSelectionBase, setLineSelectionBase] = useState<string[]>([]);
+  const linesInArea = (area: SelectionArea) => {
+    const ids = new Set(lineSelectionBase);
+    const byId = new Map(board?.placements.map((item) => [item.id, item]));
+    for (const line of board?.connections ?? []) {
+      const from = byId.get(line.from);
+      const to = byId.get(line.to);
+      if (from && to && curveIntersectsArea(placedConnection(line, from, to).curve, area)) ids.add(line.id);
+    }
+    return [...ids];
+  };
+  const placementsInArea = (area: SelectionArea) => {
+    const ids = new Set(selectionBase);
+    for (const item of board?.placements ?? []) {
+      if (item.x <= area.x + area.width && item.x + item.width >= area.x &&
+        item.y <= area.y + area.height && item.y + item.height >= area.y) ids.add(item.id);
+    }
+    return [...ids];
+  };
+  const applySelection = (ids: string[], lines: string[]) => {
+    const singlePlacement = ids.length === 1 && lines.length === 0;
+    setSelected(singlePlacement ? ids[0] : null);
+    setSelection(singlePlacement ? [] : ids);
+    setLineSelection(lines);
+  };
+  const commitSelection = (area: SelectionArea) => applySelection(placementsInArea(area), linesInArea(area));
   const { input: imageInput, open: openImagePicker, onChange: handleImageChange, importFiles, pending: imagePending, error: imageError } = useBoardImagePicker();
   const commitViewport = (viewport: BoardViewport) => setBoard((current) => current ? { ...current, viewport } : current);
-  const gesture = useBoardGesture(board?.viewport ?? { x: 0, y: 0, zoom: DEFAULT_BOARD_ZOOM }, commitViewport, updatePlacement);
+  const moveMembers = (move: GroupMove) => {
+    if (board) changeContent({ placements: board.placements.map((item) => move.members.includes(item.id)
+      ? { ...item, x: item.x + move.dx, y: item.y + move.dy } : item) });
+  };
+  const gesture = useBoardGesture(board?.viewport ?? { x: 0, y: 0, zoom: DEFAULT_BOARD_ZOOM }, commitViewport, updatePlacement, moveMembers, commitSelection);
   const viewport = gesture.preview.viewport ?? board?.viewport;
   const notesById = useMemo(() => new Map(notes.map((note) => [note.id, note])), [notes]);
-  const placements = useMemo(() => board?.placements.map((placement) => gesture.preview.placement?.id === placement.id ? gesture.preview.placement : placement) ?? [], [board?.placements, gesture.preview.placement]);
+  const placements = useMemo(() => board?.placements.map((placement) => {
+    const { group, placement: active } = gesture.preview;
+    if (active?.id === placement.id) return active;
+    if (group?.members.includes(placement.id)) return { ...placement, x: placement.x + group.dx, y: placement.y + group.dy };
+    return placement;
+  }) ?? [], [board?.placements, gesture.preview]);
+  const wireEnds = useMemo(() => {
+    const byId = new Map(placements.map((item) => [item.id, item]));
+    return (board?.connections ?? []).flatMap((wire) => {
+      const from = byId.get(wire.from);
+      const to = byId.get(wire.to);
+      if (!from || !to) return [];
+      const { fromSide, toSide, curve } = placedConnection(wire, from, to);
+      return [
+        { wire, placement: wire.from, side: fromSide, point: curve[0], fixed: wire.to, fixedSide: toSide, reversed: true },
+        { wire, placement: wire.to, side: toSide, point: curve[3], fixed: wire.from, fixedSide: fromSide, reversed: false },
+      ];
+    });
+  }, [board?.connections, placements]);
+  const removeLine = (id: string) => {
+    removeBoardItems([], [id]);
+    setLineSelection([]);
+  };
+  const connection = useBoardConnection(placements, board?.connections, viewport, (line) => {
+    if (!board) return;
+    const lines = board.connections ?? [];
+    if (lines.some((item) => item.id !== line.id && ((item.from === line.from && item.to === line.to) || (item.from === line.to && item.to === line.from)))) return;
+    changeContent({ connections: lines.some((item) => item.id === line.id) ? lines.map((item) => item.id === line.id ? line : item) : [...lines, line] });
+  }, removeLine, (position, source) => {
+    closeNoteSearch();
+    setAddMenu({ ...position, source, includeImage: true });
+  });
+  const source = connection.drag && placements.find((item) => item.id === connection.drag?.from);
   const size = useBoardSurfaceSize(surface, Boolean(board));
   const [pendingNote, placeNote] = useAtom(pendingBoardNoteAtom);
   useEffect(() => {
@@ -67,6 +150,26 @@ export function BoardView() {
     return <main className="flex flex-1 items-center justify-center text-muted" role="status">{error || (ready ? "Select a board." : "Loading boards…")}</main>;
   }
 
+  const selectedPlacement = placements.find((item) => item.id === selected);
+  const area = gesture.preview.area;
+  const members = area ? placementsInArea(area) : selection.filter((id) => placements.some((item) => item.id === id));
+  const selectedLines = area ? linesInArea(area) : lineSelection.filter((id) => board.connections?.some((item) => item.id === id));
+  const selectedNotes = selectedPlacement ? [selectedPlacement.id] : members;
+  const selectionCount = members.length + selectedLines.length;
+  const line = selectionCount === 1 && selectedLines.length === 1 ? board.connections?.find((item) => item.id === selectedLines[0]) : undefined;
+  const fromPlacement = line && placements.find((item) => item.id === line.from);
+  const toPlacement = line && placements.find((item) => item.id === line.to);
+  const anchors = line && fromPlacement && toPlacement && placedConnection(line, fromPlacement, toPlacement);
+  const deleteSelection = () => {
+    removeBoardItems(members, selectedLines);
+    clearRelations();
+  };
+  const canGroup = members.length >= 2 && !board.groups?.some((group) => group.members.some((id) => members.includes(id)));
+  const createGroup = () => {
+    if (!canGroup) return;
+    changeContent({ groups: [...(board.groups ?? []), { id: crypto.randomUUID(), members, name: t("Group"), color: "#7096bd" }] });
+    clearRelations();
+  };
   const changeZoom = (zoom: number) => {
     const bounds = surface.current?.getBoundingClientRect();
     if (bounds) commitViewport(zoomBoard(viewport, zoom, { x: bounds.width / 2, y: bounds.height / 2 }));
@@ -75,10 +178,15 @@ export function BoardView() {
   return (
     <main className="board-view" aria-label={t("Board")}
       onKeyDown={(event) => {
+        if (selectionCount && event.key === "Delete" && event.target === surface.current) {
+          event.preventDefault();
+          deleteSelection();
+          return;
+        }
         if (!event.defaultPrevented && event.key === "Delete" && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && selected && !editing && !(event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]"))) {
           event.preventDefault();
           gesture.cancel();
-          removePlacement(selected);
+          removeBoardItems([selected]);
           return;
         }
         if (!event.defaultPrevented && !(event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable=true]")) && (event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())) {
@@ -89,6 +197,8 @@ export function BoardView() {
         }
         if (event.key === "Escape") {
           gesture.cancel();
+          connection.cancel();
+          clearRelations();
           setSelected(null);
           setEditing(null);
           closeAddMenu();
@@ -101,27 +211,102 @@ export function BoardView() {
       {imageError && <p role="alert" className="board-error">{t(imageError)}</p>}
       <div
         ref={surface}
-        className={`board-surface${dragOver ? " is-drop-target" : ""}${gesture.panning ? " is-panning" : ""}`}
+        className={`board-surface${panActive ? " is-pan-tool" : ""}${dragOver ? " is-drop-target" : ""}${gesture.panning ? " is-panning" : ""}`}
         tabIndex={0}
         aria-label={t("Board surface")}
+        data-connecting={connection.drag ? true : undefined}
         style={{ backgroundColor: board.background?.color ?? "var(--background)" }}
-        {...gesture.handlers}
+        onPointerMove={(event) => connection.drag ? connection.track(event, false) : gesture.handlers.onPointerMove(event)}
+        onPointerUp={(event) => connection.drag ? connection.track(event, true) : gesture.handlers.onPointerUp(event)}
+        onPointerCancel={(event) => {
+          if (connection.drag?.pointerId === event.pointerId) connection.cancel();
+          gesture.handlers.onPointerCancel(event);
+        }}
+        onLostPointerCapture={(event) => {
+          if (connection.drag?.pointerId === event.pointerId) connection.cancel();
+          gesture.handlers.onLostPointerCapture(event);
+        }}
         onPointerDownCapture={(event) => {
           if (event.target instanceof Element && event.target.closest("[data-board-overlay]")) return;
+          if (connection.drag) { event.stopPropagation(); return; }
           if (gesture.startPinch(event)) {
             closeAddMenu();
             closeNoteSearch();
             return;
           }
-          if (event.button !== 1) return;
-          closeAddMenu();
-          closeNoteSearch();
-          gesture.start(event);
+          if (event.button === 1 || (event.button === 0 && panActive)) {
+            closeAddMenu();
+            closeNoteSearch();
+            gesture.start(event);
+            return;
+          }
+          if (event.button === 0) setSelectedGroup(null);
+          if (event.button === 0 && event.target instanceof Element && event.target !== event.currentTarget) {
+            const id = event.target.closest<HTMLElement>("[data-board-placement]")?.dataset.boardPlacement;
+            const handle = event.target.closest<HTMLElement>("[data-connection-side]");
+            const side = connectionSides.find((value) => value === handle?.dataset.connectionSide);
+            const wireId = event.target.closest<SVGElement>("[data-wire-id]")?.dataset.wireId;
+            if (!event.shiftKey && (wireId || (id && side))) {
+              const bounds = event.currentTarget.getBoundingClientRect();
+              const point = boardPoint(viewport, { x: event.clientX - bounds.left, y: event.clientY - bounds.top });
+              const candidates = wireEnds.filter((end) => wireId ? end.wire.id === wireId : end.placement === id && end.side === side);
+              const distance = (end: typeof wireEnds[number]) => Math.hypot(point.x - end.point.x, point.y - end.point.y) * viewport.zoom;
+              const end = wireId ? candidates.filter((end) => distance(end) <= 36).sort((a, b) => distance(a) - distance(b))[0]
+                : candidates.find((end) => end.wire.id === line?.id) ?? (candidates.length === 1 ? candidates[0] : undefined);
+              if (end) {
+                applySelection([], [end.wire.id]);
+                connection.start(event, end.fixed, end.fixedSide, { id: end.wire.id, reversed: end.reversed, end: end.point });
+                return;
+              }
+            }
+            if (id && side) {
+              clearRelations();
+              setSelected(id);
+              connection.start(event, id, side);
+              return;
+            }
+            if (id && event.target.closest(".board-card:not(.board-checklist) > .board-note-resize")) {
+              clearRelations();
+              setSelected(id);
+              if (editing !== id) setEditing(null);
+              return;
+            }
+            if (id && event.shiftKey && !editing) {
+              event.preventDefault();
+              event.stopPropagation();
+              event.currentTarget.focus({ preventScroll: true });
+              applySelection(selectedNotes.includes(id) ? selectedNotes.filter((member) => member !== id) : [...selectedNotes, id], selectedLines);
+              return;
+            }
+            if (activeTool === "select" && !editing && id && selectionCount > 1 && members.includes(id)) {
+              event.currentTarget.focus({ preventScroll: true });
+              gesture.start(event, undefined, false, members);
+              return;
+            }
+            if (!event.target.closest(".board-connection-hit")) clearRelations();
+          }
+        }}
+        onClickCapture={(event) => {
+          if (activeTool === "select" && !editing && event.shiftKey && event.target instanceof Element && event.target.closest("[data-board-placement]")) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
         }}
         onAuxClick={(event) => {
           if (event.button === 1) event.preventDefault();
         }}
         onContextMenu={(event) => {
+          if (event.target instanceof Element && event.target.closest("[data-board-overlay]")) return;
+          if (selectionCount >= 2) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.currentTarget.focus({ preventScroll: true });
+            setSelected(null);
+            closeAddMenu();
+            closeNoteSearch();
+            setSelectionMenu({ x: event.clientX, y: event.clientY });
+            return;
+          }
           if (event.target !== event.currentTarget || !notesReady) return;
           event.preventDefault();
           const bounds = event.currentTarget.getBoundingClientRect();
@@ -180,13 +365,21 @@ export function BoardView() {
           addPlacement(event.dataTransfer.getData(NOTE_DRAG_TYPE), boardPoint(viewport, { x: event.clientX - bounds.left, y: event.clientY - bounds.top }));
         }}
         onPointerDown={(event) => {
-          if (event.target !== event.currentTarget || event.button !== 0) return;
-          setSelected(null);
+          if (event.target !== event.currentTarget || event.button !== 0 || activeTool !== "select") return;
+          setLineSelectionBase(event.shiftKey ? selectedLines : []);
+          setSelectionBase(event.shiftKey ? (selectedPlacement ? [selectedPlacement.id] : members) : []);
+          if (!event.shiftKey) {
+            setSelection([]);
+            setSelected(null);
+            setLineSelection([]);
+          }
           setEditing(null);
           closeAddMenu();
           closeNoteSearch();
           event.currentTarget.focus({ preventScroll: true });
-          gesture.start(event);
+          const bounds = event.currentTarget.getBoundingClientRect();
+          const origin = boardPoint(viewport, { x: event.clientX - bounds.left, y: event.clientY - bounds.top });
+          gesture.startSelection(event, origin);
         }}
       >
         <BoardNavigation key={`navigation:${board.id}`} board={board} />
@@ -196,23 +389,45 @@ export function BoardView() {
           <button type="button" aria-label={t("Zoom in")} disabled={viewport.zoom >= MAX_BOARD_ZOOM} onClick={() => changeZoom(nextBoardZoom(viewport.zoom, "in"))}>+</button>
           <button type="button" onClick={() => commitViewport({ x: 0, y: 0, zoom: DEFAULT_BOARD_ZOOM })} aria-label={t("Reset view")} title={t("Reset view (100%)")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7" /></svg></button>
         </div>
+        {line && <div className="board-relations-panel board-floating-panel" data-board-overlay>
+          <button type="button" onClick={() => removeLine(line.id)}>{t("Remove connection")}</button>
+        </div>}
         {!board.placements.length && !board.strokes.length && <p className="board-empty">{t("Add a note, checklist or image.")}</p>}
         <div className="board-world" style={{ transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})` }}>
+          <BoardRelations selectedGroup={selectedGroup} zoom={viewport.zoom}
+            onSelectGroup={(id) => { clearRelations(); setSelected(null); setEditing(null); setSelectedGroup(id); }}
+            onDeleteGroup={(group) => { removeBoardItems(group.members); setSelectedGroup(null); }}
+            detachedLine={connection.drag?.detach?.id} preview={source && connection.drag ? { start: placementAnchor(source, connection.drag.fromSide), end: connection.drag.end, fromSide: connection.drag.fromSide, toSide: connection.drag.toSide, reversed: connection.drag.detach?.reversed } : undefined} board={board} placements={placements} selectedLines={selectedLines}
+            onLine={(id, additive) => {
+              setEditing(null);
+              const lines = additive && selectedLines.includes(id) ? selectedLines.filter((item) => item !== id) : [...selectedLines, id];
+              applySelection(additive ? selectedNotes : [], additive ? lines : [id]);
+              surface.current?.focus();
+            }}
+            onGroups={(groups) => changeContent({ groups })}
+            onMove={(event, group) => gesture.start(event, undefined, false, group.members)} />
           {placements.filter((placement) => placement.id === selected || placement.id === editing || placement.id === gesture.preview.placement?.id || isPlacementVisible(placement, viewport, size)).map((placement) => {
             const select = () => {
               setSelected(placement.id);
               if (editing !== placement.id) setEditing(null);
             };
+            const endpoint = line?.from === placement.id ? anchors?.fromSide : line?.to === placement.id ? anchors?.toSide : undefined;
             const shared = {
               selected: selected === placement.id,
+              highlighted: members.includes(placement.id),
+              connectionHandles: activeTool === "select" && !editing && connectionSides.map((side) =>
+                <span key={side} tabIndex={0} className="board-connection-handle" data-connection-side={side}
+                  data-snap-target={connection.drag?.to === placement.id && connection.drag.toSide === side ? true : undefined}
+                  data-attached-end={endpoint === side ? true : undefined}
+                  title={endpoint === side ? t("Drag to reconnect or disconnect") : t("Connect from {side}", { side: t(side) })} />),
               zoom: viewport.zoom,
               onSelect: select,
-              onRemove: () => removePlacement(placement.id),
+              onRemove: () => removeBoardItems([placement.id]),
               onStart: gesture.start,
               onChange: updatePlacement,
             };
             if ("imageId" in placement) return <BoardImage key={placement.id} placement={placement} {...shared} />;
-            const measuring = gesture.preview.placement?.id !== placement.id;
+            const measuring = gesture.preview.placement?.id !== placement.id && !gesture.preview.group?.members.includes(placement.id);
             if ("items" in placement) return <BoardChecklist key={placement.id} placement={placement} measuring={measuring} {...shared} />;
             return <BoardCard
               key={placement.id}
@@ -222,12 +437,12 @@ export function BoardView() {
               editing={editing === placement.id}
               measuring={measuring}
               onEdit={() => { setSelected(placement.id); setEditing(placement.id); }}
-              onDone={() => setEditing(null)}
               onOpen={() => openNote(placement.id)}
             />;
           })}
+          {area && <div className="board-selection-area" style={{ left: area.x, top: area.y, width: area.width, height: area.height }} />}
         </div>
-        <BoardDrawing key={`drawing:${board.id}`} editingNote={Boolean(editing)} strokes={board.strokes} viewport={viewport} onActivate={() => { setSelected(null); setEditing(null); closeAddMenu(); closeNoteSearch(); }}>
+        <BoardDrawing panning={panActive || gesture.panning} tool={activeTool} onToolChange={setTool} key={`drawing:${board.id}`} editingNote={Boolean(editing)} strokes={board.strokes} viewport={viewport} onActivate={() => { clearRelations(); setSelected(null); setEditing(null); closeAddMenu(); closeNoteSearch(); }}>
         <button type="button" disabled={!notesReady} aria-haspopup="menu" aria-expanded={Boolean(addMenu && !addMenu.includeImage)} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => {
           if (addMenu) {
             closeAddMenu();
@@ -257,11 +472,18 @@ export function BoardView() {
         </div>}
         <BoardMinimap placements={placements} viewport={viewport} size={size} minimapArea={board.minimapArea} onNavigate={commitViewport} />
       </div>
+      {selectionMenu && selectionCount >= 2 && <ContextMenu {...selectionMenu} compact onClose={closeSelectionMenu} items={[
+        ...(canGroup ? [{ label: "Create group", onClick: createGroup }] : []),
+        { label: "Delete", danger: true, onClick: deleteSelection },
+      ]} />}
       {addMenu && <ContextMenu
         x={addMenu.x}
         y={addMenu.y}
         onClose={closeAddMenu}
-        items={[
+        items={addMenu.source ? [
+          ...(notesReady ? [{ label: "New note", onClick: () => createBoardNote(addMenu.point, addMenu.source) }] : []),
+          ...(!imagePending ? [{ label: "Add image", onClick: () => openImagePicker(addMenu.point, addMenu.source) }] : []),
+        ] : [
           { label: "New note", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H5v18h14V8zM14 3v5h5M8 14h8M12 10v8" /></svg>, onClick: () => createBoardNote(addMenu.point) },
           { label: "Checklist", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m2 6 3 3 5-6M12 7h10M2 14h6v6H2zM12 17h10" /></svg>, onClick: () => addChecklist(addMenu.point) },
           { label: "Existing note…", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>, onClick: () => setNoteSearch({ ...addMenu, compact: !addMenu.includeImage }) },

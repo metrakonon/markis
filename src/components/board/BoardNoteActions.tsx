@@ -1,5 +1,6 @@
 import { useTranslation } from "../../hooks/use-translation";
-import type { PointerEvent, ReactNode } from "react";
+import type { PointerEvent } from "react";
+import { BoardActionIcon } from "./BoardActionIcon";
 import { TrashIcon } from "../ui/TrashIcon";
 
 type BoardNoteActionsProps = {
@@ -11,24 +12,20 @@ type BoardNoteActionsProps = {
   onRemove: () => void;
 };
 
-function ActionIcon({ children }: { children: ReactNode }) {
-  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
-}
-
 export function BoardNoteActions({ available, editing, onMove, onOpen, onEdit, onRemove }: BoardNoteActionsProps) {
   const t = useTranslation();
 
   return (
     <div className="board-placement-actions" role="group" aria-label={t("Note controls")} onPointerDown={(event) => event.stopPropagation()} onDoubleClick={(event) => event.stopPropagation()}>
       <button type="button" className="board-touch-move" aria-label={t("Move")} onPointerDown={onMove}>
-        <ActionIcon><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" /></ActionIcon>
+        <BoardActionIcon><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" /></BoardActionIcon>
       </button>
       {available && <>
         <button type="button" aria-label={t("Open note")} title={t("Open note")} onClick={onOpen}>
-          <ActionIcon><path d="M14 3h7v7M21 3l-10 10M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5" /></ActionIcon>
+          <BoardActionIcon><path d="M14 3h7v7M21 3l-10 10M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5" /></BoardActionIcon>
         </button>
         {!editing && <button type="button" aria-label={t("Edit note")} title={t("Edit note")} onClick={onEdit}>
-          <ActionIcon><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z" /></ActionIcon>
+          <BoardActionIcon><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z" /></BoardActionIcon>
         </button>}
       </>}
       <button type="button" className="board-note-remove" aria-label={t("Remove from board")} title={t("Remove from board")} onClick={onRemove}><TrashIcon /></button>

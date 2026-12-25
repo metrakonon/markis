@@ -1,5 +1,5 @@
 import { useTranslation } from "../../hooks/use-translation";
-import type { ReactNode } from "react";
+import { Fragment, useId, type ReactNode } from "react";
 import type { DrawingTool } from "../../features/boards/types";
 import { DrawingToolIcon } from "./DrawingToolIcon";
 import { drawingShortcuts, useDrawingShortcuts } from "../../hooks/use-drawing-shortcuts";
@@ -12,9 +12,11 @@ type DrawingHistoryControls = {
 
 type Props = {
   leadingControls?: ReactNode;
+  panControl?: ReactNode;
   trailingControls?: ReactNode;
   history: DrawingHistoryControls;
-  tool: DrawingTool;
+  tool: DrawingTool | "pan";
+  panning: boolean;
   color: string;
   width: number;
   busy: boolean;
@@ -27,8 +29,6 @@ const tools = [
   { value: "select", label: "Select" },
   { value: "pen", label: "Pen" },
   { value: "eraser", label: "Eraser" },
-  { value: "rectangle", label: "Rectangle", hint: "Shift for square" },
-  { value: "line", label: "Line", hint: "Shift to constrain angle" },
 ] as const;
 
 const colors = [
@@ -39,18 +39,22 @@ const colors = [
   { label: "Violet", value: "#8b5cf6" },
 ];
 
-export function DrawingTools({ leadingControls, trailingControls, history, tool, color, width, busy, onToolChange, onColorChange, onWidthChange }: Props) {
+export function DrawingTools({ leadingControls, panControl, trailingControls, history, tool, panning, color, width, busy, onToolChange, onColorChange, onWidthChange }: Props) {
   const t = useTranslation();
   useDrawingShortcuts(onToolChange);
-  const showStyle = tool === "pen" || tool === "rectangle" || tool === "line";
+  const colorsLabel = useId();
+  const sizeLabel = useId();
 
   return (
     <>
       <div className="board-drawing-tools" data-board-overlay role="group" aria-label={t("Drawing tools")} onPointerDown={(event) => event.stopPropagation()}>
         {leadingControls}
-        {tools.map((item) => <button key={item.value} type="button" aria-label={t(item.label)} aria-keyshortcuts={drawingShortcuts[item.value]} title={`${t(item.label)} (${drawingShortcuts[item.value].toUpperCase()})${"hint" in item ? ` · ${t(item.hint)}` : ""}`} aria-pressed={tool === item.value} onClick={() => onToolChange(item.value)}>
-          <DrawingToolIcon tool={item.value} />
-        </button>)}
+        {tools.map((item) => <Fragment key={item.value}>
+          <button type="button" aria-label={t(item.label)} aria-keyshortcuts={drawingShortcuts[item.value]} title={`${t(item.label)} (${drawingShortcuts[item.value].toUpperCase()})`} aria-pressed={!panning && tool === item.value} onClick={() => onToolChange(item.value)}>
+            <DrawingToolIcon tool={item.value} />
+          </button>
+          {item.value === "select" && panControl}
+        </Fragment>)}
         {trailingControls}
         {(["undo", "redo"] as const).map((direction) => <button key={direction} type="button" aria-label={t(direction === "undo" ? "Undo" : "Redo")} title={t(direction === "undo" ? "Undo (Ctrl+Z)" : "Redo (Ctrl+Shift+Z)")}
           disabled={busy || !(direction === "undo" ? history.canUndo : history.canRedo)} onMouseDown={(event) => event.preventDefault()} onClick={() => history.travel(direction)}>
@@ -59,14 +63,16 @@ export function DrawingTools({ leadingControls, trailingControls, history, tool,
           </svg>
         </button>)}
       </div>
-      {showStyle && <div className="board-drawing-style" data-board-overlay role="group" aria-label={t("Drawing style")} onPointerDown={(event) => event.stopPropagation()}>
-        <div className="board-stroke-colors" role="group" aria-label={t("Stroke colour presets")}>
+      {tool === "pen" && <div className="board-drawing-style" data-board-overlay role="group" aria-label={t("Drawing style")} onPointerDown={(event) => event.stopPropagation()}>
+        <span id={colorsLabel} className="text-xs text-muted">{t("Colors")}</span>
+        <div className="board-stroke-colors" role="group" aria-labelledby={colorsLabel}>
           {colors.map((preset) => <button key={preset.value} type="button" className="board-color-swatch" aria-label={t(preset.label)} title={t(preset.label)} aria-pressed={color.toLowerCase() === preset.value} onClick={() => onColorChange(preset.value)}>
             <span style={{ backgroundColor: preset.value }} aria-hidden="true" />
           </button>)}
           <input type="color" aria-label={t("Stroke colour")} title={t("Custom colour")} value={color} onChange={(event) => onColorChange(event.target.value)} />
         </div>
-        <div className="board-stroke-widths" role="group" aria-label={t("Stroke width")}>
+        <span id={sizeLabel} className="text-xs text-muted">{t("Size")}</span>
+        <div className="board-stroke-widths" role="group" aria-labelledby={sizeLabel}>
           {[2, 3, 6].map((value) => <button key={value} type="button" aria-label={`${value} ${t("px stroke")}`} title={`${value} ${t("px")}`} aria-pressed={width === value} onClick={() => onWidthChange(value)}>
             <svg width="28" height="16" viewBox="0 0 28 16" aria-hidden="true"><path d="M4 8h20" stroke="currentColor" strokeWidth={value} strokeLinecap="round" /></svg>
           </button>)}

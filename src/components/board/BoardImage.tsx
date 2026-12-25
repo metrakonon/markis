@@ -1,5 +1,5 @@
 import { useTranslation } from "../../hooks/use-translation";
-import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useRef, useState, type ReactNode, type CSSProperties, type PointerEvent } from "react";
 import type { BoardPlacement, ImagePlacement } from "../../features/boards/types";
 import { changePlacement } from "../../features/boards/board-utils";
 import { useStoredImage } from "../../hooks/use-stored-image";
@@ -7,7 +7,9 @@ import { TrashIcon } from "../ui/TrashIcon";
 
 type BoardImageProps = {
   placement: ImagePlacement;
+  connectionHandles: ReactNode;
   selected: boolean;
+  highlighted: boolean;
   zoom: number;
   onSelect: () => void;
   onRemove: () => void;
@@ -15,7 +17,7 @@ type BoardImageProps = {
   onChange: (placement: BoardPlacement) => void;
 };
 
-export function BoardImage({ placement, selected, zoom, onSelect, onRemove, onStart, onChange }: BoardImageProps) {
+export function BoardImage({ connectionHandles, placement, selected, highlighted, zoom, onSelect, onRemove, onStart, onChange }: BoardImageProps) {
   const t = useTranslation();
   const preview = useRef<HTMLDialogElement>(null);
   const [editingCaption, setEditingCaption] = useState(false);
@@ -23,7 +25,8 @@ export function BoardImage({ placement, selected, zoom, onSelect, onRemove, onSt
 
   return (
     <figure
-      className={`board-image${selected ? " is-selected" : ""}`}
+      data-board-placement={placement.id}
+      className={`board-image${highlighted ? " is-highlighted" : ""}${selected ? " is-selected" : ""}`}
       style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, "--board-control-scale": 1 / zoom } as CSSProperties}
       data-framed={placement.framed}
       tabIndex={0}
@@ -110,6 +113,7 @@ export function BoardImage({ placement, selected, zoom, onSelect, onRemove, onSt
           }}
         />
       </>}
+      {connectionHandles}
     </figure>
   );
 }

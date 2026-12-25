@@ -8,12 +8,13 @@ import { useBoardDrawing } from "../../hooks/use-board-drawing";
 import { TrashIcon } from "../ui/TrashIcon";
 import { BoardDrawingTools } from "./BoardDrawingTools";
 
-type Props = { editingNote: boolean; children?: ReactNode; strokes: BoardStroke[]; viewport: BoardViewport; onActivate: () => void };
+type BoardTool = DrawingTool | "pan";
 
-export function BoardDrawing({ editingNote, strokes, viewport, onActivate, children }: Props) {
+type Props = { panning: boolean; tool: BoardTool; onToolChange: (tool: BoardTool) => void; editingNote: boolean; children?: ReactNode; strokes: BoardStroke[]; viewport: BoardViewport; onActivate: () => void };
+
+export function BoardDrawing({ panning, tool, onToolChange, editingNote, strokes, viewport, onActivate, children }: Props) {
   const t = useTranslation();
-  const [selectedTool, setTool] = useState<DrawingTool>("select");
-  const tool = editingNote ? "select" : selectedTool;
+  const isDrawing = tool !== "select" && tool !== "pan";
   const [color, setColor] = useState("#8b5cf6");
   const [width, setWidth] = useState(3);
   const [selected, setSelected] = useState<string | null>(null);
@@ -30,7 +31,7 @@ export function BoardDrawing({ editingNote, strokes, viewport, onActivate, child
     <div className="board-drawing" onKeyDown={(event) => {
       if (event.target instanceof Element && event.target.closest("input")) return;
       if (event.key === "Escape") {
-        drawing.cancel(); setSelected(null); setTool("select");
+        drawing.cancel(); setSelected(null); onToolChange("select");
       } else if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())) {
         drawing.cancel();
       } else if (activeSelection && ["Delete", "Backspace"].includes(event.key)) {
@@ -38,14 +39,14 @@ export function BoardDrawing({ editingNote, strokes, viewport, onActivate, child
         removeSelection();
       }
     }}>
-      <BoardDrawingTools leadingControls={activeSelection ? <>{children}<button type="button" aria-label={t("Delete stroke")} onClick={removeSelection}><TrashIcon /></button></> : children} tool={tool} color={color} width={width} busy={drawing.busy} onToolChange={(value) => {
-        drawing.cancel(); setTool(value); setSelected(null);
+      <BoardDrawingTools onPan={() => { drawing.cancel(); setSelected(null); onToolChange("pan"); onActivate(); }} leadingControls={activeSelection ? <>{children}<button type="button" aria-label={t("Delete stroke")} onClick={removeSelection}><TrashIcon /></button></> : children} tool={tool} panning={panning} color={color} width={width} busy={drawing.busy} onToolChange={(value) => {
+        drawing.cancel(); onToolChange(value); setSelected(null);
         if (value !== "select") onActivate();
       }} onColorChange={setColor} onWidthChange={setWidth} />
-      <svg className={`board-drawing-layer${tool !== "select" ? " is-drawing" : ""}`} aria-label={t("Board drawings")} tabIndex={editingNote ? -1 : 0}
+      <svg className={`board-drawing-layer${isDrawing ? " is-drawing" : ""}`} aria-label={t("Board drawings")} tabIndex={editingNote ? -1 : 0}
         data-board-overlay={drawing.busy ? "true" : undefined}
         onPointerDown={(event) => {
-          if (tool === "select" || event.button !== 0) return;
+          if (!isDrawing || event.button !== 0) return;
           drawing.start(event, tool, color, width);
           onActivate(); setSelected(null);
         }}

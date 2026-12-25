@@ -1,25 +1,25 @@
 import { useTranslation } from "../../hooks/use-translation";
-import { useRef, type CSSProperties, type PointerEvent } from "react";
+import { useRef, type ReactNode, type CSSProperties, type PointerEvent } from "react";
 import { useCurrentEditor } from "@tiptap/react";
 import type { Note } from "../../features/notes/types";
 import type { NotePlacement } from "../../features/boards/types";
 import { BoardNoteEditor, BoardNotePreview } from "./BoardNoteContent";
-import { NoteDrawing } from "../editor/NoteDrawing";
-import { noteDrawingHeight, noteDrawingStrokes } from "../../features/drawings/note-drawing-utils";
 import { useBoardCardHeight } from "../../hooks/use-board-card-height";
 import { BoardResize } from "./BoardResize";
 import type { ResizeDirection } from "../../features/boards/board-utils";
+import { NoteTitle } from "../editor/NoteTitle";
 import { BoardNoteActions } from "./BoardNoteActions";
 
 type BoardCardProps = {
   placement: NotePlacement;
   note?: Note;
+  connectionHandles: ReactNode;
   selected: boolean;
+  highlighted: boolean;
   editing: boolean;
   measuring: boolean;
   zoom: number;
   onEdit: () => void;
-  onDone: () => void;
   onSelect: () => void;
   onOpen: () => void;
   onRemove: () => void;
@@ -27,17 +27,16 @@ type BoardCardProps = {
   onChange: (placement: NotePlacement) => void;
 };
 
-export function BoardCard({ placement, note, selected, editing, measuring, zoom, onEdit, onDone, onSelect, onOpen, onRemove, onStart, onChange }: BoardCardProps) {
+export function BoardCard({ connectionHandles, placement, note, selected, highlighted, editing, measuring, zoom, onEdit, onSelect, onOpen, onRemove, onStart, onChange }: BoardCardProps) {
   const t = useTranslation();
   const { editor } = useCurrentEditor();
   const bodyClick = useRef<{ x: number; y: number } | null>(null);
-  const showTitle = !note || (!editing && note.title.trim() !== "" && note.title !== "Untitled Note");
-  const drawingExtent = noteDrawingHeight(noteDrawingStrokes(note?.richContent));
-  const { card, content } = useBoardCardHeight(placement, editing, measuring, onChange, drawingExtent);
+  const { card, content } = useBoardCardHeight(placement, editing, measuring, onChange);
   return (
     <article
+      data-board-placement={placement.id}
       ref={card}
-      className={`board-card${selected ? " is-selected" : ""}${editing ? " is-editing" : ""}`}
+      className={`board-card${highlighted ? " is-highlighted" : ""}${selected ? " is-selected" : ""}${editing ? " is-editing" : ""}`}
       style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, "--board-control-scale": 1 / zoom } as CSSProperties}
       tabIndex={0}
       aria-label={note?.title || t(note ? "Untitled" : "Note unavailable")}
@@ -75,6 +74,19 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
         }
       }}
     >
+      <div className="board-card-heading" data-board-overlay
+        onPointerDown={(event) => event.stopPropagation()}
+        onDoubleClick={(event) => event.stopPropagation()}>
+        {note ? <NoteTitle note={note} canvas /> : t("Note unavailable")}
+        {selected && <BoardNoteActions
+          available={!!note}
+          editing={editing}
+          onMove={(event) => onStart(event, placement)}
+          onOpen={onOpen}
+          onEdit={onEdit}
+          onRemove={onRemove}
+        />}
+      </div>
       <div
         className="board-card-content"
         data-board-editor={editing ? "true" : undefined}
@@ -101,31 +113,12 @@ export function BoardCard({ placement, note, selected, editing, measuring, zoom,
       >
         <div ref={content} className="board-card-document">
           <div className="board-card-note">
-            {showTitle && <h2
-              className="note-title board-card-titlebar text-3xl font-bold"
-              style={{ fontSize: note?.titleFontSize, lineHeight: note?.titleFontSize ? 1.5 : undefined }}
-              onPointerDown={(event) => {
-                if (event.button !== 0) return;
-                onSelect();
-                onDone();
-                event.currentTarget.closest<HTMLElement>(".board-card")?.focus({ preventScroll: true });
-                onStart(event, placement);
-              }}
-            >{note?.title ?? t("Note unavailable")}</h2>}
-            {note ? (editing ? <BoardNoteEditor note={note} /> : <BoardNotePreview note={note} />) : <p>{t("The original note was deleted.")}</p>}
+            {note ? (editing ? <BoardNoteEditor /> : <BoardNotePreview note={note} />) : <p>{t("The original note was deleted.")}</p>}
           </div>
-          {note && <NoteDrawing key={note.id} note={note} />}
         </div>
       </div>
-      {selected && <BoardNoteActions
-        available={!!note}
-        editing={editing}
-        onMove={(event) => onStart(event, placement)}
-        onOpen={onOpen}
-        onEdit={onEdit}
-        onRemove={onRemove}
-      />}
-      {selected && <BoardResize placement={placement} onStart={onStart} onChange={onChange} />}
+      <BoardResize placement={placement} onStart={onStart} onChange={onChange} />
+      {connectionHandles}
     </article>
   );
 }

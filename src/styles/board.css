@@ -448,13 +448,22 @@
   min-height: 0;
   overflow: hidden;
   outline: none;
-  cursor: grab;
+  cursor: default;
   touch-action: none;
   user-select: none;
 }
 
-.board-surface:active {
-  cursor: grabbing;
+.board-selection-area {
+  position: absolute;
+  z-index: 3;
+  border: 1px solid var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  pointer-events: none;
+}
+
+.board-surface.is-pan-tool,
+.board-surface.is-pan-tool :where(.board-world *, .board-drawing-layer) {
+  cursor: grab;
 }
 
 .board-surface.is-panning,
@@ -523,23 +532,21 @@
   z-index: 1;
 }
 
-.board-card-titlebar,
-.board-note-editor .note-title {
-  zoom: calc(20 / 30);
+.board-card-heading {
+  position: absolute;
+  bottom: calc(100% + 12px * var(--board-control-scale));
+  left: 0;
+  width: 100%;
+  cursor: text;
+}
+
+.board-card-heading > .note-title {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.3;
-  flex-shrink: 0;
-  overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.board-card-titlebar {
-  cursor: grab;
-  touch-action: none;
-}
-
-.board-card-titlebar:active {
-  cursor: grabbing;
 }
 
 .board-card-content {
@@ -570,7 +577,7 @@
 
 .board-card-document {
   position: relative;
-  min-height: max(100%, var(--drawing-min-height, 0px));
+  min-height: 100%;
   padding: 1.25rem;
 }
 
@@ -637,7 +644,7 @@
   pointer-events: none;
 }
 
-.board-image span {
+.board-image > [role="status"] {
   padding: 0.5rem;
   color: var(--muted);
   font-size: 0.875rem;
@@ -661,7 +668,7 @@
   cursor: default;
 }
 
-.board-placement-actions button {
+.board-placement-actions :is(button, .board-group-fill) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -675,7 +682,7 @@
   cursor: pointer;
 }
 
-.board-placement-actions button:hover {
+.board-placement-actions :is(button, .board-group-fill):hover {
   background: var(--surface-hover);
   color: var(--primary);
 }
@@ -762,19 +769,6 @@
 .board-note-resize-nw,
 .board-note-resize-se {
   cursor: nwse-resize;
-}
-
-:is(.board-checklist, .board-image) > .board-note-resize:is(:hover, :focus-visible, :active)::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: calc(8px * var(--board-control-scale));
-  height: calc(8px * var(--board-control-scale));
-  border-radius: 50%;
-  background: var(--primary);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
 }
 
 .board-task {
@@ -1020,7 +1014,7 @@
     bottom: calc(100% + 6px * var(--board-control-scale));
   }
 
-  .board-placement-actions button {
+  .board-placement-actions :is(button, .board-group-fill) {
     width: 44px;
     height: 44px;
   }
@@ -1030,27 +1024,16 @@
     cursor: grab;
   }
 
-  .board-card .board-note-resize:not(.board-note-resize-se) {
+  :is(.board-card, .board-group) .board-note-resize:not(.board-note-resize-se) {
     display: none;
   }
 
-  .board-card .board-note-resize-se,
+  :is(.board-card, .board-group) .board-note-resize-se,
   .board-image .board-note-resize-se {
     width: calc(44px * var(--board-control-scale));
     height: calc(44px * var(--board-control-scale));
     right: calc(-16px * var(--board-control-scale));
     bottom: calc(-16px * var(--board-control-scale));
-  }
-
-  :is(.board-checklist, .board-image) > .board-note-resize-se:not(:hover, :focus-visible, :active)::after {
-    content: "";
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    border-radius: 50%;
-    background: var(--muted);
-    width: calc(10px * var(--board-control-scale));
-    height: calc(10px * var(--board-control-scale));
   }
 
   .board-note-search {
@@ -1062,4 +1045,132 @@
   .board-note-search button {
     min-height: 44px;
   }
+}
+
+.board-relations-panel {
+  bottom: 3.75rem;
+  left: 0.75rem;
+}
+
+[data-board-placement].is-highlighted {
+  outline: 2px solid var(--primary);
+}
+
+.board-group {
+  position: absolute;
+  border: 1px solid;
+  border-radius: 0.5rem;
+  pointer-events: none;
+}
+
+.board-group-resize-controls {
+  display: contents;
+  pointer-events: auto;
+}
+
+.board-group-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 36px;
+  padding: 0 0.75rem;
+  background: var(--surface);
+  color: var(--foreground);
+  border-radius: 0.5rem;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.board-group-header input {
+  width: 9rem;
+  min-width: 0;
+  background: transparent;
+}
+
+.board-group-actions {
+  pointer-events: auto;
+}
+
+.board-group-fill {
+  position: relative;
+}
+
+.board-group-fill:focus-within {
+  outline: 2px solid var(--primary);
+}
+
+.board-group-fill input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.board-connections {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.board-connection-hit {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.board-connection-handle {
+  --handle-size: calc(16px * var(--board-control-scale));
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  width: var(--handle-size);
+  height: var(--handle-size);
+  padding: 0;
+  place-items: center;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+[data-board-placement]:is(:hover, :focus-within, .is-selected, .is-highlighted) > .board-connection-handle::after,
+.board-surface[data-connecting] .board-connection-handle::after,
+.board-connection-handle[data-attached-end]::after {
+  content: "";
+}
+
+.board-connection-handle::after {
+  width: 60%;
+  height: 60%;
+  border: 1px solid var(--surface);
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.board-connection-handle:is([data-connection-side="top"], [data-connection-side="bottom"]) {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.board-connection-handle:is([data-connection-side="left"], [data-connection-side="right"]) {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.board-connection-handle[data-connection-side="top"] { top: calc(-0.5 * var(--handle-size)); }
+.board-connection-handle[data-connection-side="right"] { right: calc(-0.5 * var(--handle-size)); }
+.board-connection-handle[data-connection-side="bottom"] { bottom: calc(-0.5 * var(--handle-size)); }
+.board-connection-handle[data-connection-side="left"] { left: calc(-0.5 * var(--handle-size)); }
+
+[data-board-placement]:has(.board-connection-handle) .board-placement-actions {
+  bottom: calc(100% + 19px * var(--board-control-scale));
+}
+
+.board-connection-handle[data-attached-end] {
+  cursor: grab;
+}
+
+.board-connection-handle[data-snap-target]::after,
+.board-connection-handle[data-attached-end]::after {
+  outline: 2px solid var(--primary);
 }

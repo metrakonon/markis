@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import type { BoardStroke, BoardViewport, DrawingPoint, DrawingTool } from "../features/boards/types";
 import { boardPoint } from "../features/boards/board-utils";
-import { shapePoints, strokeIntersectsEraser } from "../features/boards/drawing-utils";
+import { strokeIntersectsEraser } from "../features/boards/drawing-utils";
 
 type Session = {
   pointerId: number;
@@ -45,12 +45,8 @@ export function useDrawing(strokes: BoardStroke[], viewport: BoardViewport, chan
     setCursor({ ...point, radius: 8 / frame.zoom });
     if (!current || current.pointerId !== event.pointerId) return;
     if (current.stroke) {
-      if (current.stroke.kind) {
-        current.stroke = { ...current.stroke, points: shapePoints(current.stroke.points[0], point, current.stroke.kind, event.shiftKey) };
-      } else {
-        if (Math.hypot(point.x - current.previous.x, point.y - current.previous.y) < 1 / current.viewport.zoom) return;
-        current.stroke = { ...current.stroke, points: [...current.stroke.points, point] };
-      }
+      if (Math.hypot(point.x - current.previous.x, point.y - current.previous.y) < 1 / current.viewport.zoom) return;
+      current.stroke = { ...current.stroke, points: [...current.stroke.points, point] };
       setDraft(current.stroke);
     } else erase(current, point);
     current.previous = point;
@@ -62,8 +58,7 @@ export function useDrawing(strokes: BoardStroke[], viewport: BoardViewport, chan
     event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     const point = position(event);
-    const kind = tool === "rectangle" || tool === "line" ? tool : undefined;
-    const stroke = tool !== "eraser" ? { id: crypto.randomUUID(), points: kind ? shapePoints(point, point, kind, event.shiftKey) : [point], color, width, kind } : null;
+    const stroke = tool === "pen" ? { id: crypto.randomUUID(), points: [point], color, width } : null;
     const current = { pointerId: event.pointerId, target: event.currentTarget, viewport, previous: point, stroke, erased: new Set<string>() };
     session.current = current;
     setDraft(stroke);
@@ -76,14 +71,7 @@ export function useDrawing(strokes: BoardStroke[], viewport: BoardViewport, chan
     move(event);
     const current = session.current;
     if (current.stroke) {
-      const stroke = current.stroke;
-      const first = stroke.points[0];
-      const last = stroke.points[stroke.kind === "rectangle" ? 2 : stroke.points.length - 1];
-      const minimum = 2 / current.viewport.zoom;
-      const valid = !stroke.kind || (stroke.kind === "rectangle"
-        ? Math.abs(last.x - first.x) >= minimum && Math.abs(last.y - first.y) >= minimum
-        : Math.hypot(last.x - first.x, last.y - first.y) >= minimum);
-      if (valid) change([...strokes, stroke]);
+      change([...strokes, current.stroke]);
     } else if (current.erased.size) change(strokes.filter((stroke) => !current.erased.has(stroke.id)));
     cancel();
   };

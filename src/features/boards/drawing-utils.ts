@@ -1,22 +1,5 @@
 import type { BoardStroke, DrawingPoint } from "./types";
 
-export function shapePoints(start: DrawingPoint, end: DrawingPoint, kind: "rectangle" | "line", constrained: boolean): DrawingPoint[] {
-  let dx = end.x - start.x;
-  let dy = end.y - start.y;
-  if (constrained && kind === "rectangle") {
-    const size = Math.max(Math.abs(dx), Math.abs(dy));
-    dx = (dx < 0 ? -1 : 1) * size;
-    dy = (dy < 0 ? -1 : 1) * size;
-  } else if (constrained) {
-    const length = Math.hypot(dx, dy);
-    const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
-    dx = Math.cos(angle) * length;
-    dy = Math.sin(angle) * length;
-  }
-  const target = { x: start.x + dx, y: start.y + dy };
-  return kind === "line" ? [start, target] : [start, { x: target.x, y: start.y }, target, { x: start.x, y: target.y }, start];
-}
-
 export function drawingPath(stroke: BoardStroke) {
   if (!stroke.kind) return strokePath(stroke.points);
   return stroke.points.map((point, index) => `${index ? "L" : "M"} ${point.x} ${point.y}`).join(" ") + (stroke.kind === "rectangle" ? " Z" : "");

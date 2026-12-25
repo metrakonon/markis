@@ -15,6 +15,8 @@ type Gesture = {
   y: number;
   viewport: BoardViewport;
   placement?: BoardPlacement;
+  members?: string[];
+  selectionStart?: Point;
   resize: boolean | ResizeDirection;
 };
 
@@ -32,12 +34,18 @@ const pointAt = (event: PointerEvent<HTMLElement>): Point => ({ x: event.clientX
 const midpoint = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const distanceBetween = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
-type Preview = { viewport?: BoardViewport; placement?: BoardPlacement };
+export type GroupMove = { members: string[]; dx: number; dy: number };
+
+export type SelectionArea = { x: number; y: number; width: number; height: number };
+
+type Preview = { area?: SelectionArea; group?: GroupMove; viewport?: BoardViewport; placement?: BoardPlacement };
 
 export function useBoardGesture(
   viewport: BoardViewport,
   commitViewport: (viewport: BoardViewport) => void,
   commitPlacement: (placement: BoardPlacement) => void,
+  commitGroup: (move: GroupMove) => void,
+  commitSelection: (area: SelectionArea) => void,
 ) {
   const gesture = useRef<Gesture | null>(null);
   const pinch = useRef<Pinch | null>(null);
@@ -45,14 +53,14 @@ export function useBoardGesture(
   const [preview, setPreview] = useState<Preview>({});
   const [panning, setPanning] = useState(false);
 
-  const start = (event: PointerEvent<HTMLElement>, placement?: BoardPlacement, resize: boolean | ResizeDirection = false) => {
+  const start = (event: PointerEvent<HTMLElement>, placement?: BoardPlacement, resize: boolean | ResizeDirection = false, members?: string[], selectionStart?: Point) => {
     if ((event.button !== 0 && (event.button !== 1 || placement)) || gesture.current) return;
     event.preventDefault();
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
-    gesture.current = { target: event.currentTarget, pointerId: event.pointerId, pointerType: event.pointerType, point: pointAt(event), x: event.clientX, y: event.clientY, viewport, placement, resize };
+    gesture.current = { target: event.currentTarget, pointerId: event.pointerId, pointerType: event.pointerType, point: pointAt(event), x: event.clientX, y: event.clientY, viewport, placement, resize, members, selectionStart };
     latest.current = {};
-    setPanning(!placement);
+    setPanning(!placement && !members && !selectionStart);
   };
 
   const startPinch = (event: PointerEvent<HTMLElement>) => {
@@ -106,8 +114,19 @@ export function useBoardGesture(
     }
     const dx = event.clientX - current.x;
     const dy = event.clientY - current.y;
-    if (!latest.current.placement && !latest.current.viewport && Math.hypot(dx, dy) < 4) return;
-    const next: Preview = current.placement
+    if (current.selectionStart) {
+      const { x, y } = current.selectionStart;
+      if (!latest.current.area && Math.hypot(dx, dy) < 4) return;
+      const endX = x + dx / current.viewport.zoom;
+      const endY = y + dy / current.viewport.zoom;
+      latest.current = { area: { x: Math.min(x, endX), y: Math.min(y, endY), width: Math.abs(endX - x), height: Math.abs(endY - y) } };
+      setPreview(latest.current);
+      return;
+    }
+    if (!latest.current.group && !latest.current.placement && !latest.current.viewport && Math.hypot(dx, dy) < 4) return;
+    const next: Preview = current.members
+      ? { group: { members: current.members, dx: dx / current.viewport.zoom, dy: dy / current.viewport.zoom } }
+      : current.placement
       ? { placement: changePlacement(current.placement, dx, dy, current.viewport.zoom, current.resize) }
       : { viewport: { ...current.viewport, x: current.viewport.x + dx, y: current.viewport.y + dy } };
     latest.current = next;
@@ -129,6 +148,8 @@ export function useBoardGesture(
   const finish = (event: PointerEvent<HTMLElement>) => {
     if (gesture.current?.pointerId !== event.pointerId && pinch.current?.pointerId !== event.pointerId) return;
     if (latest.current.viewport) commitViewport(latest.current.viewport);
+    if (latest.current.area) commitSelection(latest.current.area);
+    if (latest.current.group) commitGroup(latest.current.group);
     if (latest.current.placement) commitPlacement(latest.current.placement);
     cancel();
   };
@@ -141,6 +162,7 @@ export function useBoardGesture(
     preview,
     panning,
     start,
+    startSelection: (event: PointerEvent<HTMLElement>, origin: Point) => start(event, undefined, false, undefined, origin),
     startPinch,
     cancel,
     handlers: { onPointerMove: move, onPointerUp: finish, onPointerCancel: cancelPointer, onLostPointerCapture: cancelPointer },

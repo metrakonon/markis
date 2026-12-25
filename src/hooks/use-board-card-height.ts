@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { ChecklistPlacement, NotePlacement } from "../features/boards/types";
 import { compactCardHeight } from "../features/boards/board-utils";
 
-export function useBoardCardHeight<T extends NotePlacement | ChecklistPlacement>(placement: T, editing: boolean, measuring: boolean, onChange: (placement: T) => void, drawingExtent = 0) {
+export function useBoardCardHeight<T extends NotePlacement | ChecklistPlacement>(placement: T, editing: boolean, measuring: boolean, onChange: (placement: T) => void) {
   const card = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
 
@@ -24,8 +24,7 @@ export function useBoardCardHeight<T extends NotePlacement | ChecklistPlacement>
           parseFloat(styles.borderTopWidth) + parseFloat(styles.borderBottomWidth) +
           parseFloat(contentStyles.paddingTop) + parseFloat(contentStyles.paddingBottom);
         const noteHeight = note.offsetHeight + parseFloat(documentStyles.paddingTop) + parseFloat(documentStyles.paddingBottom);
-        const drawingHeight = parseFloat(documentStyles.getPropertyValue("--drawing-min-height")) || 0;
-        const height = compactCardHeight(Math.max(noteHeight, drawingHeight), frameHeight);
+        const height = compactCardHeight(noteHeight, frameHeight);
         if (Math.abs(height - placement.height) > 1) onChange({ ...placement, height });
       });
     };
@@ -37,7 +36,7 @@ export function useBoardCardHeight<T extends NotePlacement | ChecklistPlacement>
       observer.disconnect();
       window.cancelAnimationFrame(frame);
     };
-  }, [placement, editing, measuring, onChange, drawingExtent]);
+  }, [placement, editing, measuring, onChange]);
 
   return { card, content };
 }

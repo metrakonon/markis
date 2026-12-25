@@ -11,7 +11,6 @@ import { Color, FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-s
 import { Underline } from "@tiptap/extension-underline";
 import { Dropcursor } from "@tiptap/extensions/drop-cursor";
 import { Gapcursor } from "@tiptap/extensions/gap-cursor";
-import { NoteDrawingExtension } from "../drawings/note-drawing-extension";
 import { ListMarkers } from "./list-markers";
 import { NoteBulletList, NoteOrderedList } from "./note-lists";
 import { NoteLinks } from "./note-links";
@@ -42,7 +41,6 @@ export function createNoteExtensions() {
     Color,
     ListMarkers,
     NoteLinks,
-    NoteDrawingExtension,
   ];
 }
 

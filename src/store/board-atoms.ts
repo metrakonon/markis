@@ -1,5 +1,5 @@
 import { atom } from "jotai";
-import type { BoardPlacement, NotePlacement, ImagePlacement } from "../features/boards/types";
+import type { Board, ConnectionSource, BoardPlacement, NotePlacement, ImagePlacement } from "../features/boards/types";
 import { notesAtom, createNoteAtom, notesReadyAtom, selectedNoteIdAtom } from "./note-atoms";
 import { activeDocumentAtom, selectedBoardIdAtom, noteBoardOriginAtom } from "./layout-atoms";
 import { boardsAtom, boardsReadyAtom } from "./board-library-atoms";
@@ -76,9 +76,16 @@ export const addChecklistAtom = atom(null, (get, set, center: { x: number; y: nu
   set(editingPlacementIdAtom, null);
 });
 
-export const addNotePlacementAtom = atom(null, (get, set, noteId: string, center: { x: number; y: number }) => {
+function appendPlacement(board: Board, placement: BoardPlacement, source?: ConnectionSource) {
+  const placements = [...board.placements, placement];
+  if (!source) return { placements };
+  const connection = { ...source, id: crypto.randomUUID(), to: placement.id };
+  return { placements, connections: [...(board.connections ?? []), connection] };
+}
+
+export const addNotePlacementAtom = atom(null, (get, set, noteId: string, center: { x: number; y: number }, source?: ConnectionSource) => {
   const board = get(boardAtom);
-  if (!board || !get(notesAtom).some((note) => note.id === noteId)) return;
+  if (!board || (source && !board.placements.some((item) => item.id === source.from)) || !get(notesAtom).some((note) => note.id === noteId)) return;
   const placement: NotePlacement = {
     id: crypto.randomUUID(),
     noteId,
@@ -88,7 +95,7 @@ export const addNotePlacementAtom = atom(null, (get, set, noteId: string, center
     height: 200,
     autoHeight: true,
   };
-  set(changeBoardContentAtom, { placements: [...board.placements, placement] });
+  set(changeBoardContentAtom, appendPlacement(board, placement, source));
   set(selectedPlacementIdAtom, placement.id);
   set(editingPlacementIdAtom, null);
   return placement.id;
@@ -118,19 +125,19 @@ export const pendingBoardNoteAtom = atom(
   },
 );
 
-export const createBoardNoteAtom = atom(null, (get, set, center: { x: number; y: number }) => {
+export const createBoardNoteAtom = atom(null, (get, set, center: { x: number; y: number }, source?: ConnectionSource) => {
   const board = get(boardAtom);
-  if (!board || !get(notesReadyAtom)) return;
+  if (!board || (source && !board.placements.some((item) => item.id === source.from)) || !get(notesReadyAtom)) return;
   const noteId = set(createNoteAtom, board.parentGroupId);
   if (!noteId) return;
-  const placementId = set(addNotePlacementAtom, noteId, center);
+  const placementId = set(addNotePlacementAtom, noteId, center, source);
   set(activeDocumentAtom, "board");
   if (placementId) set(editingPlacementIdAtom, placementId);
 });
 
-export const addImagePlacementAtom = atom(null, (get, set, image: { imageId: string; alt: string; width: number; height: number }, center: { x: number; y: number }) => {
+export const addImagePlacementAtom = atom(null, (get, set, image: { imageId: string; alt: string; width: number; height: number }, center: { x: number; y: number }, source?: ConnectionSource) => {
   const board = get(boardAtom);
-  if (!board) return;
+  if (!board || (source && !board.placements.some((item) => item.id === source.from))) return;
   const scale = Math.min(1, defaultPlacementWidth / image.width, defaultPlacementWidth / image.height);
   const width = image.width * scale;
   const height = image.height * scale;
@@ -143,7 +150,7 @@ export const addImagePlacementAtom = atom(null, (get, set, image: { imageId: str
     width,
     height,
   };
-  set(changeBoardContentAtom, { placements: [...board.placements, placement] });
+  set(changeBoardContentAtom, appendPlacement(board, placement, source));
   set(selectedPlacementIdAtom, placement.id);
   set(editingPlacementIdAtom, null);
 });
@@ -160,11 +167,23 @@ export const updatePlacementAtom = atom(null, (get, set, placement: BoardPlaceme
   else set(changeBoardContentAtom, { placements });
 });
 
-export const removePlacementAtom = atom(null, (get, set, id: string) => {
+export const removeBoardItemsAtom = atom(null, (get, set, ids: string[], lineIds: string[] = []) => {
   const board = get(boardAtom);
   if (!board) return;
-  if (!board.placements.some((item) => item.id === id)) return;
-  set(changeBoardContentAtom, { placements: board.placements.filter((item) => item.id !== id) });
+  const removed = new Set(ids);
+  const placements = board.placements.filter((item) => !removed.has(item.id));
+  const removedLines = new Set(lineIds);
+  const connections = board.connections?.filter((line) => !removedLines.has(line.id) && !removed.has(line.from) && !removed.has(line.to));
+  if (placements.length === board.placements.length) {
+    if (connections?.length !== board.connections?.length) set(changeBoardContentAtom, { connections });
+    return;
+  }
+  set(changeBoardContentAtom, {
+    placements,
+    connections,
+    groups: board.groups?.map((group) => ({ ...group, members: group.members.filter((member) => !removed.has(member)) }))
+      .filter((group) => group.members.length > 0),
+  });
 });
 
 export const openBoardNoteAtom = atom(null, (get, set, placementId: string) => {

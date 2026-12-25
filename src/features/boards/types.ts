@@ -21,7 +21,7 @@ export type ImagePlacement = PlacementFrame & { imageId: string; alt: string; ca
 export type BoardPlacement = NotePlacement | ImagePlacement | ChecklistPlacement;
 
 export type DrawingPoint = { x: number; y: number };
-export type DrawingTool = "select" | "pen" | "eraser" | "rectangle" | "line";
+export type DrawingTool = "select" | "pen" | "eraser";
 export type BoardStroke = {
   id: string;
   points: DrawingPoint[];
@@ -30,12 +30,21 @@ export type BoardStroke = {
   kind?: "rectangle" | "line";
 };
 
+export type GroupMargins = Record<"top" | "right" | "bottom" | "left", number>;
+export type BoardGroup = { id: string; name: string; color: string; members: string[]; margins?: GroupMargins };
+export type ConnectionSide = "top" | "right" | "bottom" | "left";
+export type BoardConnection = { id: string; from: string; to: string; fromSide?: ConnectionSide; toSide?: ConnectionSide };
+
+export type ConnectionSource = Pick<BoardConnection, "from"> & { fromSide: ConnectionSide };
+
 export type Board = {
   id: string;
   title: string;
   parentGroupId: string | null;
   viewport: BoardViewport;
   placements: BoardPlacement[];
+  groups?: BoardGroup[];
+  connections?: BoardConnection[];
   strokes: BoardStroke[];
   minimapArea: MinimapArea;
   background?: { color: string };

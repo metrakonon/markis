@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, type ReactNode, type CSSProperties, type PointerEvent } from "react";
 import type { ChecklistPlacement } from "../../features/boards/types";
 import type { ResizeDirection } from "../../features/boards/board-utils";
 import { useBoardCardHeight } from "../../hooks/use-board-card-height";
@@ -8,7 +8,9 @@ import { BoardResize } from "./BoardResize";
 
 type ChecklistProps = {
   placement: ChecklistPlacement;
+  connectionHandles: ReactNode;
   selected: boolean;
+  highlighted: boolean;
   measuring: boolean;
   zoom: number;
   onSelect: () => void;
@@ -17,7 +19,7 @@ type ChecklistProps = {
   onChange: (placement: ChecklistPlacement) => void;
 };
 
-export function BoardChecklist({ placement, selected, measuring, zoom, onSelect, onRemove, onStart, onChange }: ChecklistProps) {
+export function BoardChecklist({ connectionHandles, placement, selected, highlighted, measuring, zoom, onSelect, onRemove, onStart, onChange }: ChecklistProps) {
   const t = useTranslation();
   const { items } = placement;
   const { card, content } = useBoardCardHeight(placement, false, measuring, onChange);
@@ -41,7 +43,8 @@ export function BoardChecklist({ placement, selected, measuring, zoom, onSelect,
 
   return (
     <article ref={card} tabIndex={0} aria-label={t("Checklist")}
-      className={`board-card board-checklist${selected ? " is-selected" : ""}`}
+      data-board-placement={placement.id}
+      className={`board-card board-checklist${highlighted ? " is-highlighted" : ""}${selected ? " is-selected" : ""}`}
       style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, "--board-control-scale": 1 / zoom } as CSSProperties}
       onFocus={onSelect}
       onPointerDown={(event) => {
@@ -96,6 +99,7 @@ export function BoardChecklist({ placement, selected, measuring, zoom, onSelect,
         </div>
         <BoardResize placement={placement} onStart={onStart} onChange={onChange} />
       </>}
+      {connectionHandles}
     </article>
   );
 }

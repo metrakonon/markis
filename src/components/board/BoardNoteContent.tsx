@@ -3,7 +3,6 @@ import { useEffect, useRef } from "react";
 import { EditorContent, useCurrentEditor, useEditor } from "@tiptap/react";
 import type { Note } from "../../features/notes/types";
 import { createNoteExtensions } from "../../features/notes/note-editor";
-import { NoteTitle } from "../editor/NoteTitle";
 
 export function BoardNotePreview({ note }: { note: Note }) {
   const t = useTranslation();
@@ -24,7 +23,7 @@ export function BoardNotePreview({ note }: { note: Note }) {
   return <EditorContent editor={editor} className="board-rich-preview" />;
 }
 
-export function BoardNoteEditor({ note }: { note: Note }) {
+export function BoardNoteEditor() {
   const { editor } = useCurrentEditor();
   const pendingFocus = useRef(false);
 
@@ -44,7 +43,6 @@ export function BoardNoteEditor({ note }: { note: Note }) {
 
   return (
     <div className="board-note-editor" onPointerDownCapture={() => { pendingFocus.current = false; }}>
-      <NoteTitle note={note} />
       <EditorContent editor={editor} />
     </div>
   );

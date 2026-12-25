@@ -6,9 +6,13 @@ import { addImagePlacementAtom, boardAtom } from "../store/board-atoms";
 import { activeDocumentAtom } from "../store/layout-atoms";
 import { saveImage, validateImage } from "../features/images/images-db";
 
+import type { ConnectionSource } from "../features/boards/types";
+
+type ImageDestination = { boardId: string; point: { x: number; y: number }; source?: ConnectionSource };
+
 export function useBoardImagePicker() {
   const input = useRef<HTMLInputElement>(null);
-  const destination = useRef<{ boardId: string; point: { x: number; y: number } } | null>(null);
+  const destination = useRef<ImageDestination | null>(null);
   const generation = useRef(0);
   const busy = useRef(false);
   const [pending, setPending] = useState(false);
@@ -18,15 +22,15 @@ export function useBoardImagePicker() {
 
   useEffect(() => () => { generation.current += 1; }, []);
 
-  const open = (point: { x: number; y: number }) => {
+  const open = (point: { x: number; y: number }, source?: ConnectionSource) => {
     const board = store.get(boardAtom);
     if (!board || busy.current) return;
-    destination.current = { boardId: board.id, point };
+    destination.current = { boardId: board.id, point, source };
     setError("");
     input.current?.click();
   };
 
-  const importImages = async (loadFiles: () => Promise<File[]>, target: { boardId: string; point: { x: number; y: number } }) => {
+  const importImages = async (loadFiles: () => Promise<File[]>, target: ImageDestination) => {
     if (busy.current) return;
     setError("");
     const currentGeneration = generation.current;
@@ -49,7 +53,7 @@ export function useBoardImagePicker() {
           failureMessage = "Could not save image.";
           const imageId = await saveImage(file);
           if (!isCurrent()) return;
-          addImage({ imageId, alt: file.name, ...dimensions }, { x: target.point.x + index * 24, y: target.point.y + index * 24 });
+          addImage({ imageId, alt: file.name, ...dimensions }, { x: target.point.x + index * 24, y: target.point.y + index * 24 }, target.source);
         }
       });
     } catch {

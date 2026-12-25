@@ -4,7 +4,7 @@ import { boardsAtom } from "./board-library-atoms";
 import { boardAtom, updateBoardAtom } from "./board-state-atoms";
 import { recordEditAtom } from "./edit-history-atoms";
 
-type BoardChanges = Partial<Pick<Board, "placements" | "strokes" | "background" | "title">>;
+type BoardChanges = Partial<Pick<Board, "groups" | "connections" | "placements" | "strokes" | "background" | "title">>;
 
 export const changeBoardContentAtom = atom(null, (get, set, changes: BoardChanges, id = get(boardAtom)?.id) => {
   const board = get(boardsAtom).find((item) => item.id === id);

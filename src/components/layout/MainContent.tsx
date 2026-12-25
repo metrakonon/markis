@@ -5,7 +5,6 @@ import { EditorContent, useCurrentEditor } from "@tiptap/react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { noteOriginBoardAtom, returnToBoardAtom } from "../../store/board-atoms";
 import { NoteTitle } from "../editor/NoteTitle";
-import { NoteDrawing } from "../editor/NoteDrawing";
 import { useBlankLineClick } from "../../hooks/use-blank-line-click";
 import { notesAtom, selectedNoteIdAtom } from "../../store/note-atoms";
 import { HomeScreen } from "./HomeScreen";
@@ -73,7 +72,6 @@ export function MainContent() {
               className="flex flex-1 flex-col"
             />
           </div>
-          <NoteDrawing key={selectedNote.id} note={selectedNote} />
         </article>
       </div>
     </main>

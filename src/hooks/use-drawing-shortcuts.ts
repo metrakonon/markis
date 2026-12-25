@@ -5,8 +5,6 @@ export const drawingShortcuts = {
   select: "v",
   pen: "b",
   eraser: "e",
-  rectangle: "r",
-  line: "l",
 } satisfies Record<DrawingTool, string>;
 
 export function useDrawingShortcuts(onToolChange: (tool: DrawingTool) => void) {

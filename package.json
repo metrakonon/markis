@@ -4,6 +4,7 @@
   "version": "0.3.0",
   "type": "module",
   "scripts": {
+    "postinstall": "install-electron",
     "dev": "electron-vite dev",
     "dev:web": "vite",
     "build": "tsc -b && tsc -p electron && electron-vite build",

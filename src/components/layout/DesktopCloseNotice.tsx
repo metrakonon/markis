@@ -29,6 +29,9 @@ export function DesktopCloseNotice() {
           <p role="alert">{t(failure)}</p>
           <div className="mt-4 flex justify-end gap-2">
             <button type="button" onClick={desktopClose.cancel} className="popup-button">{t("Cancel")}</button>
+            {!isSwitchingProject() && (
+              <button type="button" onClick={desktopClose.discard} className="popup-button">{t("Close without saving")}</button>
+            )}
             <button ref={retry} type="button" onClick={() => { void desktopClose.request(); }} className="popup-button" data-tone="primary">{t("Retry")}</button>
           </div>
         </>

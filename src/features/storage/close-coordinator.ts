@@ -48,6 +48,11 @@ export function createCloseCoordinator(operations: CloseOperations) {
       imports = [];
       update("idle", false);
     },
+    discard() {
+      if (status.phase !== "failed") return;
+      update("saving", false);
+      void operations.finish().catch(() => update("failed", true));
+    },
     getSnapshot: () => status,
     subscribe(listener: () => void) {
       listeners.add(listener);

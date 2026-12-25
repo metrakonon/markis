@@ -30,6 +30,7 @@ export class Projects {
     if (last) {
       try {
         this.active = new Project(String(last.path), preferences);
+        this.active.removeUnusedImages();
       } catch {
         this.db.exec("UPDATE projects SET active = 0");
       }
@@ -81,6 +82,7 @@ export class Projects {
     }
     this.active?.db.close();
     this.active = next;
+    next.removeUnusedImages();
   }
 
   forget(id: string) {

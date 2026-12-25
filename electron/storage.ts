@@ -4,6 +4,7 @@ import { basename, join } from "node:path";
 import { lstatSync, mkdirSync, openSync, closeSync, unlinkSync, rmdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const shared = new Set(["markis-language", "markis-theme"]);
+const imageIdPattern = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 export function transaction(db: DatabaseSync, operation: () => void) {
   db.exec("BEGIN IMMEDIATE");
@@ -116,9 +117,30 @@ export class Project {
   }
 
   loadImage(id: string) {
-    if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) throw new Error("Invalid image ID");
+    if (typeof id !== "string" || !imageIdPattern.test(id)) throw new Error("Invalid image ID");
     const path = join(this.directory, "images", id);
     if (!lstatSync(path).isFile()) throw new Error("Invalid image");
     return new Uint8Array(readFileSync(path));
+  }
+
+  removeUnusedImages() {
+    const images = join(this.directory, "images");
+    let unused: string[];
+    try {
+      const boards: { placements: { imageId?: string }[] }[] = this.load("boards");
+      const used = new Set(boards.flatMap(board => board.placements.map(placement => placement.imageId)));
+      unused = readdirSync(images, { withFileTypes: true })
+        .filter(entry => entry.isFile() && imageIdPattern.test(entry.name) && !used.has(entry.name))
+        .map(entry => entry.name);
+    } catch {
+      return;
+    }
+    for (const id of unused) {
+      try {
+        unlinkSync(join(images, id));
+      } catch {
+        continue;
+      }
+    }
   }
 }

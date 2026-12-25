@@ -130,6 +130,7 @@ const ukrainian: Record<string, string> = {
   "Application navigation": "Навігація застосунком",
   "Could not save.": "Не вдалося зберегти.",
   "Could not save": "Не вдалося зберегти",
+  "Close without saving": "Закрити без збереження",
   "Saving": "Збереження",
   "Cancel": "Скасувати",
   "Close": "Закрити",

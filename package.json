@@ -10,6 +10,7 @@
     "build:web": "tsc -b && vite build",
     "release": "npm run build && node scripts/release.mjs",
     "preview": "vite preview",
+    "demo": "node scripts/export-demo.mjs",
     "test": "node --test electron/*.test.ts",
     "lint": "oxlint"
   },

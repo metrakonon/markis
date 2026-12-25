@@ -1,5 +1,5 @@
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { readdirSync, realpathSync } from "node:fs";
 import { Projects } from "./projects.ts";
@@ -53,7 +53,9 @@ function launch() {
 
   handle("projects", () => projects.list());
   handle("choose", async (parent: boolean) => {
-    const result = await dialog.showOpenDialog(window, { properties: ["openDirectory", "createDirectory"] });
+    const recent = projects.list().find((project) => project.available);
+    const defaultPath = recent ? dirname(recent.path) : app.getPath("documents");
+    const result = await dialog.showOpenDialog(window, { defaultPath, properties: ["openDirectory", "createDirectory"] });
     if (result.canceled) return null;
     const path = realpathSync.native(result.filePaths[0]);
     const files = readdirSync(path);

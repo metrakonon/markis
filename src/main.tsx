@@ -47,8 +47,14 @@ async function start() {
       await initializeDesktopClose();
     }
     const { mountApp } = await import("./bootstrap");
-    if (!isDesktop) showBrowserLoading(60);
-    mountApp(root);
+    if (import.meta.env.DESKTOP) {
+      mountApp(root);
+    } else {
+      const { addDemoOnFirstVisit } = await import("./features/demo/first-visit");
+      const demo = await addDemoOnFirstVisit();
+      showBrowserLoading(60);
+      mountApp(root, demo);
+    }
   } catch {
     hideBrowserLoading();
     root.render(

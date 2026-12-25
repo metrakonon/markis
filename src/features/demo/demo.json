@@ -1,0 +1,1131 @@
+{
+  "notes": [
+    {
+      "id": "f3f39257-efa2-4433-a339-44872ca6cd91",
+      "title": "The idea",
+      "content": "A place that is never in a hurry.\n\nSlow Hours is a small coffee shop on a quiet street. No loud music, no queue numbers. Just good coffee and a seat by the window.\n\nIt should feel\nwarm, like the first hour of the morning\nhonest: wood, paper, concrete\na little handmade",
+      "richContent": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "A place that is never in a hurry.",
+                "marks": [
+                  {
+                    "type": "textStyle",
+                    "attrs": {
+                      "color": "var(--note-ink-amber)",
+                      "fontFamily": "Caveat",
+                      "fontSize": "48px"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph"
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Slow Hours is a small coffee shop on a quiet street. No loud music, no queue numbers. Just good coffee and a seat by the window."
+              }
+            ]
+          },
+          {
+            "type": "paragraph"
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "It should feel",
+                "marks": [
+                  {
+                    "type": "textStyle",
+                    "attrs": {
+                      "color": "var(--note-ink-green)",
+                      "fontFamily": null,
+                      "fontSize": "30px"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "warm, like the first hour of the morning"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "honest: wood, paper, concrete"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "a little handmade"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "parentGroupId": "b455a5df-f62c-45c7-b681-11730a271a21",
+      "createdAt": 1798189200000,
+      "updatedAt": 1798189200000
+    },
+    {
+      "id": "f3d5cdcf-3978-4605-9f34-bbd8b53443c3",
+      "title": "The room",
+      "content": "Raw concrete and dark metal, softened with warm light and plants.\n\nOpen shelves up to the ceiling, low chairs, and one long table by the window.",
+      "richContent": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Raw concrete and dark metal, softened with "
+              },
+              {
+                "type": "text",
+                "text": "warm light",
+                "marks": [
+                  {
+                    "type": "textStyle",
+                    "attrs": {
+                      "color": "var(--note-ink-amber)",
+                      "fontFamily": null,
+                      "fontSize": "30px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " and plants."
+              }
+            ]
+          },
+          {
+            "type": "paragraph"
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Open shelves up to the ceiling, low chairs, and one long table by the window."
+              }
+            ]
+          }
+        ]
+      },
+      "parentGroupId": "b455a5df-f62c-45c7-b681-11730a271a21",
+      "createdAt": 1798189200000,
+      "updatedAt": 1798189140000
+    },
+    {
+      "id": "0e5c54fe-ad07-4968-9d2e-62a0072327b5",
+      "title": "Cups and bags",
+      "content": "Plain white cup, brown sleeve, one stamp.\n\nBeans in unbleached paper with a label written by hand.",
+      "richContent": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Plain white cup, brown sleeve, one stamp."
+              }
+            ]
+          },
+          {
+            "type": "paragraph"
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Beans in "
+              },
+              {
+                "type": "text",
+                "text": "unbleached paper",
+                "marks": [
+                  {
+                    "type": "textStyle",
+                    "attrs": {
+                      "color": "var(--note-ink-amber)",
+                      "fontFamily": null,
+                      "fontSize": "30px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": " with a label written by hand."
+              }
+            ]
+          }
+        ]
+      },
+      "parentGroupId": "b455a5df-f62c-45c7-b681-11730a271a21",
+      "createdAt": 1798189200000,
+      "updatedAt": 1798189080000
+    },
+    {
+      "id": "3a08abed-d3fd-4bc7-bac0-0a050b4ad42d",
+      "title": "First menu",
+      "content": "Pour over, one origin a week\nFlat white and cortado\nOat milk at no extra cost\nCardamom buns until they run out\nFilter refills all morning\nBeans to take home",
+      "richContent": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Pour over",
+                        "marks": [
+                          {
+                            "type": "textStyle",
+                            "attrs": {
+                              "color": "var(--note-ink-amber)",
+                              "fontFamily": null,
+                              "fontSize": "30px"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ", one origin a week"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Flat white and cortado"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Oat milk at no extra cost"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Cardamom buns until they run out"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Filter refills all morning"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Beans to take home"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "parentGroupId": "b455a5df-f62c-45c7-b681-11730a271a21",
+      "createdAt": 1798189200000,
+      "updatedAt": 1798189020000
+    },
+    {
+      "id": "fec4bdb1-3a38-4604-9f83-b72783f402a7",
+      "title": "Name ideas",
+      "content": "We wanted a name that sounds like a promise.\n\nSlow Hours, the one\nSecond Cup\nWindow Seat\nLow Season\n\nSlow Hours won because people used it in a sentence right away: “See you at Slow Hours.”",
+      "richContent": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "We wanted a name that sounds like a promise."
+              }
+            ]
+          },
+          {
+            "type": "paragraph"
+          },
+          {
+            "type": "orderedList",
+            "attrs": {
+              "start": 1
+            },
+            "content": [
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Slow Hours",
+                        "marks": [
+                          {
+                            "type": "textStyle",
+                            "attrs": {
+                              "color": "var(--note-ink-green)",
+                              "fontFamily": null,
+                              "fontSize": "30px"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ", the one"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Second Cup"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Window Seat"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Low Season"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph"
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Slow Hours won because people used it in a sentence right away: "
+              },
+              {
+                "type": "text",
+                "text": "“See you at Slow Hours.”",
+                "marks": [
+                  {
+                    "type": "textStyle",
+                    "attrs": {
+                      "color": "var(--note-ink-amber)",
+                      "fontFamily": null,
+                      "fontSize": "30px"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "parentGroupId": "b455a5df-f62c-45c7-b681-11730a271a21",
+      "createdAt": 1798189200000,
+      "updatedAt": 1798188960000
+    },
+    {
+      "id": "4170a66b-68f8-4ab2-8885-e994b9d2e5e6",
+      "title": "Espresso",
+      "content": "#4b382f\nWalls, sign",
+      "richContent": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "#4b382f"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Walls, sign",
+                "marks": [
+                  {
+                    "type": "textStyle",
+                    "attrs": {
+                      "color": null,
+                      "fontFamily": null,
+                      "fontSize": "26px"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "parentGroupId": "a49d62f1-c43f-4d64-8c0f-25f18bb4f94c",
+      "createdAt": 1798189200000,
+      "updatedAt": 1798188900000
+    },
+    {
+      "id": "aa71ae92-c474-4399-8025-ebeb338af00f",
+      "title": "Caramel",
+      "content": "#b98a5a\nAccents",
+      "richContent": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "#b98a5a"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Accents",
+                "marks": [
+                  {
+                    "type": "textStyle",
+                    "attrs": {
+                      "color": null,
+                      "fontFamily": null,
+                      "fontSize": "26px"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "parentGroupId": "a49d62f1-c43f-4d64-8c0f-25f18bb4f94c",
+      "createdAt": 1798189200000,
+      "updatedAt": 1798188840000
+    },
+    {
+      "id": "d23a14e0-52b4-456c-b20c-905fa2df9916",
+      "title": "Oat milk",
+      "content": "#e6d9c3\nPaper, cups",
+      "richContent": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "#e6d9c3"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Paper, cups",
+                "marks": [
+                  {
+                    "type": "textStyle",
+                    "attrs": {
+                      "color": null,
+                      "fontFamily": null,
+                      "fontSize": "26px"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "parentGroupId": "a49d62f1-c43f-4d64-8c0f-25f18bb4f94c",
+      "createdAt": 1798189200000,
+      "updatedAt": 1798188780000
+    },
+    {
+      "id": "d5bc3053-76e5-420f-95a1-4896878330c3",
+      "title": "Sage",
+      "content": "#8f9c82\nPlants, aprons",
+      "richContent": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "#8f9c82"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Plants, aprons",
+                "marks": [
+                  {
+                    "type": "textStyle",
+                    "attrs": {
+                      "color": null,
+                      "fontFamily": null,
+                      "fontSize": "26px"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "parentGroupId": "a49d62f1-c43f-4d64-8c0f-25f18bb4f94c",
+      "createdAt": 1798189200000,
+      "updatedAt": 1798188720000
+    }
+  ],
+  "groups": [
+    {
+      "id": "b455a5df-f62c-45c7-b681-11730a271a21",
+      "name": "Slow Hours",
+      "parentGroupId": null,
+      "createdAt": 1798189200000,
+      "updatedAt": 1798189200000
+    },
+    {
+      "id": "a49d62f1-c43f-4d64-8c0f-25f18bb4f94c",
+      "name": "Colors",
+      "parentGroupId": "b455a5df-f62c-45c7-b681-11730a271a21",
+      "createdAt": 1798189200000,
+      "updatedAt": 1798189200000
+    }
+  ],
+  "boards": [
+    {
+      "id": "23ecca4f-d6d4-4fdc-bc9b-92a6a9691f39",
+      "title": "Coffee shop",
+      "parentGroupId": "b455a5df-f62c-45c7-b681-11730a271a21",
+      "viewport": {
+        "x": 75.81558028616848,
+        "y": 103.40222575516697,
+        "zoom": 0.7313195548489666
+      },
+      "placements": [
+        {
+          "id": "4ca68aec-198c-4386-aee2-4d5c79f1d7b8",
+          "x": -24,
+          "y": 0,
+          "width": 525,
+          "height": 134,
+          "text": "Slow Hours",
+          "fontSize": 96,
+          "autoWidth": true
+        },
+        {
+          "id": "a2d3fc93-9146-4a5e-aa7a-73c9a2640445",
+          "x": -6,
+          "y": 146,
+          "width": 350,
+          "height": 34,
+          "text": "Branding for a small coffee shop",
+          "fontSize": 24,
+          "autoWidth": true,
+          "color": "#c2a071"
+        },
+        {
+          "id": "40ebda58-f557-484a-8a26-1300a58d6a9a",
+          "x": 0,
+          "y": 262,
+          "width": 500,
+          "height": 606,
+          "imageId": "9f24c463-746b-498a-b1d7-b6d303f25b78",
+          "title": "Morning light",
+          "crop": {
+            "x": 0.32845984598459843,
+            "y": 0,
+            "width": 0.5500550055005501,
+            "height": 1
+          }
+        },
+        {
+          "id": "c6797e2d-5785-4929-9bb0-c5ccbe6e3dce",
+          "x": 0,
+          "y": 932,
+          "width": 500,
+          "height": 294,
+          "noteId": "f3f39257-efa2-4433-a339-44872ca6cd91",
+          "autoHeight": true
+        },
+        {
+          "id": "a19e8e12-0473-4ec5-bd58-993de2ba3a3b",
+          "x": 616,
+          "y": 72,
+          "width": 440,
+          "height": 293,
+          "imageId": "52ca508f-983f-49dc-a4fd-27e43cf9cfb5",
+          "title": "Shelves and warm light"
+        },
+        {
+          "id": "de3aec0d-abc2-49d4-89e3-4478f82b1ea3",
+          "x": 1088,
+          "y": 72,
+          "width": 440,
+          "height": 293,
+          "imageId": "94c05d10-c998-4b5a-91f3-9398fdca20cd",
+          "title": "Concrete wall, big menu"
+        },
+        {
+          "id": "79cd974c-db4c-43e8-ac1b-273d451a45c0",
+          "x": 616,
+          "y": 513,
+          "width": 240,
+          "height": 360,
+          "imageId": "46268b2f-6ac3-4d0e-b1e3-0c3bfc7d7489",
+          "title": "Chemex"
+        },
+        {
+          "id": "01bf633f-ade6-400f-a0ab-68d8ab9d462d",
+          "x": 888,
+          "y": 513,
+          "width": 640,
+          "height": 360,
+          "imageId": "918851ce-351e-4ace-a967-eb73622dad2f",
+          "title": "Pour over at the bar",
+          "crop": {
+            "x": 0,
+            "y": 0.09375,
+            "width": 1,
+            "height": 0.84375
+          }
+        },
+        {
+          "id": "38152a71-06ed-48f1-ab8d-5442ed037108",
+          "x": 616,
+          "y": 1021,
+          "width": 440,
+          "height": 184,
+          "noteId": "3a08abed-d3fd-4bc7-bac0-0a050b4ad42d",
+          "autoHeight": true
+        },
+        {
+          "id": "5fa54043-ecb0-4ee3-b2a2-7416175350d3",
+          "x": 1088,
+          "y": 1021,
+          "width": 440,
+          "height": 189,
+          "autoHeight": true,
+          "title": "Before opening",
+          "items": [
+            {
+              "id": "64c95d19-b835-4b31-98f2-97c5a3484b43",
+              "text": "Choose the name",
+              "done": true
+            },
+            {
+              "id": "167fd305-5a57-4f1a-b763-806ec52b5c4d",
+              "text": "Pick the colors",
+              "done": true
+            },
+            {
+              "id": "a44e8016-e52c-4d84-baf3-75f3c72a36b7",
+              "text": "Print cup sleeves",
+              "done": false
+            },
+            {
+              "id": "c9b5b54c-ad80-4f0a-bff4-6d18baa854c2",
+              "text": "Paint the sign",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "7a2992d1-f59a-4a03-a5c2-e3cceccf16b5",
+          "x": 1644,
+          "y": 72,
+          "width": 200,
+          "height": 88,
+          "noteId": "4170a66b-68f8-4ab2-8885-e994b9d2e5e6",
+          "autoHeight": true,
+          "color": "#4b382f"
+        },
+        {
+          "id": "44ff1187-b35d-4a0e-9845-8815137774ca",
+          "x": 1876,
+          "y": 72,
+          "width": 200,
+          "height": 88,
+          "noteId": "aa71ae92-c474-4399-8025-ebeb338af00f",
+          "autoHeight": true,
+          "color": "#b98a5a"
+        },
+        {
+          "id": "057cc56b-ce2f-43eb-8eaa-ea7c6974c550",
+          "x": 1644,
+          "y": 224,
+          "width": 200,
+          "height": 88,
+          "noteId": "d23a14e0-52b4-456c-b20c-905fa2df9916",
+          "autoHeight": true,
+          "color": "#e6d9c3"
+        },
+        {
+          "id": "cdfa6890-4701-48dc-bc84-32028005b7d3",
+          "x": 1876,
+          "y": 224,
+          "width": 200,
+          "height": 88,
+          "noteId": "d5bc3053-76e5-420f-95a1-4896878330c3",
+          "autoHeight": true,
+          "color": "#8f9c82"
+        },
+        {
+          "id": "4b19d39f-c0d4-4862-9cc7-41f44ba4c4b0",
+          "x": 1644,
+          "y": 460,
+          "width": 432,
+          "height": 460,
+          "imageId": "5aea7e67-97dc-48a3-9e3a-0090c72b43dc",
+          "title": "Brown sleeve",
+          "crop": {
+            "x": 0.16046521739130434,
+            "y": 0,
+            "width": 0.7640217391304348,
+            "height": 1
+          }
+        },
+        {
+          "id": "8e6afbba-f9d6-4891-b89d-843ad581ab01",
+          "x": 1644,
+          "y": 984,
+          "width": 432,
+          "height": 136,
+          "noteId": "0e5c54fe-ad07-4968-9d2e-62a0072327b5",
+          "autoHeight": true
+        }
+      ],
+      "groups": [
+        {
+          "id": "63129ea0-068f-471d-be79-5cf0b2ce102d",
+          "title": "Interior",
+          "color": "#c2a071",
+          "margins": {
+            "top": 12,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "members": [
+            "a19e8e12-0473-4ec5-bd58-993de2ba3a3b",
+            "de3aec0d-abc2-49d4-89e3-4478f82b1ea3"
+          ]
+        },
+        {
+          "id": "8191f466-d0f1-4de3-a109-76b826b25a41",
+          "title": "Coffee",
+          "color": "#a0748f",
+          "margins": {
+            "top": 12,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "members": [
+            "79cd974c-db4c-43e8-ac1b-273d451a45c0",
+            "01bf633f-ade6-400f-a0ab-68d8ab9d462d"
+          ]
+        },
+        {
+          "id": "c47ceaa1-9970-47fa-90e2-70f2a6c1b5b4",
+          "title": "Opening day",
+          "color": "#7096bd",
+          "margins": {
+            "top": 12,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "members": [
+            "38152a71-06ed-48f1-ab8d-5442ed037108",
+            "5fa54043-ecb0-4ee3-b2a2-7416175350d3"
+          ]
+        },
+        {
+          "id": "4a2b725d-0915-45a3-9efb-aee283b4920c",
+          "title": "Colors",
+          "color": "#8ea583",
+          "margins": {
+            "top": 12,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "members": [
+            "7a2992d1-f59a-4a03-a5c2-e3cceccf16b5",
+            "44ff1187-b35d-4a0e-9845-8815137774ca",
+            "057cc56b-ce2f-43eb-8eaa-ea7c6974c550",
+            "cdfa6890-4701-48dc-bc84-32028005b7d3"
+          ]
+        },
+        {
+          "id": "a02f9599-dba7-44e3-bf39-1d7287e1e4e3",
+          "title": "Packaging",
+          "color": "#c2a071",
+          "margins": {
+            "top": 12,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "members": [
+            "4b19d39f-c0d4-4862-9cc7-41f44ba4c4b0",
+            "8e6afbba-f9d6-4891-b89d-843ad581ab01"
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "id": "3be24121-6b46-43de-bdba-48e035df458c",
+          "from": "40ebda58-f557-484a-8a26-1300a58d6a9a",
+          "to": "a19e8e12-0473-4ec5-bd58-993de2ba3a3b",
+          "fromSide": "right",
+          "toSide": "left",
+          "color": "#c2a071"
+        },
+        {
+          "id": "e7b19d07-110a-4822-aad5-53efed5c8d43",
+          "from": "c6797e2d-5785-4929-9bb0-c5ccbe6e3dce",
+          "to": "38152a71-06ed-48f1-ab8d-5442ed037108",
+          "fromSide": "right",
+          "toSide": "left",
+          "color": "#7096bd"
+        },
+        {
+          "id": "513c0d39-341f-4d33-b1e7-b20843047bcf",
+          "from": "01bf633f-ade6-400f-a0ab-68d8ab9d462d",
+          "to": "4b19d39f-c0d4-4862-9cc7-41f44ba4c4b0",
+          "fromSide": "right",
+          "toSide": "left",
+          "color": "#a0748f"
+        }
+      ],
+      "strokes": [
+        {
+          "id": "6a456086-debe-481b-84e6-6b1ed7855e88",
+          "color": "#c2a071",
+          "width": 5,
+          "points": [
+            {
+              "x": 4,
+              "y": 136
+            },
+            {
+              "x": 16,
+              "y": 136.47600799238518
+            },
+            {
+              "x": 28,
+              "y": 136.92825502692594
+            },
+            {
+              "x": 40,
+              "y": 137.3339274201851
+            },
+            {
+              "x": 52,
+              "y": 137.67206827269857
+            },
+            {
+              "x": 64,
+              "y": 137.9244129544237
+            },
+            {
+              "x": 76,
+              "y": 138.07611725790167
+            },
+            {
+              "x": 88,
+              "y": 138.11634918996538
+            },
+            {
+              "x": 100,
+              "y": 138.0387208091245
+            },
+            {
+              "x": 112,
+              "y": 137.84154289263458
+            },
+            {
+              "x": 124,
+              "y": 137.52789228047706
+            },
+            {
+              "x": 136,
+              "y": 137.10548921145877
+            },
+            {
+              "x": 148,
+              "y": 136.58638954165346
+            },
+            {
+              "x": 160,
+              "y": 135.98650411546438
+            },
+            {
+              "x": 172,
+              "y": 135.32496445046772
+            },
+            {
+              "x": 184,
+              "y": 134.6233600241796
+            },
+            {
+              "x": 196,
+              "y": 133.90487756971729
+            },
+            {
+              "x": 208,
+              "y": 133.1933766939195
+            },
+            {
+              "x": 220,
+              "y": 132.51243867011544
+            },
+            {
+              "x": 232,
+              "y": 131.88442632717184
+            },
+            {
+              "x": 244,
+              "y": 131.3295925140762
+            },
+            {
+              "x": 256,
+              "y": 130.8652726827592
+            },
+            {
+              "x": 268,
+              "y": 130.50519377833146
+            },
+            {
+              "x": 280,
+              "y": 130.25892698909962
+            },
+            {
+              "x": 292,
+              "y": 130.13150617349248
+            },
+            {
+              "x": 304,
+              "y": 130.12322717601057
+            },
+            {
+              "x": 316,
+              "y": 130.22963603283952
+            },
+            {
+              "x": 328,
+              "y": 130.44170653733204
+            },
+            {
+              "x": 340,
+              "y": 130.74620008638303
+            },
+            {
+              "x": 352,
+              "y": 131.12619346175873
+            },
+            {
+              "x": 364,
+              "y": 131.56175350540323
+            },
+            {
+              "x": 376,
+              "y": 132.0307317915475
+            },
+            {
+              "x": 388,
+              "y": 132.50964761455148
+            },
+            {
+              "x": 400,
+              "y": 132.97462409054012
+            },
+            {
+              "x": 412,
+              "y": 133.4023400534158
+            },
+            {
+              "x": 424,
+              "y": 133.77095979615638
+            },
+            {
+              "x": 436,
+              "y": 134.06100359154746
+            },
+            {
+              "x": 448,
+              "y": 134.2561242874349
+            },
+            {
+              "x": 460,
+              "y": 134.34375901609445
+            },
+            {
+              "x": 472,
+              "y": 134.31563003612382
+            }
+          ]
+        }
+      ],
+      "minimapArea": {
+        "x": -1024,
+        "y": -1024,
+        "width": 4096,
+        "height": 3072
+      }
+    }
+  ]
+}

@@ -53,19 +53,23 @@ function guidesFor(frame: SnapFrame, targets: SnapFrame[], lines: SnapLines): Sn
     const cross = axis === "x" ? "y" : "x";
     const guides = lines[axis].flatMap((line) => {
       const position = linePosition(frame, axis, line);
-      const aligned = targets.filter((target) => matchingPositions(target, axis, line).some((match) => Math.abs(match - position) < TOLERANCE));
-      if (!aligned.length) return [];
-      const frames = [frame, ...aligned];
-      return [{
-        line,
-        axis,
-        position,
-        from: Math.min(...frames.map((item) => linePosition(item, cross, "start"))),
-        to: Math.max(...frames.map((item) => linePosition(item, cross, "end"))),
-      }];
+      return targets.flatMap((target) => {
+        const match = matchingPositions(target, axis, line).find((item) => Math.abs(item - position) < TOLERANCE);
+        if (match === undefined) return [];
+        return [{
+          line,
+          axis,
+          position: match,
+          from: Math.min(linePosition(frame, cross, "end"), linePosition(target, cross, "end")),
+          to: Math.max(linePosition(frame, cross, "start"), linePosition(target, cross, "start")),
+        }];
+      });
     });
     const edges = guides.filter((guide) => guide.line !== "center");
-    return (edges.length ? edges : guides).map(({ position, from, to }) => ({ axis, position, from, to }));
+    const candidates = edges.length ? edges : guides;
+    if (!candidates.length) return [];
+    const { position, from, to } = candidates.reduce((nearest, guide) => guide.to - guide.from < nearest.to - nearest.from ? guide : nearest);
+    return [{ axis, position, from, to }];
   });
 }
 

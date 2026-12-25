@@ -31,6 +31,12 @@ function launch() {
   const page = window.webContents;
   page.setWindowOpenHandler(() => ({ action: "deny" }));
   page.on("will-navigate", event => event.preventDefault());
+  page.on("before-input-event", (event, input) => {
+    const toggle = input.key === "F11" || (input.key === "Enter" && input.alt && !input.control && !input.meta && !input.shift);
+    if (!toggle || input.type !== "keyDown") return;
+    event.preventDefault();
+    if (!input.isAutoRepeat) window.setFullScreen(!window.isFullScreen());
+  });
   page.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   window.on("close", event => {
     if (guarded && !page.isCrashed()) {

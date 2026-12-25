@@ -543,6 +543,7 @@ export function BoardView() {
             snapTargets={snapTargets}
             onGuides={setGroupGuides}
             onMove={(event, group) => gesture.start(event, undefined, null, group.members)} />
+          <BoardSnapGuides guides={gesture.preview.guides ?? groupGuides} zoom={viewport.zoom} background={board.background?.color} />
           {placements.filter((placement) => placement.id === selected || placement.id === editing || placement.id === gesture.preview.placement?.id || isPlacementVisible(placement, viewport, size)).map((placement) => {
             const select = () => {
               setSelected(placement.id);
@@ -595,7 +596,6 @@ export function BoardView() {
             onRemove={() => removeLine(line.id)} />}
           {selectedFrames.some((item) => isPlacementVisible(item, viewport, size, 0)) && <BoardSelectionActions frames={selectedFrames} visible={visibleBoardArea(viewport, size)} zoom={viewport.zoom} onArrange={arrange}
             onGroup={canGroup ? createGroup : undefined} onDelete={deleteSelection} />}
-          <BoardSnapGuides guides={gesture.preview.guides ?? groupGuides} zoom={viewport.zoom} background={board.background?.color} />
           {area && <div className="board-selection-area" style={{ left: area.x, top: area.y, width: area.width, height: area.height }} />}
         </div>
         <BoardDrawing panning={panActive || gesture.panning} tool={activeTool} onToolChange={setTool} key={`drawing:${board.id}`} editingNote={Boolean(editing)} strokes={board.strokes} viewport={viewport} onActivate={() => { clearRelations(); setSelected(null); setEditing(null); closeAddMenu(); closeNoteSearch(); }}>

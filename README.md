@@ -17,6 +17,7 @@ The browser version opens with a finished demo board. No account needed.
 - **Easy to keep tidy.** Snap guides, alignment, layers and one-click tidy up.
 - **Clear structure.** Colored groups and connections show what belongs together.
 - **Made for images.** Paste or drop them in and crop them without losing the original.
+- **Ready to share.** Export the whole board as a PNG image.
 
 ## Notes
 

@@ -381,10 +381,35 @@
 }
 
 .board-snap-guide {
+  --guide-color: color-mix(in srgb, var(--foreground) 55%, transparent);
   position: absolute;
-  z-index: 5;
-  background: color-mix(in srgb, var(--foreground) 45%, transparent);
+  background: linear-gradient(var(--guide-direction), transparent, var(--guide-color) var(--guide-fade), var(--guide-color) calc(100% - var(--guide-fade)), transparent);
   pointer-events: none;
+  animation: board-snap-guide-enter 120ms ease-out;
+}
+
+.board-snap-guide[data-axis="x"] {
+  --guide-direction: to bottom;
+}
+
+.board-snap-guide[data-axis="y"] {
+  --guide-direction: to right;
+}
+
+.board-snap-guide[data-short] {
+  z-index: 5;
+}
+
+@keyframes board-snap-guide-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-snap-guide {
+    animation: none;
+  }
 }
 
 .board-selection-area {

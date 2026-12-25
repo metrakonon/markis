@@ -2,7 +2,7 @@ import { useTranslation } from "../../hooks/use-translation";
 import type { PointerEvent } from "react";
 import { BoardActionIcon } from "./BoardActionIcon";
 import { TrashIcon } from "../ui/TrashIcon";
-import { BackgroundColorButton } from "../appearance/BackgroundColorButton";
+import { ColorButton } from "../appearance/ColorButton";
 
 type BoardNoteActionsProps = {
   available: boolean;
@@ -30,7 +30,7 @@ export function BoardNoteActions({ available, editing, color, onColorChange, onM
         {!editing && <button type="button" aria-label={t("Edit note")} title={t("Edit note")} onClick={onEdit}>
           <BoardActionIcon><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z" /></BoardActionIcon>
         </button>}
-        <BackgroundColorButton value={color} onChange={onColorChange} onReset={() => onColorChange(undefined)} />
+        <ColorButton value={color} onChange={onColorChange} onReset={() => onColorChange(undefined)} />
       </>}
       <button type="button" className="board-note-remove" aria-label={t("Remove from board")} title={t("Remove from board")} onClick={onRemove}><TrashIcon /></button>
     </>

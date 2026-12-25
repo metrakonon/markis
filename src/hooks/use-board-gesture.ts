@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import type { BoardViewport, BoardPlacement } from "../features/boards/types";
 import type { ResizeDirection } from "../features/boards/board-utils";
-import { changePlacement, zoomBoard } from "../features/boards/board-utils";
+import { boardPoint, changePlacement, zoomBoard } from "../features/boards/board-utils";
 
 type Point = { x: number; y: number };
 
@@ -38,13 +38,13 @@ export type GroupMove = { members: string[]; dx: number; dy: number };
 
 export type SelectionArea = { x: number; y: number; width: number; height: number };
 
-type Preview = { area?: SelectionArea; group?: GroupMove; viewport?: BoardViewport; placement?: BoardPlacement };
+type Preview = { point?: Point; area?: SelectionArea; group?: GroupMove; viewport?: BoardViewport; placement?: BoardPlacement };
 
 export function useBoardGesture(
   viewport: BoardViewport,
   commitViewport: (viewport: BoardViewport) => void,
-  commitPlacement: (placement: BoardPlacement) => void,
-  commitGroup: (move: GroupMove) => void,
+  commitPlacement: (placement: BoardPlacement, point?: Point) => void,
+  commitGroup: (move: GroupMove, point?: Point) => void,
   commitSelection: (area: SelectionArea) => void,
 ) {
   const gesture = useRef<Gesture | null>(null);
@@ -124,10 +124,12 @@ export function useBoardGesture(
       return;
     }
     if (!latest.current.group && !latest.current.placement && !latest.current.viewport && Math.hypot(dx, dy) < 4) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const point = current.resize ? undefined : boardPoint(current.viewport, { x: event.clientX - bounds.left, y: event.clientY - bounds.top });
     const next: Preview = current.members
-      ? { group: { members: current.members, dx: dx / current.viewport.zoom, dy: dy / current.viewport.zoom } }
+      ? { point, group: { members: current.members, dx: dx / current.viewport.zoom, dy: dy / current.viewport.zoom } }
       : current.placement
-      ? { placement: changePlacement(current.placement, dx, dy, current.viewport.zoom, current.resize) }
+      ? { point, placement: changePlacement(current.placement, dx, dy, current.viewport.zoom, current.resize) }
       : { viewport: { ...current.viewport, x: current.viewport.x + dx, y: current.viewport.y + dy } };
     latest.current = next;
     setPreview(next);
@@ -149,8 +151,8 @@ export function useBoardGesture(
     if (gesture.current?.pointerId !== event.pointerId && pinch.current?.pointerId !== event.pointerId) return;
     if (latest.current.viewport) commitViewport(latest.current.viewport);
     if (latest.current.area) commitSelection(latest.current.area);
-    if (latest.current.group) commitGroup(latest.current.group);
-    if (latest.current.placement) commitPlacement(latest.current.placement);
+    if (latest.current.group) commitGroup(latest.current.group, latest.current.point);
+    if (latest.current.placement) commitPlacement(latest.current.placement, latest.current.point);
     cancel();
   };
 

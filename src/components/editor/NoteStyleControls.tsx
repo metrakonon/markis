@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useAtom } from "jotai";
 import { useCurrentEditor, useEditorState } from "@tiptap/react";
 import { lastCustomWritingColorAtom, writingStyleAtom } from "../../store/writing-style-atoms";
+import { ColorSwatches } from "../appearance/ColorSwatches";
 import { DEFAULT_WRITING_FONT, DEFAULT_WRITING_SIZE } from "../../features/notes/writing-style";
 
 const fonts = [
@@ -18,7 +19,7 @@ const sizes = [
   { label: "XL", name: "Extra large", value: "48px" },
 ];
 
-const textColors = [
+const textColors: { label: string; value: string | null }[] = [
   { label: "Default", value: null },
   { label: "Red", value: "var(--note-ink-red)" },
   { label: "Green", value: "var(--note-ink-green)" },
@@ -48,7 +49,6 @@ function FormattingButton({
       aria-pressed={active}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
-      className="note-formatting-button flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
     >
       {children}
     </button>
@@ -101,9 +101,11 @@ export function NoteStyleControls() {
       .run();
   };
 
+  const divider = <span className="board-controls-divider" aria-hidden="true" />;
+
   return (
-    <div role="group" aria-label={t("Style")} className="note-formatting-dock flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-xl border border-border bg-surface px-2 py-1 shadow-sm">
-      <div role="group" aria-label={t("Font")} className="flex">
+    <div role="group" aria-label={t("Style")} className="tool-options">
+      <div role="group" aria-label={t("Font")}>
         {fonts.map(({ family, label, icon }) => (
           <FormattingButton
             key={family}
@@ -120,7 +122,8 @@ export function NoteStyleControls() {
           </FormattingButton>
         ))}
       </div>
-      <div role="group" aria-label={t("Size")} className="flex">
+      {divider}
+      <div role="group" aria-label={t("Size")}>
         {sizes.map(({ label, name, value }) => (
           <FormattingButton
             key={label}
@@ -135,7 +138,8 @@ export function NoteStyleControls() {
           </FormattingButton>
         ))}
       </div>
-      <div role="group" aria-label={t("Lists")} className="flex">
+      {divider}
+      <div role="group" aria-label={t("Lists")}>
         <FormattingButton
           label="Bullet list"
           active={state.bulletList}
@@ -193,46 +197,12 @@ export function NoteStyleControls() {
         </FormattingButton>
 
       </div>
-      <div role="group" aria-label={t("Text color")} className="note-color-options flex max-w-full flex-wrap justify-center">
-        {textColors.map(({ label, value }) => (
-          <button
-            key={label}
-            type="button"
-            aria-label={t(label)}
-            title={t(label)}
-            aria-pressed={writingStyle.color === value}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => applyColor(value)}
-            className="note-color-swatch grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            <span aria-hidden="true" className="size-4 rounded-sm" style={{ backgroundColor: value ?? "var(--foreground)" }} />
-          </button>
-        ))}
-        <label
-          className="note-color-swatch note-custom-color-swatch relative ml-1 grid size-7 shrink-0 place-items-center rounded-md text-foreground hover:bg-surface-hover has-focus-visible:outline-2 has-focus-visible:outline-primary"
-          data-active={customColor !== null && writingStyle.color === customColor}
-          title={t("Custom color")}
-        >
-          <span
-            aria-hidden="true"
-            className="size-4 rounded-sm"
-            style={{
-              background: customColor ?? "conic-gradient(var(--note-ink-red), var(--note-ink-amber), var(--note-ink-green), var(--note-ink-blue), var(--note-ink-red))",
-            }}
-          />
-          <input
-            type="color"
-            aria-label={t("Custom color")}
-            value={customColor ?? "#a8a5ff"}
-            className="absolute inset-0 size-full cursor-pointer opacity-0"
-            onMouseDown={(event) => event.preventDefault()}
-            onChange={(event) => {
-              const color = event.currentTarget.value;
-              setCustomColor(color);
-              applyColor(color);
-            }}
-          />
-        </label>
+      {divider}
+      <div role="group" aria-label={t("Text color")}>
+        <ColorSwatches presets={textColors} value={writingStyle.color} lastCustom={customColor} onChange={applyColor} onCustomChange={(color) => {
+          setCustomColor(color);
+          applyColor(color);
+        }} />
       </div>
     </div>
   );

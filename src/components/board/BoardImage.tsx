@@ -10,17 +10,18 @@ import { BoardResize } from "./BoardResize";
 
 type BoardImageProps = {
   placement: ImagePlacement;
-  connectionHandles: ReactNode;
+  connectionPorts: ReactNode;
   selected: boolean;
   highlighted: boolean;
   zoom: number;
   onSelect: () => void;
   onRemove: () => void;
+  onLeaveGroup?: () => void;
   onStart: (event: PointerEvent<HTMLElement>, placement: BoardPlacement, resize?: ResizeDirection) => void;
   onChange: (placement: BoardPlacement) => void;
 };
 
-export function BoardImage({ connectionHandles, placement, selected, highlighted, zoom, onSelect, onRemove, onStart, onChange }: BoardImageProps) {
+export function BoardImage({ connectionPorts, placement, selected, highlighted, zoom, onSelect, onRemove, onLeaveGroup, onStart, onChange }: BoardImageProps) {
   const t = useTranslation();
   const preview = useRef<HTMLDialogElement>(null);
   const rename = useBoardRename();
@@ -80,6 +81,7 @@ export function BoardImage({ connectionHandles, placement, selected, highlighted
         renaming={rename.renaming}
         onRename={(title) => onChange({ ...placement, title })}
         onRenameEnd={rename.end}
+        onLeaveGroup={onLeaveGroup}
       >
         <button type="button" title={t("Preview image")} aria-label={t("Preview image")} disabled={!source || failed} onClick={() => preview.current?.showModal()}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
@@ -96,7 +98,7 @@ export function BoardImage({ connectionHandles, placement, selected, highlighted
         {placement.title && <p>{placement.title}</p>}
       </dialog>}
       <BoardResize placement={placement} onStart={onStart} onChange={onChange} />
-      {connectionHandles}
+      {connectionPorts}
     </figure>
   );
 }

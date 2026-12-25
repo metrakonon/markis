@@ -12,12 +12,12 @@ import type { ResizeDirection } from "../../features/boards/board-utils";
 import { useBoardRename } from "../../hooks/use-board-rename";
 import { BoardHeading } from "./BoardHeading";
 import { BoardNoteActions } from "./BoardNoteActions";
-import { contrastingThemeStyle } from "../../themes/apply-theme";
+import { contrastingThemeStyle, tintedObjectStyle } from "../../themes/apply-theme";
 
 type BoardCardProps = {
   placement: NotePlacement;
   note?: Note;
-  connectionHandles: ReactNode;
+  connectionPorts: ReactNode;
   selected: boolean;
   highlighted: boolean;
   editing: boolean;
@@ -27,11 +27,12 @@ type BoardCardProps = {
   onSelect: () => void;
   onOpen: () => void;
   onRemove: () => void;
+  onLeaveGroup?: () => void;
   onStart: (event: PointerEvent<HTMLElement>, placement: NotePlacement, resize?: ResizeDirection) => void;
   onChange: (placement: NotePlacement) => void;
 };
 
-export function BoardCard({ connectionHandles, placement, note, selected, highlighted, editing, measuring, zoom, onEdit, onSelect, onOpen, onRemove, onStart, onChange }: BoardCardProps) {
+export function BoardCard({ connectionPorts, placement, note, selected, highlighted, editing, measuring, zoom, onEdit, onSelect, onOpen, onRemove, onLeaveGroup, onStart, onChange }: BoardCardProps) {
   const t = useTranslation();
   const { editor } = useCurrentEditor();
   const updateNote = useSetAtom(updateNoteAtom);
@@ -43,7 +44,7 @@ export function BoardCard({ connectionHandles, placement, note, selected, highli
       data-board-placement={placement.id}
       ref={card}
       className={`board-card${highlighted ? " is-highlighted" : ""}${selected ? " is-selected" : ""}${editing ? " is-editing" : ""}`}
-      style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, background: placement.color, "--board-control-scale": 1 / zoom } as CSSProperties}
+      style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, ...tintedObjectStyle(placement.color), "--board-control-scale": 1 / zoom } as CSSProperties}
       tabIndex={0}
       aria-label={note?.title || t(note ? "Untitled" : "Note unavailable")}
       onFocus={onSelect}
@@ -93,6 +94,7 @@ export function BoardCard({ connectionHandles, placement, note, selected, highli
         renaming={rename.renaming}
         onRename={(title) => { if (note) updateNote(note.id, { title }); }}
         onRenameEnd={rename.end}
+        onLeaveGroup={onLeaveGroup}
       >
         <BoardNoteActions
           available={!!note}
@@ -137,7 +139,7 @@ export function BoardCard({ connectionHandles, placement, note, selected, highli
         </div>
       </div>
       <BoardResize placement={placement} onStart={onStart} onChange={onChange} />
-      {connectionHandles}
+      {connectionPorts}
     </article>
   );
 }

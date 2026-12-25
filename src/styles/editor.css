@@ -30,24 +30,6 @@
   color: var(--note-selection-foreground);
 }
 
-.note-formatting-button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--note-selection-background) 75%, var(--surface));
-  color: var(--note-selection-foreground);
-}
-
-:root[data-theme="dark"] .note-formatting-button[aria-pressed="true"] {
-  background: var(--surface-active);
-}
-
-.note-color-swatch:is([aria-pressed="true"], [data-active="true"]) > span {
-  outline: 1px solid currentColor;
-  outline-offset: 2px;
-}
-
-:root[data-theme="dark"] .note-color-swatch:is([aria-pressed="true"], [data-active="true"]) > span {
-  outline-color: var(--primary);
-}
-
 .markis-editor {
   flex: 1;
   min-height: 20rem;

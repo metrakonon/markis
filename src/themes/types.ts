@@ -14,7 +14,6 @@ type ThemeColors = {
 };
 
 type NoteAppearance = {
-  gloss: string;
   background: string;
   selectionBackground: string;
   selectionForeground: string;
@@ -24,10 +23,21 @@ type NoteAppearance = {
   inkAmber: string;
 };
 
+type ObjectAppearance = {
+  edge: string;
+  edgeHover: string;
+  ring: string;
+  shadow: string;
+  shadowHover: string;
+  shadowSelected: string;
+  shadowLifted: string;
+};
+
 export type Theme = {
   id: string;
   name: string;
   colorScheme: "dark" | "light";
   colors: ThemeColors;
   note: NoteAppearance;
+  object: ObjectAppearance;
 };

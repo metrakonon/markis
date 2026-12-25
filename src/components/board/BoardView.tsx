@@ -1,17 +1,21 @@
 import { useTranslation } from "../../hooks/use-translation";
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
-import { addChecklistAtom, pendingBoardNoteAtom, openBoardNoteAtom, boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removeBoardItemsAtom } from "../../store/board-atoms";
+import { addChecklistAtom, pendingBoardNoteAtom, openBoardNoteAtom, boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom, addNotePlacementAtom, createBoardNoteAtom, updatePlacementAtom, removeBoardItemsAtom, removeFromGroupAtom } from "../../store/board-atoms";
 import { notesAtom, notesReadyAtom } from "../../store/note-atoms";
-import { boardPoint, DEFAULT_BOARD_ZOOM, isPlacementVisible, MAX_BOARD_ZOOM, MIN_BOARD_ZOOM, nextBoardZoom, withPlacementFrame, zoomBoard } from "../../features/boards/board-utils";
+import { boardPoint, DEFAULT_BOARD_ZOOM, isPlacementVisible, withPlacementFrame } from "../../features/boards/board-utils";
+import { groupDropTarget, joinGroup } from "../../features/boards/group-utils";
+import { nextConnectionColor } from "../../features/appearance/color-presets";
 import { EXPLORER_DRAG_TYPE, NOTE_DRAG_TYPE } from "../../features/explorer/drag-data";
 import { connectionSides, curveIntersectsArea, placedConnection, placementAnchor } from "../../features/boards/connection-geometry";
 import { useBoardConnection } from "../../hooks/use-board-connection";
 import { useBoardSpacePan } from "../../hooks/use-board-space-pan";
 import { useBoardWheel } from "../../hooks/use-board-wheel";
-import type { BoardPlacement, BoardViewport, ConnectionSource, DrawingTool } from "../../features/boards/types";
+import type { BoardPlacement, BoardViewport, ConnectionSource, DrawingPoint, DrawingTool } from "../../features/boards/types";
 import { changeBoardContentAtom } from "../../store/board-history-atoms";
 import { BoardRelations } from "./BoardRelations";
+import { BoardConnectionActions } from "./BoardConnectionActions";
+import { BoardConnectionPorts } from "./BoardConnectionPorts";
 import { useBoardGesture, type GroupMove, type SelectionArea } from "../../hooks/use-board-gesture";
 import { NoteStyleControls } from "../editor/NoteStyleControls";
 import { BoardChecklist } from "./BoardChecklist";
@@ -19,10 +23,12 @@ import { BoardCard } from "./BoardCard";
 import { BoardNoteSearch } from "./BoardNoteSearch";
 import { ContextMenu } from "../ui/ContextMenu";
 import { BoardMinimap } from "./BoardMinimap";
+import { BoardZoom } from "./BoardZoom";
 import { useBoardSurfaceSize } from "../../hooks/use-board-surface-size";
 import { groupsAtom } from "../../store/group-atoms";
 import { BoardImage } from "./BoardImage";
 import { useBoardImagePicker } from "../../hooks/use-board-image-picker";
+import { useBoardPaste } from "../../hooks/use-board-paste";
 import { boardsReadyAtom } from "../../store/board-library-atoms";
 import { BoardNavigation } from "./BoardNavigation";
 import { BoardDrawing } from "./BoardDrawing";
@@ -50,6 +56,7 @@ export function BoardView() {
   const createBoardNote = useSetAtom(createBoardNoteAtom);
   const updatePlacement = useSetAtom(updatePlacementAtom);
   const removeBoardItems = useSetAtom(removeBoardItemsAtom);
+  const removeFromGroup = useSetAtom(removeFromGroupAtom);
   const changeContent = useSetAtom(changeBoardContentAtom);
   const [selection, setSelection] = useState<string[]>([]);
   const [lineSelection, setLineSelection] = useState<string[]>([]);
@@ -101,14 +108,32 @@ export function BoardView() {
   };
   const commitSelection = (area: SelectionArea) => applySelection(placementsInArea(area), linesInArea(area));
   const { input: imageInput, open: openImagePicker, onChange: handleImageChange, importFiles, pending: imagePending, error: imageError } = useBoardImagePicker();
+  useBoardPaste(surface, importFiles);
   const commitViewport = (viewport: BoardViewport) => setBoard((current) => current ? { ...current, viewport } : current);
-  const moveMembers = (move: GroupMove) => {
-    if (board) changeContent({ placements: board.placements.map((item) => move.members.includes(item.id)
-      ? { ...item, x: item.x + move.dx, y: item.y + move.dy } : item) });
+  const dropTarget = (ids: string[], point?: DrawingPoint) => board && point
+    ? groupDropTarget(board.groups ?? [], board.placements, ids, point) : undefined;
+  const moveMembers = (move: GroupMove, point?: DrawingPoint) => {
+    if (!board) return;
+    const target = dropTarget(move.members, point);
+    changeContent({
+      placements: board.placements.map((item) => move.members.includes(item.id)
+        ? { ...item, x: item.x + move.dx, y: item.y + move.dy } : item),
+      ...(target && { groups: joinGroup(board.groups ?? [], target.id, move.members) }),
+    });
   };
-  const commitFrame = (frame: BoardPlacement) => {
+  const commitFrame = (frame: BoardPlacement, point?: DrawingPoint) => {
     const placement = board?.placements.find((item) => item.id === frame.id);
-    if (placement) updatePlacement(withPlacementFrame(placement, frame));
+    if (!board || !placement) return;
+    const next = withPlacementFrame(placement, frame);
+    const target = dropTarget([frame.id], point);
+    if (!target) {
+      updatePlacement(next);
+      return;
+    }
+    changeContent({
+      placements: board.placements.map((item) => item.id === next.id ? next : item),
+      groups: joinGroup(board.groups ?? [], target.id, [next.id]),
+    });
   };
   const gesture = useBoardGesture(board?.viewport ?? { x: 0, y: 0, zoom: DEFAULT_BOARD_ZOOM }, commitViewport, commitFrame, moveMembers, commitSelection);
   const viewport = gesture.preview.viewport ?? board?.viewport;
@@ -140,7 +165,7 @@ export function BoardView() {
     if (!board) return;
     const lines = board.connections ?? [];
     if (lines.some((item) => item.id !== line.id && ((item.from === line.from && item.to === line.to) || (item.from === line.to && item.to === line.from)))) return;
-    changeContent({ connections: lines.some((item) => item.id === line.id) ? lines.map((item) => item.id === line.id ? line : item) : [...lines, line] });
+    changeContent({ connections: lines.some((item) => item.id === line.id) ? lines.map((item) => item.id === line.id ? { ...item, ...line } : item) : [...lines, { ...line, color: nextConnectionColor(lines) }] });
   }, removeLine, (position, source) => {
     closeNoteSearch();
     setAddMenu({ ...position, source, includeImage: true });
@@ -160,6 +185,8 @@ export function BoardView() {
 
   const selectedPlacement = placements.find((item) => item.id === selected);
   const area = gesture.preview.area;
+  const draggedItems = gesture.preview.group?.members ?? (gesture.preview.placement ? [gesture.preview.placement.id] : []);
+  const dropGroup = dropTarget(draggedItems, gesture.preview.point)?.id;
   const members = area ? placementsInArea(area) : selection.filter((id) => placements.some((item) => item.id === id));
   const selectedLines = area ? linesInArea(area) : lineSelection.filter((id) => board.connections?.some((item) => item.id === id));
   const selectedNotes = selectedPlacement ? [selectedPlacement.id] : members;
@@ -168,6 +195,8 @@ export function BoardView() {
   const fromPlacement = line && placements.find((item) => item.id === line.from);
   const toPlacement = line && placements.find((item) => item.id === line.to);
   const anchors = line && fromPlacement && toPlacement && placedConnection(line, fromPlacement, toPlacement);
+  const detachedId = connection.drag?.detach?.id;
+  const connectionDragColor = detachedId ? board.connections?.find((item) => item.id === detachedId)?.color : nextConnectionColor(board.connections);
   const deleteSelection = () => {
     removeBoardItems(members, selectedLines);
     clearRelations();
@@ -180,10 +209,6 @@ export function BoardView() {
     clearRelations();
     setSelectedGroup(id);
     setRenamingGroup(id);
-  };
-  const changeZoom = (zoom: number) => {
-    const bounds = surface.current?.getBoundingClientRect();
-    if (bounds) commitViewport(zoomBoard(viewport, zoom, { x: bounds.width / 2, y: bounds.height / 2 }));
   };
 
   return (
@@ -226,6 +251,7 @@ export function BoardView() {
         tabIndex={0}
         aria-label={t("Board surface")}
         data-connecting={connection.drag ? true : undefined}
+        data-dragging={gesture.preview.point ? true : undefined}
         style={{ backgroundColor: board.background?.color ?? "var(--background)" }}
         onPointerMove={(event) => connection.drag ? connection.track(event, false) : gesture.handlers.onPointerMove(event)}
         onPointerUp={(event) => connection.drag ? connection.track(event, true) : gesture.handlers.onPointerUp(event)}
@@ -394,21 +420,13 @@ export function BoardView() {
         }}
       >
         <BoardNavigation key={`navigation:${board.id}`} board={board} />
-        <div className="board-zoom board-floating-panel" data-board-overlay onPointerDown={(event) => event.stopPropagation()} role="group" aria-label={t("Board zoom")}>
-          <button type="button" aria-label={t("Zoom out")} disabled={viewport.zoom <= MIN_BOARD_ZOOM} onClick={() => changeZoom(nextBoardZoom(viewport.zoom, "out"))}>−</button>
-          <span>{Math.round(viewport.zoom * 100)}%</span>
-          <button type="button" aria-label={t("Zoom in")} disabled={viewport.zoom >= MAX_BOARD_ZOOM} onClick={() => changeZoom(nextBoardZoom(viewport.zoom, "in"))}>+</button>
-          <button type="button" onClick={() => commitViewport({ x: 0, y: 0, zoom: DEFAULT_BOARD_ZOOM })} aria-label={t("Reset view")} title={t("Reset view (100%)")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7" /></svg></button>
-        </div>
-        {line && <div className="board-relations-panel board-floating-panel" data-board-overlay>
-          <button type="button" onClick={() => removeLine(line.id)}>{t("Remove connection")}</button>
-        </div>}
+        <BoardZoom key={`zoom:${board.id}`} surface={surface} zoom={viewport.zoom} />
         {!board.placements.length && !board.strokes.length && <p className="board-empty">{t("Add a note, checklist or image.")}</p>}
         <div className="board-world" style={{ transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})` }}>
-          <BoardRelations selectedGroup={selectedGroup} renamingGroup={renamingGroup} onRenamingGroup={setRenamingGroup} zoom={viewport.zoom}
+          <BoardRelations selectedGroup={selectedGroup} dropGroup={dropGroup} renamingGroup={renamingGroup} onRenamingGroup={setRenamingGroup} zoom={viewport.zoom}
             onSelectGroup={(id) => { clearRelations(); setSelected(null); setEditing(null); setSelectedGroup(id); }}
             onDeleteGroup={(group) => { removeBoardItems(group.members); setSelectedGroup(null); }}
-            detachedLine={connection.drag?.detach?.id} preview={source && connection.drag ? { start: placementAnchor(source, connection.drag.fromSide), end: connection.drag.end, fromSide: connection.drag.fromSide, toSide: connection.drag.toSide, reversed: connection.drag.detach?.reversed } : undefined} board={board} placements={placements} selectedLines={selectedLines}
+            detachedLine={connection.drag?.detach?.id} preview={source && connection.drag ? { start: placementAnchor(source, connection.drag.fromSide), end: connection.drag.end, fromSide: connection.drag.fromSide, toSide: connection.drag.toSide, reversed: connection.drag.detach?.reversed, color: connectionDragColor } : undefined} board={board} placements={placements} selectedLines={selectedLines}
             onLine={(id, additive) => {
               setEditing(null);
               const lines = additive && selectedLines.includes(id) ? selectedLines.filter((item) => item !== id) : [...selectedLines, id];
@@ -422,18 +440,15 @@ export function BoardView() {
               setSelected(placement.id);
               if (editing !== placement.id) setEditing(null);
             };
-            const endpoint = line?.from === placement.id ? anchors?.fromSide : line?.to === placement.id ? anchors?.toSide : undefined;
             const shared = {
               selected: selected === placement.id,
               highlighted: members.includes(placement.id),
-              connectionHandles: activeTool === "select" && !editing && connectionSides.map((side) =>
-                <span key={side} tabIndex={0} className="board-connection-handle" data-connection-side={side}
-                  data-snap-target={connection.drag?.to === placement.id && connection.drag.toSide === side ? true : undefined}
-                  data-attached-end={endpoint === side ? true : undefined}
-                  title={endpoint === side ? t("Drag to reconnect or disconnect") : t("Connect from {side}", { side: t(side) })} />),
+              connectionPorts: <BoardConnectionPorts placementId={placement.id} ends={wireEnds} selectedLine={line?.id}
+                drag={connection.drag} dragColor={connectionDragColor} interactive={activeTool === "select" && !editing} />,
               zoom: viewport.zoom,
               onSelect: select,
               onRemove: () => removeBoardItems([placement.id]),
+              onLeaveGroup: board.groups?.some((group) => group.members.includes(placement.id)) ? () => removeFromGroup(placement.id) : undefined,
               onStart: gesture.start,
               onChange: updatePlacement,
             };
@@ -451,6 +466,11 @@ export function BoardView() {
               onOpen={() => openNote(placement.id)}
             />;
           })}
+          {line && anchors && !connection.drag && <BoardConnectionActions key={line.id} curve={anchors.curve} color={line.color} zoom={viewport.zoom}
+            onColorChange={(color) => {
+              if (color !== line.color) changeContent({ connections: board.connections?.map((item) => item.id === line.id ? { ...item, color } : item) });
+            }}
+            onRemove={() => removeLine(line.id)} />}
           {area && <div className="board-selection-area" style={{ left: area.x, top: area.y, width: area.width, height: area.height }} />}
         </div>
         <BoardDrawing panning={panActive || gesture.panning} tool={activeTool} onToolChange={setTool} key={`drawing:${board.id}`} editingNote={Boolean(editing)} strokes={board.strokes} viewport={viewport} onActivate={() => { clearRelations(); setSelected(null); setEditing(null); closeAddMenu(); closeNoteSearch(); }}>
@@ -478,7 +498,7 @@ export function BoardView() {
         </button>
           <span className="board-controls-divider" aria-hidden="true" />
         </BoardDrawing>
-        {editing && <div className="board-writing-dock" data-board-overlay onPointerDown={(event) => event.stopPropagation()}>
+        {editing && <div className="board-tool-options" data-board-overlay onPointerDown={(event) => event.stopPropagation()}>
           <NoteStyleControls />
         </div>}
         <BoardMinimap placements={placements} viewport={viewport} size={size} minimapArea={board.minimapArea} onNavigate={commitViewport} />

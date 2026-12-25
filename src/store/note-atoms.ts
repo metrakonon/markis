@@ -19,7 +19,7 @@ export const notesReadyAtom = atom(false);
 
 export const createNoteAtom = atom(
   null,
-  (get, set, parentGroupId: string | null = null) => {
+  (get, set, parentGroupId: string | null = null, content = "") => {
     if (!get(notesReadyAtom)) return;
 
     const now = Date.now();
@@ -27,8 +27,11 @@ export const createNoteAtom = atom(
     const note: Note = {
       id: crypto.randomUUID(),
       title: "Untitled Note",
-      content: "",
-      richContent: { type: "doc", content: [{ type: "paragraph" }] },
+      content,
+      richContent: {
+        type: "doc",
+        content: content.split("\n").map((text) => text ? { type: "paragraph", content: [{ type: "text", text }] } : { type: "paragraph" }),
+      },
       parentGroupId,
       createdAt: now,
       updatedAt: now,

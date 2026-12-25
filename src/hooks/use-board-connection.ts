@@ -4,7 +4,7 @@ import { connectionSides, placementAnchor } from "../features/boards/connection-
 import type { BoardConnection, ConnectionSource, BoardPlacement, BoardViewport, ConnectionSide, DrawingPoint } from "../features/boards/types";
 
 type Detach = { id: string; reversed: boolean; end: DrawingPoint };
-type Drag = {
+export type ConnectionDrag = {
   pointerId: number;
   origin: DrawingPoint;
   from: string;
@@ -18,7 +18,7 @@ type SurfaceEvent = PointerEvent<HTMLDivElement>;
 
 export function useBoardConnection(placements: BoardPlacement[], wires: BoardConnection[] | undefined, viewport: BoardViewport | undefined, save: (line: BoardConnection) => void, remove: (id: string) => void,
   openMenu: (position: { x: number; y: number; point: DrawingPoint }, source: ConnectionSource) => void) {
-  const [drag, setDrag] = useState<Drag | null>(null);
+  const [drag, setDrag] = useState<ConnectionDrag | null>(null);
 
   const start = (event: SurfaceEvent, from: string, fromSide: ConnectionSide, detach?: Detach) => {
     const item = placements.find((placement) => placement.id === from);

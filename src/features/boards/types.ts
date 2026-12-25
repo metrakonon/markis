@@ -34,7 +34,7 @@ export type BoardStroke = {
 export type GroupMargins = Record<"top" | "right" | "bottom" | "left", number>;
 export type BoardGroup = { id: string; title: string; color: string; members: string[]; margins?: GroupMargins };
 export type ConnectionSide = "top" | "right" | "bottom" | "left";
-export type BoardConnection = { id: string; from: string; to: string; fromSide?: ConnectionSide; toSide?: ConnectionSide };
+export type BoardConnection = { id: string; from: string; to: string; fromSide?: ConnectionSide; toSide?: ConnectionSide; color?: string };
 
 export type ConnectionSource = Pick<BoardConnection, "from"> & { fromSide: ConnectionSide };
 

@@ -5,7 +5,7 @@ import { DrawingTools } from "../drawing/DrawingTools";
 import { useAtomValue, useSetAtom } from "jotai";
 import { boardAtom } from "../../store/board-state-atoms";
 import { changeBoardContentAtom } from "../../store/board-history-atoms";
-import { BackgroundColorButton } from "../appearance/BackgroundColorButton";
+import { ColorButton } from "../appearance/ColorButton";
 
 type Props = Omit<ComponentProps<typeof DrawingTools>, "history" | "panControl"> & { onPan: () => void };
 
@@ -22,7 +22,7 @@ export function BoardDrawingTools({ onPan, ...props }: Props) {
     </button>
   } trailingControls={<>
     <span className="board-controls-divider" aria-hidden="true" />
-    <BackgroundColorButton
+    <ColorButton
       value={board?.background?.color}
       onChange={(color) => { if (color !== board?.background?.color) changeBoard({ background: { color } }); }}
       onReset={() => changeBoard({ background: undefined })}

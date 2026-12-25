@@ -10,7 +10,7 @@ function cssVariables(values: Record<string, string>, prefix = "") {
 }
 
 function themeVariables(theme: Theme) {
-  return { ...cssVariables(theme.colors), ...cssVariables(theme.note, "note-") };
+  return { ...cssVariables(theme.colors), ...cssVariables(theme.note, "note-"), ...cssVariables(theme.object, "object-") };
 }
 
 function luminance(color: string) {
@@ -25,6 +25,16 @@ export function contrastingThemeStyle(background: string): CSSProperties {
   const equalContrastLuminance = 0.19;
   const theme = luminance(background) > equalContrastLuminance ? themes.light : themes.dark;
   return { ...themeVariables(theme), colorScheme: theme.colorScheme } as CSSProperties;
+}
+
+export function tintedObjectStyle(color?: string): CSSProperties {
+  if (!color) return {};
+  return {
+    background: color,
+    "--object-edge": `color-mix(in srgb, ${color} 84%, black)`,
+    "--object-edge-hover": `color-mix(in srgb, ${color} 68%, black)`,
+    "--object-ring": `color-mix(in oklab, ${color} 55%, var(--foreground))`,
+  } as CSSProperties;
 }
 
 export function applyTheme(theme: Theme) {

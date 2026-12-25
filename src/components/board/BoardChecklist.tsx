@@ -5,25 +5,26 @@ import { useBoardCardHeight } from "../../hooks/use-board-card-height";
 import { useTranslation } from "../../hooks/use-translation";
 import { TrashIcon } from "../ui/TrashIcon";
 import { useBoardRename } from "../../hooks/use-board-rename";
-import { contrastingThemeStyle } from "../../themes/apply-theme";
-import { BackgroundColorButton } from "../appearance/BackgroundColorButton";
+import { contrastingThemeStyle, tintedObjectStyle } from "../../themes/apply-theme";
+import { ColorButton } from "../appearance/ColorButton";
 import { BoardHeading } from "./BoardHeading";
 import { BoardResize } from "./BoardResize";
 
 type ChecklistProps = {
   placement: ChecklistPlacement;
-  connectionHandles: ReactNode;
+  connectionPorts: ReactNode;
   selected: boolean;
   highlighted: boolean;
   measuring: boolean;
   zoom: number;
   onSelect: () => void;
   onRemove: () => void;
+  onLeaveGroup?: () => void;
   onStart: (event: PointerEvent<HTMLElement>, placement: ChecklistPlacement, resize?: ResizeDirection) => void;
   onChange: (placement: ChecklistPlacement) => void;
 };
 
-export function BoardChecklist({ connectionHandles, placement, selected, highlighted, measuring, zoom, onSelect, onRemove, onStart, onChange }: ChecklistProps) {
+export function BoardChecklist({ connectionPorts, placement, selected, highlighted, measuring, zoom, onSelect, onRemove, onLeaveGroup, onStart, onChange }: ChecklistProps) {
   const t = useTranslation();
   const { items } = placement;
   const rename = useBoardRename();
@@ -50,7 +51,7 @@ export function BoardChecklist({ connectionHandles, placement, selected, highlig
     <article ref={card} tabIndex={0} aria-label={placement.title || t("Checklist")}
       data-board-placement={placement.id}
       className={`board-card board-checklist${highlighted ? " is-highlighted" : ""}${selected ? " is-selected" : ""}`}
-      style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, background: placement.color, "--board-control-scale": 1 / zoom } as CSSProperties}
+      style={{ left: placement.x, top: placement.y, width: placement.width, height: placement.height, ...tintedObjectStyle(placement.color), "--board-control-scale": 1 / zoom } as CSSProperties}
       onFocus={onSelect}
       onDoubleClick={rename.startFromLabel}
       onPointerDown={(event) => {
@@ -88,8 +89,9 @@ export function BoardChecklist({ connectionHandles, placement, selected, highlig
         renaming={rename.renaming}
         onRename={(title) => onChange({ ...placement, title })}
         onRenameEnd={rename.end}
+        onLeaveGroup={onLeaveGroup}
       >
-        <BackgroundColorButton
+        <ColorButton
           value={placement.color}
           onChange={(color) => onChange({ ...placement, color })}
           onReset={() => onChange({ ...placement, color: undefined })}
@@ -123,7 +125,7 @@ export function BoardChecklist({ connectionHandles, placement, selected, highlig
         </div>
       </div>
       <BoardResize placement={placement} onStart={onStart} onChange={onChange} />
-      {connectionHandles}
+      {connectionPorts}
     </article>
   );
 }

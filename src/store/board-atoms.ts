@@ -1,5 +1,5 @@
 import { atom } from "jotai";
-import type { Board, ConnectionSource, BoardPlacement, NotePlacement, ImagePlacement } from "../features/boards/types";
+import type { Board, ConnectionSource, DrawingPoint, BoardPlacement, NotePlacement, ImagePlacement } from "../features/boards/types";
 import { notesAtom, createNoteAtom, notesReadyAtom, selectedNoteIdAtom } from "./note-atoms";
 import { activeDocumentAtom, selectedBoardIdAtom, noteBoardOriginAtom } from "./layout-atoms";
 import { boardsAtom, boardsReadyAtom } from "./board-library-atoms";
@@ -8,6 +8,8 @@ import { createBoard } from "../features/boards/types";
 import { boardAtom, selectedPlacementIdAtom, editingPlacementIdAtom } from "./board-state-atoms";
 import { changeBoardContentAtom } from "./board-history-atoms";
 import { boardPoint, expandMinimapArea } from "../features/boards/board-utils";
+import { nextConnectionColor } from "../features/appearance/color-presets";
+import { groupAt, joinGroup, leaveGroup } from "../features/boards/group-utils";
 
 export { boardAtom, boardErrorAtom, selectedPlacementIdAtom, editingPlacementIdAtom } from "./board-state-atoms";
 
@@ -71,16 +73,19 @@ export const addChecklistAtom = atom(null, (get, set, center: { x: number; y: nu
     autoHeight: true,
     items: [{ id: crypto.randomUUID(), text: "", done: false }],
   };
-  set(changeBoardContentAtom, { placements: [...board.placements, placement] });
+  set(changeBoardContentAtom, appendPlacement(board, placement, center));
   set(selectedPlacementIdAtom, placement.id);
   set(editingPlacementIdAtom, null);
 });
 
-function appendPlacement(board: Board, placement: BoardPlacement, source?: ConnectionSource) {
-  const placements = [...board.placements, placement];
-  if (!source) return { placements };
-  const connection = { ...source, id: crypto.randomUUID(), to: placement.id };
-  return { placements, connections: [...(board.connections ?? []), connection] };
+function appendPlacement(board: Board, placement: BoardPlacement, point: DrawingPoint, source?: ConnectionSource) {
+  const groups = board.groups ?? [];
+  const target = groupAt(groups, board.placements, point);
+  return {
+    placements: [...board.placements, placement],
+    ...(target && { groups: joinGroup(groups, target.id, [placement.id]) }),
+    ...(source && { connections: [...(board.connections ?? []), { ...source, id: crypto.randomUUID(), to: placement.id, color: nextConnectionColor(board.connections) }] }),
+  };
 }
 
 export const addNotePlacementAtom = atom(null, (get, set, noteId: string, center: { x: number; y: number }, source?: ConnectionSource) => {
@@ -95,7 +100,7 @@ export const addNotePlacementAtom = atom(null, (get, set, noteId: string, center
     height: 200,
     autoHeight: true,
   };
-  set(changeBoardContentAtom, appendPlacement(board, placement, source));
+  set(changeBoardContentAtom, appendPlacement(board, placement, center, source));
   set(selectedPlacementIdAtom, placement.id);
   set(editingPlacementIdAtom, null);
   return placement.id;
@@ -125,14 +130,14 @@ export const pendingBoardNoteAtom = atom(
   },
 );
 
-export const createBoardNoteAtom = atom(null, (get, set, center: { x: number; y: number }, source?: ConnectionSource) => {
+export const createBoardNoteAtom = atom(null, (get, set, center: { x: number; y: number }, source?: ConnectionSource, content?: string) => {
   const board = get(boardAtom);
   if (!board || (source && !board.placements.some((item) => item.id === source.from)) || !get(notesReadyAtom)) return;
-  const noteId = set(createNoteAtom, board.parentGroupId);
+  const noteId = set(createNoteAtom, board.parentGroupId, content);
   if (!noteId) return;
   const placementId = set(addNotePlacementAtom, noteId, center, source);
   set(activeDocumentAtom, "board");
-  if (placementId) set(editingPlacementIdAtom, placementId);
+  if (placementId && !content) set(editingPlacementIdAtom, placementId);
 });
 
 export const addImagePlacementAtom = atom(null, (get, set, image: { imageId: string; title: string; width: number; height: number }, center: { x: number; y: number }, source?: ConnectionSource) => {
@@ -150,7 +155,7 @@ export const addImagePlacementAtom = atom(null, (get, set, image: { imageId: str
     width,
     height,
   };
-  set(changeBoardContentAtom, appendPlacement(board, placement, source));
+  set(changeBoardContentAtom, appendPlacement(board, placement, center, source));
   set(selectedPlacementIdAtom, placement.id);
   set(editingPlacementIdAtom, null);
 });
@@ -184,6 +189,12 @@ export const removeBoardItemsAtom = atom(null, (get, set, ids: string[], lineIds
     groups: board.groups?.map((group) => ({ ...group, members: group.members.filter((member) => !removed.has(member)) }))
       .filter((group) => group.members.length > 0),
   });
+});
+
+export const removeFromGroupAtom = atom(null, (get, set, id: string) => {
+  const board = get(boardAtom);
+  const changes = board && leaveGroup(board.groups ?? [], board.placements, id);
+  if (changes) set(changeBoardContentAtom, changes);
 });
 
 export const openBoardNoteAtom = atom(null, (get, set, placementId: string) => {

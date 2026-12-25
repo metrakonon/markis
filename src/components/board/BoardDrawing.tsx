@@ -2,6 +2,7 @@ import { useTranslation } from "../../hooks/use-translation";
 import { useState, type ReactNode } from "react";
 import { useSetAtom } from "jotai";
 import type { BoardStroke, BoardViewport, DrawingTool } from "../../features/boards/types";
+import { lineColors } from "../../features/appearance/color-presets";
 import { drawingPath } from "../../features/boards/drawing-utils";
 import { changeBoardContentAtom } from "../../store/board-history-atoms";
 import { useBoardDrawing } from "../../hooks/use-board-drawing";
@@ -15,7 +16,7 @@ type Props = { panning: boolean; tool: BoardTool; onToolChange: (tool: BoardTool
 export function BoardDrawing({ panning, tool, onToolChange, editingNote, strokes, viewport, onActivate, children }: Props) {
   const t = useTranslation();
   const isDrawing = tool !== "select" && tool !== "pan";
-  const [color, setColor] = useState("#8b5cf6");
+  const [color, setColor] = useState(lineColors[0].value);
   const [width, setWidth] = useState(3);
   const [selected, setSelected] = useState<string | null>(null);
   const drawing = useBoardDrawing(strokes, viewport);

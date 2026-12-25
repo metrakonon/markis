@@ -10,7 +10,7 @@ export function placementAnchor(item: BoardPlacement, side?: ConnectionSide): Bo
   };
 }
 
-type Curve = readonly [BoardPoint, BoardPoint, BoardPoint, BoardPoint];
+export type Curve = readonly [BoardPoint, BoardPoint, BoardPoint, BoardPoint];
 type Area = BoardPoint & { width: number; height: number };
 
 function facingSide(start: BoardPoint, end: BoardPoint): ConnectionSide {
@@ -21,7 +21,7 @@ function facingSide(start: BoardPoint, end: BoardPoint): ConnectionSide {
 }
 
 export function connectionCurve(start: BoardPoint, end: BoardPoint, fromSide = facingSide(start, end), toSide = facingSide(end, start)): Curve {
-  const reach = Math.min(180, Math.max(20, Math.hypot(end.x - start.x, end.y - start.y) * 0.4));
+  const reach = Math.min(240, Math.max(24, Math.hypot(end.x - start.x, end.y - start.y) * 0.45));
   const control = (point: BoardPoint, side: ConnectionSide) => ({
     x: point.x + (side === "left" ? -reach : side === "right" ? reach : 0),
     y: point.y + (side === "top" ? -reach : side === "bottom" ? reach : 0),
@@ -50,6 +50,39 @@ export function placedConnection(line: BoardConnection, from: BoardPlacement, to
 
 export function curvePath([start, first, last, end]: Curve) {
   return `M ${start.x} ${start.y} C ${first.x} ${first.y} ${last.x} ${last.y} ${end.x} ${end.y}`;
+}
+
+function pointToward(from: BoardPoint, to: BoardPoint, distance: number): BoardPoint {
+  const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+  return { x: from.x + (to.x - from.x) / length * distance, y: from.y + (to.y - from.y) / length * distance };
+}
+
+export function connectionShape([from, first, last, to]: Curve) {
+  const tip = pointToward(to, last, 3);
+  const base = pointToward(tip, last, 7);
+  const spread = { x: (base.y - tip.y) * 0.65, y: (tip.x - base.x) * 0.65 };
+  return {
+    path: curvePath([from, first, last, tip]),
+    arrow: `M ${base.x + spread.x} ${base.y + spread.y} L ${tip.x} ${tip.y} L ${base.x - spread.x} ${base.y - spread.y}`,
+  };
+}
+
+function curvePoint([a, b, c, d]: Curve, t: number): BoardPoint {
+  const u = 1 - t;
+  const at = (axis: "x" | "y") => u ** 3 * a[axis] + 3 * u ** 2 * t * b[axis] + 3 * u * t ** 2 * c[axis] + t ** 3 * d[axis];
+  return { x: at("x"), y: at("y") };
+}
+
+export function connectionControlsPosition(curve: Curve, zoom: number): BoardPoint & { placement: "above" | "beside" } {
+  const halfWidth = 52 / zoom;
+  const halfHeight = 28 / zoom;
+  const middle = curvePoint(curve, 0.5);
+  const points = Array.from({ length: 65 }, (_, index) => curvePoint(curve, index / 64));
+  const top = Math.min(...points.filter((point) => Math.abs(point.x - middle.x) <= halfWidth).map((point) => point.y));
+  const right = Math.max(...points.filter((point) => Math.abs(point.y - middle.y) <= halfHeight).map((point) => point.x));
+  return middle.y - top <= right - middle.x
+    ? { x: middle.x, y: top, placement: "above" }
+    : { x: right, y: middle.y, placement: "beside" };
 }
 
 function midpoint(a: BoardPoint, b: BoardPoint) {

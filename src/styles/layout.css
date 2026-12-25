@@ -15,10 +15,14 @@
     height: var(--app-height, 100dvh);
   }
 
-  .note-formatting-dock button,
-  .note-custom-color-swatch {
-    min-width: 44px;
-    min-height: 44px;
+  .tool-options button:not(.color-swatch),
+  .tool-options .color-swatch {
+    width: 44px;
+    height: 44px;
+  }
+
+  .tool-options .color-swatch {
+    padding: 10px;
   }
 
   .app-body {

@@ -1,11 +1,11 @@
 import { connectionCurve, curvePath, placedConnection, type BoardPoint } from "../../features/boards/connection-geometry";
+import { BoardConnectionLine } from "./BoardConnectionLine";
 import { BoardGroupFrame } from "./BoardGroupFrame";
-import { BoardActionIcon } from "./BoardActionIcon";
+import { UngroupIcon } from "./BoardActionIcon";
 import { BoardLabel } from "./BoardLabel";
 import { contrastingThemeStyle } from "../../themes/apply-theme";
-import { useId } from "react";
 import { TrashIcon } from "../ui/TrashIcon";
-import { BackgroundColorButton } from "../appearance/BackgroundColorButton";
+import { ColorButton } from "../appearance/ColorButton";
 import type { PointerEvent } from "react";
 import type { Board, BoardGroup, BoardPlacement, ConnectionSide } from "../../features/boards/types";
 import { useTranslation } from "../../hooks/use-translation";
@@ -13,9 +13,10 @@ import { useTranslation } from "../../hooks/use-translation";
 type Props = {
   board: Board;
   placements: BoardPlacement[];
-  preview?: { start: BoardPoint; end: BoardPoint; fromSide?: ConnectionSide; toSide?: ConnectionSide; reversed?: boolean };
+  preview?: { start: BoardPoint; end: BoardPoint; fromSide?: ConnectionSide; toSide?: ConnectionSide; reversed?: boolean; color?: string };
   detachedLine?: string;
   selectedGroup: string | null;
+  dropGroup?: string;
   renamingGroup: string | null;
   onRenamingGroup: (id: string | null) => void;
   zoom: number;
@@ -27,8 +28,7 @@ type Props = {
   onGroups: (groups: BoardGroup[]) => void;
 };
 
-export function BoardRelations({ board, placements, preview, detachedLine, selectedGroup, renamingGroup, onRenamingGroup, zoom, onSelectGroup, onDeleteGroup, selectedLines, onLine, onMove, onGroups }: Props) {
-  const arrow = useId();
+export function BoardRelations({ board, placements, preview, detachedLine, selectedGroup, dropGroup, renamingGroup, onRenamingGroup, zoom, onSelectGroup, onDeleteGroup, selectedLines, onLine, onMove, onGroups }: Props) {
   const t = useTranslation();
   const byId = new Map(placements.map((placement) => [placement.id, placement]));
   const groups = board.groups ?? [];
@@ -39,15 +39,15 @@ export function BoardRelations({ board, placements, preview, detachedLine, selec
     {groups.map((group) => {
       const members = placements.filter((placement) => group.members.includes(placement.id));
       if (!members.length) return null;
-      return <BoardGroupFrame key={group.id} group={group} members={members} selected={selectedGroup === group.id} zoom={zoom}
+      return <BoardGroupFrame key={group.id} group={group} members={members} selected={selectedGroup === group.id} dropTarget={dropGroup === group.id} zoom={zoom}
         onRename={() => onRenamingGroup(group.id)}
         onMove={(event) => { onSelectGroup(group.id); onMove(event, group); }}
         onResize={(margins) => updateGroup(group.id, { margins })}>
         {selectedGroup === group.id && <div className="board-placement-actions board-group-actions" role="group" aria-label={t("Group actions")} data-board-overlay>
           <button type="button" title={t("Ungroup")} aria-label={t("Ungroup")} onClick={() => onGroups(groups.filter((item) => item.id !== group.id))}>
-            <BoardActionIcon><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><rect x="6" y="7" width="5" height="5"/><rect x="13" y="12" width="5" height="5"/></BoardActionIcon>
+            <UngroupIcon />
           </button>
-          <BackgroundColorButton value={group.color} onChange={(color) => { if (color !== group.color) updateGroup(group.id, { color }); }} />
+          <ColorButton value={group.color} onChange={(color) => { if (color !== group.color) updateGroup(group.id, { color }); }} />
           <button type="button" title={t("Delete")} aria-label={t("Delete")} onClick={() => onDeleteGroup(group)}><TrashIcon /></button>
         </div>}
         <div className="board-group-tag" tabIndex={0} role="group" aria-label={group.title || t("Untitled Group")}
@@ -70,26 +70,21 @@ export function BoardRelations({ board, placements, preview, detachedLine, selec
       </BoardGroupFrame>;
     })}
     <svg className="board-connections" width="1" height="1">
-      <defs>
-        <marker id={arrow} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M0 0 10 5 0 10 2.5 5Z" fill="context-stroke" />
-        </marker>
-      </defs>
       {board.connections?.map((line) => {
         if (line.id === detachedLine) return null;
         const from = byId.get(line.from);
         const to = byId.get(line.to);
         if (!from || !to) return null;
-        const path = curvePath(placedConnection(line, from, to).curve);
-        return <g key={line.id} fill="none">
-          <path d={path} markerEnd={`url(#${arrow})`} stroke={selectedLines.includes(line.id) ? "var(--primary)" : "var(--muted)"} strokeWidth="2" />
-          <path d={path} className="board-connection-hit" data-wire-id={line.id} stroke="transparent" strokeWidth="14" onPointerDown={(event) => {
+        const { curve } = placedConnection(line, from, to);
+        return <BoardConnectionLine key={line.id} curve={curve} color={line.color} selected={selectedLines.includes(line.id)}>
+          <path d={curvePath(curve)} className="board-connection-hit" data-wire-id={line.id} stroke="transparent" strokeWidth="14" onPointerDown={(event) => {
             if (event.button === 0) { event.preventDefault(); onLine(line.id, event.shiftKey); }
           }} />
-        </g>;
+        </BoardConnectionLine>;
       })}
-      {preview && <path d={curvePath(connectionCurve(preview.start, preview.end, preview.fromSide, preview.toSide))} fill="none"
-        markerStart={preview.reversed ? `url(#${arrow})` : undefined} markerEnd={preview.reversed ? undefined : `url(#${arrow})`} stroke="var(--primary)" strokeWidth="2" pointerEvents="none" />}
+      {preview && <BoardConnectionLine color={preview.color} curve={preview.reversed
+        ? connectionCurve(preview.end, preview.start, preview.toSide, preview.fromSide)
+        : connectionCurve(preview.start, preview.end, preview.fromSide, preview.toSide)} />}
     </svg>
   </>;
 }
